@@ -158,3 +158,17 @@ export function parseExtract(o: unknown): ProofExtract {
     note: (text("note", 400) ?? "").replace(/—/g, ","),
   };
 }
+
+// Commission du closer (30/11/2026, règle de Jeremy) : quand la vente est facturée
+// hors taxe, la commission se calcule sur le total, sans retirer 17 % de TVA.
+// Hors taxe : particulier hors UE (justificatif demandé à la signature), société
+// hors UE, société de l'UE hors Luxembourg avec un numéro de TVA (autoliquidation).
+// Pays non reconnu : on garde le calcul avec TVA, Jeremy corrige à la main.
+export function billedWithoutVat(billing: Record<string, string | undefined> | null | undefined): boolean {
+  const statut = clean(billing?.["Statut"] ?? "");
+  const pays = clean(billing?.["Pays"] ?? "");
+  const zone = countryZone(billing?.["Pays"]);
+  if (zone === "non_eu") return statut === "particulier" || statut === "societe";
+  if (zone === "eu" && statut === "societe") return pays !== "luxembourg" && pays !== "lu" && Boolean(clean(billing?.["N° de TVA"] ?? ""));
+  return false;
+}

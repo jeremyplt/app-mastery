@@ -44,10 +44,10 @@ async function renumber(saleId: string) {
     if (error) throw new Error(error.message);
   }
   const total = rows.reduce((s, p) => s + p.amount, 0);
-  const { data: cur } = await supabase.from("sales").select("closer_email, commission_rate").eq("id", saleId).single();
+  const { data: cur } = await supabase.from("sales").select("closer_email, commission_rate, commission_sans_tva").eq("id", saleId).single();
   const { error } = await supabase
     .from("sales")
-    .update({ installments: rows.length, total_amount: total, commission_amount: cur?.closer_email ? commissionFor(total, Number(cur.commission_rate)) : null })
+    .update({ installments: rows.length, total_amount: total, commission_amount: cur?.closer_email ? commissionFor(total, Number(cur.commission_rate), Boolean(cur.commission_sans_tva)) : null })
     .eq("id", saleId);
   if (error) throw new Error(error.message);
 }
@@ -239,12 +239,12 @@ export async function PATCH(req: NextRequest) {
     if (typeof b.archived === "boolean") update.archived = b.archived;
     // Closer et taux de commission : modifiables par le propriétaire seulement.
     if ((b.closer_email !== undefined || b.commission_rate !== undefined) && (await getAdminRole()) === "owner") {
-      const { data: cur } = await supabase.from("sales").select("total_amount, closer_email, commission_rate").eq("id", b.id).single();
+      const { data: cur } = await supabase.from("sales").select("total_amount, closer_email, commission_rate, commission_sans_tva").eq("id", b.id).single();
       const closer = b.closer_email !== undefined ? String(b.closer_email ?? "").trim().toLowerCase() || null : cur?.closer_email ?? null;
       const rate = b.commission_rate !== undefined && Number(b.commission_rate) >= 0 && Number(b.commission_rate) <= 100 ? Number(b.commission_rate) : Number(cur?.commission_rate ?? DEFAULT_COMMISSION_RATE);
       update.closer_email = closer;
       update.commission_rate = rate;
-      update.commission_amount = closer ? commissionFor(Number(cur?.total_amount ?? 0), rate) : null;
+      update.commission_amount = closer ? commissionFor(Number(cur?.total_amount ?? 0), rate, Boolean(cur?.commission_sans_tva)) : null;
     }
     if (typeof b.skool_auto === "boolean") update.skool_auto = b.skool_auto;
     if (Array.isArray(b.reminder_offsets)) {

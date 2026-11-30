@@ -587,6 +587,7 @@ export default function VentesPage() {
                       {money(scheduleTotal)} TTC − TVA luxembourgeoise 17 % (÷ 1,17) = {money(Math.round((scheduleTotal / 1.17) * 100) / 100)} HT ×{" "}
                       {Number(form.commissionRate.replace(",", ".")) || 0} % ={" "}
                       <b className="text-[var(--accent2)]">{money(commissionFor(scheduleTotal, Number(form.commissionRate.replace(",", ".")) || 0))}</b> de commission
+                      <span className="block text-[12.5px] font-medium text-[var(--fg2)]">Si le client est facturé hors taxe (hors UE), elle sera recalculée sur le total à la signature du contrat.</span>
                     </p>
                   </>
                 )}

@@ -12,7 +12,8 @@ import { firstTouch } from "@/lib/utm";
 import { silentDays, type ThreadDates } from "@/lib/student-silence";
 import { reminderDue, studentReminderDue, studentReminderKey, type StudentReminderRow } from "@/lib/payment-reminders";
 import { sendQuestionnaire } from "@/lib/questionnaire";
-import { sendMonthlyRecap, sendUnlockAlerts } from "@/lib/commissions";
+import { commissionFor, sendMonthlyRecap, sendUnlockAlerts } from "@/lib/commissions";
+import { billedWithoutVat } from "@/lib/residence-rules";
 import { loadPipeline, pipelineLines } from "@/lib/pipeline";
 import { digestSection, type DigestRow } from "@/lib/mises-de-cote/calcul";
 import { markReported, unreportedSetAsides } from "@/lib/mises-de-cote/enregistrement";
@@ -75,6 +76,11 @@ export type Sale = {
   skool_invited_at: string | null;
   // false : un acompte de réservation ne doit pas ouvrir le Skool, Jeremy invite à la main.
   skool_auto: boolean;
+  commission_sans_tva: boolean;
+  closer_email?: string | null;
+  commission_rate?: number | string | null;
+  commission_amount?: number | string | null;
+  commission_cancelled_at?: string | null;
   contract_link: string | null;
   contract_reminders: Record<string, string>;
   meta_purchase_sent_at: string | null;
@@ -360,6 +366,11 @@ export async function applyContractStatus(
   const update: Partial<Sale> = { contract_status: next };
   if (next === "completed") update.contract_signed_at = completedAt ?? new Date().toISOString();
   if (billing && Object.keys(billing).length) update.billing = billing;
+  // Vente facturée hors taxe : la commission du closer se calcule sur le total.
+  if (next === "completed" && !sale.commission_sans_tva && billedWithoutVat(update.billing ?? sale.billing)) {
+    update.commission_sans_tva = true;
+    if (sale.closer_email && !sale.commission_cancelled_at) update.commission_amount = commissionFor(Number(sale.total_amount), Number(sale.commission_rate ?? 20), true);
+  }
   await getAdminClient().from("sales").update(update).eq("id", sale.id);
   Object.assign(sale, update);
 

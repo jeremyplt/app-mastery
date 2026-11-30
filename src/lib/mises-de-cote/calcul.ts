@@ -48,6 +48,7 @@ export type SaleCommissionFacts = {
   commission_cancelled_at: string | null;
   total_amount: number | string | null;
   contract_status: string | null;
+  commission_sans_tva?: boolean | null;
 };
 export type ManualCommissionFacts = { amount: number | string; cancelled_at: string | null };
 
@@ -58,7 +59,7 @@ export function studentCommission(sale: SaleCommissionFacts | null, manual: Manu
   const blocked = sale?.contract_status === "declined" || sale?.contract_status === "voided";
   if (sale?.closer_email && !sale.commission_cancelled_at && !blocked) {
     // Copie de commissionFor (lib/commissions.ts tire Supabase à l'import).
-    const ht = round2(Number(sale.total_amount) / 1.17);
+    const ht = sale.commission_sans_tva ? round2(Number(sale.total_amount)) : round2(Number(sale.total_amount) / 1.17);
     const recorded = sale.commission_amount;
     const amount = recorded !== null && recorded !== "" ? Number(recorded) : Math.round(ht * Number(sale.commission_rate ?? 20)) / 100;
     if (amount > 0) {

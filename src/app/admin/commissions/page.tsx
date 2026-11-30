@@ -15,6 +15,7 @@ type Entry = {
   created_at: string;
   label: string;
   total_amount: number | null;
+  sans_tva: boolean;
   commission_rate: number | null;
   commission_amount: number;
   paid_count: number;
@@ -268,7 +269,7 @@ export default function CommissionsPage() {
         <header>
           <h1 className="text-[28px] font-bold tracking-tight">{isOwner ? "Commissions des closers" : "Mes commissions"}</h1>
           <p className="mt-1 text-[14px] font-medium text-[var(--fg2)]">
-            Commission = taux × montant HT. Le HT se calcule toujours en retirant la TVA luxembourgeoise de 17 % : TTC ÷ 1,17 (ex. 3 000 € TTC = 2 564,10 € HT, à 20 % = 512,82 €). Elle devient « prête à payer » seulement quand le dernier paiement de l&apos;élève est reçu. Une fois le virement fait, clique sur « Marquer payée ».
+            Commission = taux × montant HT. Le HT se calcule en retirant la TVA luxembourgeoise de 17 % : TTC ÷ 1,17 (ex. 3 000 € TTC = 2 564,10 € HT, à 20 % = 512,82 €). Vente facturée hors taxe (client hors UE, société avec autoliquidation) : pas de TVA à retirer, la commission se calcule sur le total (3 000 € à 20 % = 600 €), réglé automatiquement à la signature du contrat. Elle devient « prête à payer » seulement quand le dernier paiement de l&apos;élève est reçu. Une fois le virement fait, clique sur « Marquer payée ».
           </p>
         </header>
 
@@ -478,7 +479,7 @@ export default function CommissionsPage() {
                           <div className="min-w-[200px] flex-1">
                             <p className={`text-[15px] font-bold ${off ? "line-through" : ""}`}>{e.label}</p>
                             <p className="text-[12.5px] font-medium text-[var(--fg2)]">
-                              {e.kind === "sale" ? `Vente du ${frDate(e.created_at)} · ${money(e.total_amount ?? 0)} TTC` : `Ajoutée à la main le ${frDate(e.created_at)}`}
+                              {e.kind === "sale" ? `Vente du ${frDate(e.created_at)} · ${money(e.total_amount ?? 0)} ${e.sans_tva ? "hors taxe" : "TTC"}` : `Ajoutée à la main le ${frDate(e.created_at)}`}
                               {e.note && e.kind === "manual" ? ` · ${e.note}` : ""}
                             </p>
                             {!off && e.state === "ready" && e.unlocked_on && (
@@ -507,7 +508,7 @@ export default function CommissionsPage() {
                             {money(e.commission_amount)}
                             {e.commission_rate !== null && e.total_amount !== null && (
                               <span className="block text-[11.5px] font-semibold text-[var(--fg3)] no-underline">
-                                {e.commission_rate} % de {money(htOf(e.total_amount))} HT
+                                {e.commission_rate} % de {money(e.sans_tva ? e.total_amount : htOf(e.total_amount))} HT
                               </span>
                             )}
                           </p>

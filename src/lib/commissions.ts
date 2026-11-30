@@ -1,7 +1,8 @@
 import { getAdminClient } from "@/lib/supabase";
 
-// Commissions des closers. Base = montant HT, toujours calculé avec la TVA
-// luxembourgeoise (17 %) : HT = TTC / 1,17, quel que soit le client.
+// Commissions des closers. Base = montant HT : HT = TTC / 1,17 (TVA
+// luxembourgeoise), sauf pour une vente facturée hors taxe (commission_sans_tva,
+// depuis le 30/11/2026) où le HT est le total. Les ventes d'avant gardent leur calcul.
 // Une commission n'est due qu'une fois TOUS les paiements de l'élève reçus.
 //
 // Deux sources dans le même registre :
@@ -14,12 +15,12 @@ import { getAdminClient } from "@/lib/supabase";
 export const VAT_RATE = 0.17;
 export const DEFAULT_COMMISSION_RATE = 20;
 
-export function htAmount(ttc: number): number {
-  return Math.round((ttc / (1 + VAT_RATE)) * 100) / 100;
+export function htAmount(ttc: number, sansTva = false): number {
+  return sansTva ? Math.round(ttc * 100) / 100 : Math.round((ttc / (1 + VAT_RATE)) * 100) / 100;
 }
 
-export function commissionFor(ttc: number, rate: number): number {
-  return Math.round(htAmount(ttc) * rate) / 100;
+export function commissionFor(ttc: number, rate: number, sansTva = false): number {
+  return Math.round(htAmount(ttc, sansTva) * rate) / 100;
 }
 
 export type CommissionState = "ready" | "pending" | "paid" | "cancelled";
@@ -30,6 +31,7 @@ export type CommissionEntry = {
   created_at: string;
   label: string; // nom de l'élève ou motif
   total_amount: number | null; // TTC de la vente (ventes seulement)
+  sans_tva: boolean; // vente facturée hors taxe : commission sur le total
   commission_rate: number | null;
   commission_amount: number;
   paid_count: number;
@@ -99,6 +101,7 @@ type SaleRow = {
   commission_rate: number | string;
   commission_amount: number | string | null;
   commission_cancelled_at: string | null;
+  commission_sans_tva: boolean | null;
   commission_cancel_reason: string | null;
   commission_unlock_notified_at: string | null;
   contract_status: string;
@@ -127,7 +130,7 @@ export async function closerSummaries(only?: string): Promise<CloserSummary[]> {
   let salesQuery = supabase
     .from("sales")
     .select(
-      "id, created_at, first_name, last_name, total_amount, closer_email, commission_rate, commission_amount, commission_cancelled_at, commission_cancel_reason, commission_unlock_notified_at, contract_status, notes, sale_payments(paid, paid_at, due_date)",
+      "id, created_at, first_name, last_name, total_amount, closer_email, commission_rate, commission_amount, commission_sans_tva, commission_cancelled_at, commission_cancel_reason, commission_unlock_notified_at, contract_status, notes, sale_payments(paid, paid_at, due_date)",
     )
     .not("closer_email", "is", null);
   let manualQuery = supabase
@@ -190,7 +193,8 @@ export async function closerSummaries(only?: string): Promise<CloserSummary[]> {
       label: [s.first_name, s.last_name].filter(Boolean).join(" "),
       total_amount: total,
       commission_rate: rate,
-      commission_amount: s.commission_amount === null ? commissionFor(total, rate) : Number(s.commission_amount),
+      sans_tva: Boolean(s.commission_sans_tva),
+      commission_amount: s.commission_amount === null ? commissionFor(total, rate, Boolean(s.commission_sans_tva)) : Number(s.commission_amount),
       paid_count: paidCount,
       payment_count: s.sale_payments.length,
       state: cancelled ? "cancelled" : ready ? (linked.has(`sale:${s.id}`) ? "paid" : "ready") : "pending",
@@ -217,6 +221,7 @@ export async function closerSummaries(only?: string): Promise<CloserSummary[]> {
       created_at: m.created_at,
       label: m.label,
       total_amount: null,
+      sans_tva: false,
       commission_rate: null,
       commission_amount: Number(m.amount),
       paid_count: paidCount,
@@ -267,7 +272,9 @@ function frDay(iso: string): string {
 
 function calcLine(e: CommissionEntry): string {
   return e.total_amount !== null && e.commission_rate !== null
-    ? `${eur(e.total_amount)} TTC − TVA luxembourgeoise 17 % = ${eur(htAmount(e.total_amount))} HT × ${e.commission_rate} % = <b>${eur(e.commission_amount)}</b>`
+    ? e.sans_tva
+      ? `${eur(e.total_amount)} facturés hors taxe × ${e.commission_rate} % = <b>${eur(e.commission_amount)}</b>`
+      : `${eur(e.total_amount)} TTC − TVA luxembourgeoise 17 % = ${eur(htAmount(e.total_amount))} HT × ${e.commission_rate} % = <b>${eur(e.commission_amount)}</b>`
     : `Montant fixé à la main : <b>${eur(e.commission_amount)}</b>`;
 }
 
