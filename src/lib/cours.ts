@@ -15,7 +15,7 @@ export const BUNNY_LIBRARY_ID = "613852";
 export const BUNNY_CDN_HOST = "vz-0fb759fa-b02.b-cdn.net";
 
 export function getEmbedUrl(videoId: string): string {
-  return `https://iframe.mediadelivery.net/embed/${BUNNY_LIBRARY_ID}/${videoId}?autoplay=false&preload=true&responsive=true`;
+  return `https://player.mediadelivery.net/embed/${BUNNY_LIBRARY_ID}/${videoId}?autoplay=false&preload=true&responsive=true`;
 }
 
 // Course content - add your modules and lessons here

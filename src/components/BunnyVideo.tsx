@@ -50,7 +50,7 @@ export default function BunnyVideo({
       : `https://vz-0fb759fa-b02.b-cdn.net/${videoId}/thumbnail.jpg`);
   const src = youtubeId
     ? `https://www.youtube-nocookie.com/embed/${youtubeId}?autoplay=1&rel=0&modestbranding=1&playsinline=1`
-    : `https://iframe.mediadelivery.net/embed/613852/${videoId}?autoplay=true&loop=false&muted=false&preload=true&responsive=true`;
+    : `https://player.mediadelivery.net/embed/613852/${videoId}?autoplay=true&loop=false&muted=false&preload=true&responsive=true`;
 
   return (
     <div className="overflow-hidden rounded-[16px] bg-[var(--card)] border-[0.5px] border-[var(--sep)] p-2">
