@@ -81,6 +81,7 @@ export default function StudentPage() {
   const [saved, setSaved] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [newPayment, setNewPayment] = useState<{ date: string; amount: string } | null>(null);
+  const [editPayment, setEditPayment] = useState<{ index: number; date: string; amount: string } | null>(null);
   const [newLink, setNewLink] = useState<{ label: string; url: string } | null>(null);
   const [newSocial, setNewSocial] = useState<{ label: string; url: string; note: string } | null>(null);
   const [sendingQuestionnaire, setSendingQuestionnaire] = useState(false);
@@ -171,16 +172,58 @@ export default function StudentPage() {
     });
   }
 
+  // Échéancier d'une vente : modifié côté serveur, qui renumérote les
+  // échéances par date et remet à jour le total et la commission.
+  async function saleSchedule(body: Record<string, unknown>, message: string) {
+    if (!student?.sales) return false;
+    const d = await fetch("/api/admin/ventes", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    }).then((r) => r.json());
+    if (d.error) {
+      setError(d.error);
+      return false;
+    }
+    if (d.sale) setStudent({ ...student, sales: { ...student.sales, ...d.sale } });
+    flash(message);
+    return true;
+  }
+
   async function addPayment() {
     if (!student || !newPayment?.date) return;
-    const list = [...student.payments, { date: newPayment.date, amount: Number(newPayment.amount) || null, paid: false }].sort((a, b) =>
-      a.date.localeCompare(b.date),
-    );
+    const amount = Number(newPayment.amount.replace(",", ".")) || null;
+    if (student.sales) {
+      if (!amount) return setError("Indique le montant de l'échéance");
+      if (await saleSchedule({ add_payment_sale_id: student.sales.id, due_date: newPayment.date, amount }, "Échéance ajoutée")) setNewPayment(null);
+      return;
+    }
+    const list = [...student.payments, { date: newPayment.date, amount, paid: false }].sort((a, b) => a.date.localeCompare(b.date));
     if (await patch({ payments: list }, "Paiement ajouté")) setNewPayment(null);
   }
 
+  async function savePayment() {
+    if (!student || !editPayment?.date) return;
+    const amount = Number(editPayment.amount.replace(",", ".")) || null;
+    const p = paymentsOf(student)[editPayment.index];
+    if (p.saleId) {
+      if (!amount) return setError("Indique le montant de l'échéance");
+      if (await saleSchedule({ payment_id: p.saleId, due_date: editPayment.date, amount }, "Échéance modifiée")) setEditPayment(null);
+      return;
+    }
+    const list = student.payments
+      .map((x, i) => (i === editPayment.index ? { ...x, date: editPayment.date, amount } : x))
+      .sort((a, b) => a.date.localeCompare(b.date));
+    if (await patch({ payments: list }, "Paiement modifié")) setEditPayment(null);
+  }
+
   function removePayment(index: number) {
-    if (!student || !confirm("Supprimer ce paiement ?")) return;
+    if (!student || !confirm("Supprimer cette échéance ?")) return;
+    const p = paymentsOf(student)[index];
+    if (p.saleId) {
+      saleSchedule({ delete_payment_id: p.saleId }, "Échéance supprimée");
+      return;
+    }
     patch({ payments: student.payments.filter((_, i) => i !== index) }, "Paiement supprimé");
   }
 
@@ -388,11 +431,9 @@ export default function StudentPage() {
                 <Card
                   title="Paiements"
                   action={
-                    !s.sales && (
-                      <button type="button" onClick={() => setNewPayment({ date: today(), amount: "" })} className="text-sm font-bold text-[var(--accent2)]">
-                        + Ajouter
-                      </button>
-                    )
+                    <button type="button" onClick={() => setNewPayment({ date: today(), amount: "" })} className="text-sm font-bold text-[var(--accent2)]">
+                      + Ajouter
+                    </button>
                   }
                 >
                   {payments.length === 0 && !newPayment && <p className="text-sm font-semibold text-[var(--fg2)]">Aucun paiement enregistré.</p>}
@@ -400,6 +441,26 @@ export default function StudentPage() {
                     {payments.map((p, i) => {
                       const late = isLate(p);
                       const reminder = !s.sales ? lastReminder(s, p) : null;
+                      if (editPayment?.index === i) {
+                        return (
+                          <li key={i} className="flex flex-wrap items-center gap-2 py-2.5">
+                            <input type="date" className="mac-field !w-44 !py-2" value={editPayment.date} onChange={(e) => setEditPayment({ ...editPayment, date: e.target.value })} />
+                            <input
+                              className="mac-field !w-32 !py-2"
+                              inputMode="decimal"
+                              placeholder="Montant (€)"
+                              value={editPayment.amount}
+                              onChange={(e) => setEditPayment({ ...editPayment, amount: e.target.value })}
+                            />
+                            <button type="button" onClick={savePayment} className="mac-btn mac-btn-primary mac-btn-sm">
+                              Enregistrer
+                            </button>
+                            <button type="button" onClick={() => setEditPayment(null)} className="mac-btn mac-btn-def mac-btn-sm">
+                              Annuler
+                            </button>
+                          </li>
+                        );
+                      }
                       return (
                         <li key={i} className="flex items-center gap-3 py-2.5">
                           <div className="min-w-0 flex-1">
@@ -422,8 +483,15 @@ export default function StudentPage() {
                           >
                             {p.paid ? "✓ Payé" : "Marquer payé"}
                           </button>
-                          {!s.sales && (
-                            <button type="button" onClick={() => removePayment(i)} className="px-1 text-sm font-bold text-[var(--fg3)] hover:text-[var(--red)]" aria-label="Supprimer ce paiement">
+                          <button
+                            type="button"
+                            onClick={() => setEditPayment({ index: i, date: p.date, amount: p.amount ? String(p.amount) : "" })}
+                            className="px-1 text-xs font-bold text-[var(--fg2)] hover:text-[var(--fg)]"
+                          >
+                            Modifier
+                          </button>
+                          {!(s.sales && p.paid) && (
+                            <button type="button" onClick={() => removePayment(i)} className="px-1 text-sm font-bold text-[var(--fg3)] hover:text-[var(--red)]" aria-label="Supprimer cette échéance">
                               ✕
                             </button>
                           )}

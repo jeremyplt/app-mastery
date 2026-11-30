@@ -5,6 +5,7 @@ import { getAdminClient, withRetry } from "@/lib/supabase";
 import { contractsConfigured, hasTemplate } from "@/lib/docuseal";
 import { createStudentFromSale } from "@/lib/students";
 import { DEFAULT_COMMISSION_RATE, commissionFor } from "@/lib/commissions";
+import { paidMoved, scheduleOrder, type ScheduleRow } from "@/lib/echeancier";
 import { SALE_SELECT, contractPending, getBankDetails, getSale, linkLead, normalize, onConfirmed, syncContract, unlinkLead, type Sale } from "@/lib/ventes";
 
 function fail(err: unknown) {
@@ -20,6 +21,36 @@ async function requireRole() {
 }
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+
+async function loadSchedule(saleId: string): Promise<ScheduleRow[]> {
+  const { data, error } = await getAdminClient().from("sale_payments").select("id, position, due_date, amount, paid").eq("sale_id", saleId);
+  if (error) throw new Error(error.message);
+  return (data ?? []).map((r) => ({ ...r, amount: Number(r.amount) }));
+}
+
+// Renumérote par date (en deux temps, à cause de l'unicité sale_id + position),
+// puis remet à jour le nombre d'échéances, le total et la commission.
+async function renumber(saleId: string) {
+  const supabase = getAdminClient();
+  const rows = scheduleOrder(await loadSchedule(saleId));
+  const changed = rows.map((r, i) => ({ id: r.id, from: r.position, to: i + 1 })).filter((r) => r.from !== r.to);
+  for (const r of changed) {
+    const { error } = await supabase.from("sale_payments").update({ position: r.to + 1000 }).eq("id", r.id);
+    if (error) throw new Error(error.message);
+  }
+  for (const r of changed) {
+    const { error } = await supabase.from("sale_payments").update({ position: r.to }).eq("id", r.id);
+    if (error) throw new Error(error.message);
+  }
+  const total = rows.reduce((s, p) => s + p.amount, 0);
+  const { data: cur } = await supabase.from("sales").select("closer_email, commission_rate").eq("id", saleId).single();
+  const { error } = await supabase
+    .from("sales")
+    .update({ installments: rows.length, total_amount: total, commission_amount: cur?.closer_email ? commissionFor(total, Number(cur.commission_rate)) : null })
+    .eq("id", saleId);
+  if (error) throw new Error(error.message);
+}
 
 export async function GET() {
   try {
@@ -136,6 +167,38 @@ export async function PATCH(req: NextRequest) {
     const b = await req.json();
     const supabase = getAdminClient();
 
+    // Nouvelle échéance sur une vente.
+    if (typeof b.add_payment_sale_id === "string") {
+      const saleId = b.add_payment_sale_id;
+      await requireSaleAccess(saleId);
+      const amount = Number(b.amount);
+      if (!(amount > 0) || !ISO_DATE.test(b.due_date ?? "")) return NextResponse.json({ error: "Date et montant obligatoires" }, { status: 400 });
+      const rows = await loadSchedule(saleId);
+      const moved = paidMoved([...rows, { id: "new", position: rows.length + 1, due_date: b.due_date, amount, paid: false }]);
+      if (moved) return NextResponse.json({ error: moved }, { status: 400 });
+      const top = rows.reduce((m, r) => Math.max(m, r.position), 0);
+      const { error } = await supabase.from("sale_payments").insert({ sale_id: saleId, position: top + 2000, amount, due_date: b.due_date });
+      if (error) throw new Error(error.message);
+      await renumber(saleId);
+      return NextResponse.json({ sale: await getSale(saleId) });
+    }
+
+    // Échéance supprimée : jamais une échéance payée, jamais la dernière.
+    if (typeof b.delete_payment_id === "string") {
+      const { data: target } = await supabase.from("sale_payments").select("sale_id, paid").eq("id", b.delete_payment_id).maybeSingle();
+      if (!target) return NextResponse.json({ error: "Échéance introuvable" }, { status: 404 });
+      await requireSaleAccess(target.sale_id);
+      if (target.paid) return NextResponse.json({ error: "Cette échéance est payée : décoche-la avant de la supprimer" }, { status: 400 });
+      const rows = await loadSchedule(target.sale_id);
+      if (rows.length <= 1) return NextResponse.json({ error: "Une vente garde au moins une échéance" }, { status: 400 });
+      const moved = paidMoved(rows.filter((r) => r.id !== b.delete_payment_id));
+      if (moved) return NextResponse.json({ error: moved }, { status: 400 });
+      const { error } = await supabase.from("sale_payments").delete().eq("id", b.delete_payment_id);
+      if (error) throw new Error(error.message);
+      await renumber(target.sale_id);
+      return NextResponse.json({ sale: await getSale(target.sale_id) });
+    }
+
     if (typeof b.payment_id === "string") {
       const { data: owner } = await supabase.from("sale_payments").select("sale_id").eq("id", b.payment_id).maybeSingle();
       if (!owner) return NextResponse.json({ error: "Échéance introuvable" }, { status: 404 });
@@ -150,17 +213,16 @@ export async function PATCH(req: NextRequest) {
         update.due_date = b.due_date;
         update.reminders_sent = {};
       }
+      if (update.due_date !== undefined) {
+        const rows = (await loadSchedule(owner.sale_id)).map((r) =>
+          r.id === b.payment_id ? { ...r, due_date: (update.due_date as string) ?? r.due_date, paid: (update.paid as boolean) ?? r.paid } : r,
+        );
+        const moved = paidMoved(rows);
+        if (moved) return NextResponse.json({ error: moved }, { status: 400 });
+      }
       const { data, error } = await supabase.from("sale_payments").update(update).eq("id", b.payment_id).select("sale_id").single();
       if (error) throw new Error(error.message);
-      if (update.amount !== undefined) {
-        const { data: all } = await supabase.from("sale_payments").select("amount").eq("sale_id", data.sale_id);
-        const total = (all ?? []).reduce((s, p) => s + Number(p.amount), 0);
-        const { data: cur } = await supabase.from("sales").select("closer_email, commission_rate").eq("id", data.sale_id).single();
-        await supabase
-          .from("sales")
-          .update({ total_amount: total, commission_amount: cur?.closer_email ? commissionFor(total, Number(cur.commission_rate)) : null })
-          .eq("id", data.sale_id);
-      }
+      if (update.amount !== undefined || update.due_date !== undefined) await renumber(data.sale_id);
       const sale = await getSale(data.sale_id);
       const skool = await onConfirmed(sale);
       return NextResponse.json({ sale: skool.invited ? await getSale(sale.id) : sale, skoolError: skool.error });
