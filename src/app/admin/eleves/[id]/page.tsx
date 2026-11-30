@@ -324,6 +324,26 @@ export default function StudentPage() {
   }
 
   // Invitation Skool (et questionnaire s'il n'est pas encore parti).
+  async function toggleSkoolAuto() {
+    if (!student?.sales) return;
+    const next = student.sales.skool_auto === false;
+    const before = student;
+    setStudent({ ...student, sales: { ...student.sales, skool_auto: next } });
+    const d = await fetch("/api/admin/ventes", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: student.sales.id, skool_auto: next }),
+    })
+      .then((r) => r.json())
+      .catch(() => ({ error: "Connexion impossible, réessaie" }));
+    if (d.error) {
+      setStudent(before);
+      setError(d.error);
+      return;
+    }
+    flash(next ? "Invitation Skool automatique" : "Invitation Skool à la main");
+  }
+
   async function inviteSkool() {
     if (!student) return;
     const already = student.skool_invited_at ?? student.sales?.skool_invited_at;
@@ -785,6 +805,17 @@ export default function StudentPage() {
                   <p className="text-sm font-semibold text-[var(--fg2)]">
                     Skool envoie lui-même l&apos;email d&apos;invitation. Le questionnaire de démarrage part avec, s&apos;il n&apos;est pas encore parti.
                   </p>
+                  {s.sales && (
+                    <label className="mt-4 flex cursor-pointer items-start gap-2.5 rounded-xl bg-[var(--field)] p-3">
+                      <input type="checkbox" className="mt-0.5 h-4 w-4 accent-[var(--accent)]" checked={s.sales.skool_auto !== false} onChange={toggleSkoolAuto} />
+                      <span className="text-[13px] font-semibold">
+                        Inviter automatiquement quand le contrat est signé et le 1er paiement coché
+                        <span className="block font-medium text-[var(--fg2)]">
+                          Décoche pour un acompte de réservation : rien ne part, tu invites avec le bouton ci-dessous quand c&apos;est le moment.
+                        </span>
+                      </span>
+                    </label>
+                  )}
                   <div className="mt-4">
                     <button type="button" onClick={inviteSkool} disabled={invitingSkool || !s.email} className="mac-btn mac-btn-def mac-btn-sm disabled:opacity-50">
                       {invitingSkool ? "Envoi..." : s.skool_invited_at || s.sales?.skool_invited_at ? "Renvoyer l'invitation Skool" : "Inviter sur Skool"}

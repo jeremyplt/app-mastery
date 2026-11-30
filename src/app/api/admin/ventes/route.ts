@@ -136,6 +136,7 @@ export async function POST(req: NextRequest) {
         commission_amount: closerEmail ? commissionFor(payments.reduce((s, p) => s + Number(p.amount), 0), commissionRate) : null,
         installments: payments.length,
         start_date: ISO_DATE.test(b.start_date ?? "") ? b.start_date : null,
+        skool_auto: b.skool_auto !== false,
         reminder_offsets: offsets,
         notes: String(b.notes ?? "").trim() || null,
       })
@@ -245,6 +246,7 @@ export async function PATCH(req: NextRequest) {
       update.commission_rate = rate;
       update.commission_amount = closer ? commissionFor(Number(cur?.total_amount ?? 0), rate) : null;
     }
+    if (typeof b.skool_auto === "boolean") update.skool_auto = b.skool_auto;
     if (Array.isArray(b.reminder_offsets)) {
       update.reminder_offsets = [...new Set<number>(b.reminder_offsets.map(Number).filter((n: number) => Number.isInteger(n) && n >= -30 && n <= 30))];
     }
@@ -258,6 +260,8 @@ export async function PATCH(req: NextRequest) {
     const { error } = await supabase.from("sales").update(update).eq("id", b.id);
     if (error) throw new Error(error.message);
     const sale = await getSale(b.id);
+    // Changer le réglage Skool n'invite personne : seul un paiement coché le fait.
+    if (Object.keys(update).length === 1 && "skool_auto" in update) return NextResponse.json({ sale });
     const skool = await onConfirmed(sale);
     return NextResponse.json({ sale: skool.invited ? await getSale(sale.id) : sale, skoolError: skool.error });
   } catch (err) {

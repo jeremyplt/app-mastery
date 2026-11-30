@@ -73,6 +73,8 @@ export type Sale = {
   contract_sent_at: string | null;
   contract_signed_at: string | null;
   skool_invited_at: string | null;
+  // false : un acompte de réservation ne doit pas ouvrir le Skool, Jeremy invite à la main.
+  skool_auto: boolean;
   contract_link: string | null;
   contract_reminders: Record<string, string>;
   meta_purchase_sent_at: string | null;
@@ -201,7 +203,7 @@ export function isConfirmed(sale: Sale): boolean {
 }
 
 export function readyForSkool(sale: Sale): boolean {
-  return isConfirmed(sale) && !sale.skool_invited_at;
+  return isConfirmed(sale) && sale.skool_auto !== false && !sale.skool_invited_at;
 }
 
 // Client confirmé (contrat signé + 1er paiement reçu) : invitation Skool,
@@ -209,7 +211,10 @@ export function readyForSkool(sale: Sale): boolean {
 export async function onConfirmed(sale: Sale): Promise<{ invited: boolean; error?: string }> {
   if (!isConfirmed(sale)) return { invited: false };
   let result: { invited: boolean; error?: string } = { invited: false };
-  if (!sale.skool_invited_at) result = await inviteSkoolNow(sale);
+  // Invitation à la main (skool_auto désactivé) : ni Skool ni questionnaire ici,
+  // ils partent avec le bouton « Inviter sur Skool » de la fiche élève.
+  const autoSkool = sale.skool_auto !== false;
+  if (autoSkool && !sale.skool_invited_at) result = await inviteSkoolNow(sale);
 
   // Questionnaire de démarrage, envoyé avec l'invitation Skool (une fois).
   const { data: student } = await getAdminClient()
@@ -217,7 +222,7 @@ export async function onConfirmed(sale: Sale): Promise<{ invited: boolean; error
     .select("id, questionnaire_sent_at")
     .eq("sale_id", sale.id)
     .maybeSingle();
-  if (student && !student.questionnaire_sent_at) {
+  if (autoSkool && student && !student.questionnaire_sent_at) {
     const q = await sendQuestionnaire(student.id);
     if (!q.ok) console.error(`Questionnaire non envoyé à ${sale.email} : ${q.error}`);
   }
@@ -441,7 +446,7 @@ export async function runVentes(now = new Date()) {
     }
 
     // 2. Client confirmé : Skool, Meta, alerte.
-    if (isConfirmed(sale) && (!sale.skool_invited_at || !sale.meta_purchase_sent_at || !sale.alerts_sent.client)) {
+    if (isConfirmed(sale) && ((sale.skool_auto !== false && !sale.skool_invited_at) || !sale.meta_purchase_sent_at || !sale.alerts_sent.client)) {
       const r = await onConfirmed(sale);
       if (r.invited) skool[sale.email] = "invité";
       else if (r.error) errors[`${sale.email} skool`] = r.error;

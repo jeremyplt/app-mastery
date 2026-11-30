@@ -81,6 +81,7 @@ export type Student = {
     contract_submission_id: string | null;
     billing: Billing | null;
     skool_invited_at: string | null;
+    skool_auto: boolean;
     sale_payments: SalePayment[];
   } | null;
 } & Record<Milestone, boolean>;

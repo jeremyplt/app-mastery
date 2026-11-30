@@ -198,6 +198,7 @@ const EMPTY_FORM = {
   commissionRate: String(DEFAULT_COMMISSION_RATE),
   offsets: DEFAULT_OFFSETS,
   sendContract: true,
+  skoolAuto: true,
 };
 
 export default function VentesPage() {
@@ -338,6 +339,7 @@ export default function VentesPage() {
           closer_email: form.closer || null,
           commission_rate: Number(form.commissionRate.replace(",", ".")),
           reminder_offsets: form.offsets,
+          skool_auto: form.skoolAuto,
           payments: schedule.map((p) => ({ amount: Number(p.amount.replace(",", ".")), due_date: p.due_date })),
         }),
       }).then((r) => r.json());
@@ -607,6 +609,10 @@ export default function VentesPage() {
                   Envoyer le contrat tout de suite
                 </label>
               )}
+              <label className="flex items-center gap-2 text-sm font-semibold" title="Décoche pour un acompte de réservation : tu inviteras à la main depuis la fiche élève.">
+                <input type="checkbox" checked={form.skoolAuto} onChange={(e) => setForm({ ...form, skoolAuto: e.target.checked })} />
+                Inviter sur Skool au 1er paiement
+              </label>
               <button type="button" onClick={() => setFormOpen(false)} className="mac-btn mac-btn-def mac-btn-sm">
                 Annuler
               </button>

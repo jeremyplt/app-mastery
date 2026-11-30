@@ -60,3 +60,6 @@ alter table public.sales
 alter table public.crm_leads
   add column client boolean not null default false,
   add column client_at timestamptz;
+
+-- 30/11/2026 : invitation Skool automatique ou à la main (acompte de réservation).
+alter table public.sales add column if not exists skool_auto boolean not null default true;
