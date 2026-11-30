@@ -11,6 +11,7 @@ export type AdminSection =
   | "factures"
   | "compta"
   | "eleves"
+  | "planning"
   | "whatsapp"
   | "questions"
   | "videos-skool"
@@ -58,6 +59,7 @@ const GROUPS: Group[] = [
     icon: GraduationCap,
     items: [
       { id: "eleves", label: "Élèves", href: "/admin/eleves", ownerOnly: true },
+      { id: "planning", label: "Planning des élèves", href: "/admin/eleves/planning", ownerOnly: true },
       { id: "whatsapp", label: "WhatsApp", href: "/admin/whatsapp", ownerOnly: true },
       { id: "questions", label: "Questions des élèves", href: "/admin/questions", ownerOnly: true },
       { id: "videos-skool", label: "Vidéos Skool à tourner", href: "/admin/videos-skool", ownerOnly: true },

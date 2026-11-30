@@ -198,9 +198,14 @@ export default function ElevesPage() {
               Le suivi de chaque élève. Une vente déclarée crée l&apos;élève toute seule. Clique sur un élève pour ouvrir sa fiche.
             </p>
           </div>
-          <button onClick={() => setFormOpen((o) => !o)} className="mac-btn mac-btn-primary mac-btn-sm">
-            + Ajouter un élève
-          </button>
+          <div className="flex items-center gap-2">
+            <Link href="/admin/eleves/planning" className="mac-btn mac-btn-def mac-btn-sm">
+              Planning
+            </Link>
+            <button onClick={() => setFormOpen((o) => !o)} className="mac-btn mac-btn-primary mac-btn-sm">
+              + Ajouter un élève
+            </button>
+          </div>
         </header>
 
         {flash && <p className="mt-3 text-sm font-semibold text-[var(--red)]">{flash}</p>}
