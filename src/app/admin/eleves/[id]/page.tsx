@@ -25,6 +25,7 @@ import {
   socialHandle,
   statusOf,
   today,
+  type SalePayment,
   type Student,
 } from "../shared";
 import { answerEntries } from "@/lib/questionnaire-questions";
@@ -60,6 +61,37 @@ function Card({ title, children, action }: { title: string; children: React.Reac
   );
 }
 
+// Date au format français (JJ/MM/AAAA), quelle que soit la langue du
+// navigateur : le champ date natif suit la langue de Chrome (mois en premier).
+// Renvoie la date ISO (AAAA-MM-JJ), ou "" tant qu'elle n'est pas complète et valide.
+function toIso(fr: string): string {
+  const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(fr);
+  if (!m) return "";
+  const iso = `${m[3]}-${m[2]}-${m[1]}`;
+  const d = new Date(`${iso}T12:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === iso ? iso : "";
+}
+
+function toFr(iso: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : "";
+}
+
+function FrDateInput({ value, onChange, className }: { value: string; onChange: (iso: string) => void; className?: string }) {
+  const [text, setText] = useState(toFr(value));
+  useEffect(() => {
+    if (toIso(text) !== value) setText(toFr(value));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [value]);
+  function type(raw: string) {
+    const digits = raw.replace(/\D/g, "").slice(0, 8);
+    const next = [digits.slice(0, 2), digits.slice(2, 4), digits.slice(4, 8)].filter(Boolean).join("/");
+    setText(next);
+    onChange(toIso(next));
+  }
+  return <input className={className} inputMode="numeric" placeholder="JJ/MM/AAAA" value={text} onChange={(e) => type(e.target.value)} />;
+}
+
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="block">
@@ -82,6 +114,7 @@ export default function StudentPage() {
   const [saving, setSaving] = useState(false);
   const [newPayment, setNewPayment] = useState<{ date: string; amount: string } | null>(null);
   const [editPayment, setEditPayment] = useState<{ index: number; date: string; amount: string } | null>(null);
+  const [paymentError, setPaymentError] = useState<string | null>(null);
   const [newLink, setNewLink] = useState<{ label: string; url: string } | null>(null);
   const [newSocial, setNewSocial] = useState<{ label: string; url: string; note: string } | null>(null);
   const [sendingQuestionnaire, setSendingQuestionnaire] = useState(false);
@@ -174,28 +207,58 @@ export default function StudentPage() {
 
   // Échéancier d'une vente : modifié côté serveur, qui renumérote les
   // échéances par date et remet à jour le total et la commission.
-  async function saleSchedule(body: Record<string, unknown>, message: string) {
+  // Affichage immédiat (optimiste) : la liste locale est mise à jour tout de
+  // suite, puis remplacée par la réponse du serveur, ou remise en l'état si
+  // le serveur refuse. Les erreurs s'affichent dans la carte Paiements.
+  async function saleSchedule(body: Record<string, unknown>, message: string, optimistic: SalePayment[]) {
     if (!student?.sales) return false;
+    const before = student;
+    setPaymentError(null);
+    setStudent({ ...student, sales: { ...student.sales, sale_payments: optimistic } });
     const d = await fetch("/api/admin/ventes", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
-    }).then((r) => r.json());
+    })
+      .then((r) => r.json())
+      .catch(() => ({ error: "Connexion impossible, réessaie" }));
     if (d.error) {
-      setError(d.error);
+      setStudent(before);
+      setPaymentError(d.error);
       return false;
     }
-    if (d.sale) setStudent({ ...student, sales: { ...student.sales, ...d.sale } });
+    if (d.sale) setStudent((cur) => (cur?.sales ? { ...cur, sales: { ...cur.sales, sale_payments: d.sale.sale_payments } } : cur));
     flash(message);
     return true;
   }
 
+  // Même règle que le serveur, vérifiée avant l'envoi pour un message clair :
+  // une échéance payée ne peut pas se retrouver après une échéance plus récente.
+  function scheduleProblem(list: { due_date: string; paid: boolean; position: number }[]): string | null {
+    const sorted = [...list].sort((a, b) => a.due_date.localeCompare(b.due_date) || a.position - b.position);
+    const lastPaid = sorted.map((p) => p.paid).lastIndexOf(true);
+    const firstPaidAfterUnpaid = sorted.findIndex((p, i) => !p.paid && i < lastPaid);
+    if (firstPaidAfterUnpaid === -1) return null;
+    const paid = sorted[lastPaid];
+    return `Cette date tombe avant une échéance déjà payée (${frDate(paid.due_date)}). Vérifie le jour, le mois et l'année.`;
+  }
+
+  function nextOptimistic(list: SalePayment[]): SalePayment[] {
+    return [...list].sort((a, b) => a.due_date.localeCompare(b.due_date) || a.position - b.position).map((p, i) => ({ ...p, position: i + 1 }));
+  }
+
   async function addPayment() {
-    if (!student || !newPayment?.date) return;
+    if (!student || !newPayment) return;
+    if (!newPayment.date) return setPaymentError("Date incomplète : écris-la au format JJ/MM/AAAA");
     const amount = Number(newPayment.amount.replace(",", ".")) || null;
     if (student.sales) {
-      if (!amount) return setError("Indique le montant de l'échéance");
-      if (await saleSchedule({ add_payment_sale_id: student.sales.id, due_date: newPayment.date, amount }, "Échéance ajoutée")) setNewPayment(null);
+      if (!amount) return setPaymentError("Indique le montant de l'échéance");
+      const current = student.sales.sale_payments;
+      const added = { ...current[0], id: `nouvelle-${Date.now()}`, position: current.length + 1, amount, due_date: newPayment.date, paid: false } as SalePayment;
+      const problem = scheduleProblem([...current, added]);
+      if (problem) return setPaymentError(problem);
+      setNewPayment(null);
+      await saleSchedule({ add_payment_sale_id: student.sales.id, due_date: added.due_date, amount }, "Échéance ajoutée", nextOptimistic([...current, added]));
       return;
     }
     const list = [...student.payments, { date: newPayment.date, amount, paid: false }].sort((a, b) => a.date.localeCompare(b.date));
@@ -203,12 +266,17 @@ export default function StudentPage() {
   }
 
   async function savePayment() {
-    if (!student || !editPayment?.date) return;
+    if (!student || !editPayment) return;
+    if (!editPayment.date) return setPaymentError("Date incomplète : écris-la au format JJ/MM/AAAA");
     const amount = Number(editPayment.amount.replace(",", ".")) || null;
     const p = paymentsOf(student)[editPayment.index];
-    if (p.saleId) {
-      if (!amount) return setError("Indique le montant de l'échéance");
-      if (await saleSchedule({ payment_id: p.saleId, due_date: editPayment.date, amount }, "Échéance modifiée")) setEditPayment(null);
+    if (p.saleId && student.sales) {
+      if (!amount) return setPaymentError("Indique le montant de l'échéance");
+      const changed = student.sales.sale_payments.map((sp) => (sp.id === p.saleId ? { ...sp, due_date: editPayment.date, amount } : sp));
+      const problem = scheduleProblem(changed);
+      if (problem) return setPaymentError(problem);
+      setEditPayment(null);
+      await saleSchedule({ payment_id: p.saleId, due_date: editPayment.date, amount }, "Échéance modifiée", nextOptimistic(changed));
       return;
     }
     const list = student.payments
@@ -220,8 +288,8 @@ export default function StudentPage() {
   function removePayment(index: number) {
     if (!student || !confirm("Supprimer cette échéance ?")) return;
     const p = paymentsOf(student)[index];
-    if (p.saleId) {
-      saleSchedule({ delete_payment_id: p.saleId }, "Échéance supprimée");
+    if (p.saleId && student.sales) {
+      saleSchedule({ delete_payment_id: p.saleId }, "Échéance supprimée", nextOptimistic(student.sales.sale_payments.filter((sp) => sp.id !== p.saleId)));
       return;
     }
     patch({ payments: student.payments.filter((_, i) => i !== index) }, "Paiement supprimé");
@@ -444,7 +512,7 @@ export default function StudentPage() {
                       if (editPayment?.index === i) {
                         return (
                           <li key={i} className="flex flex-wrap items-center gap-2 py-2.5">
-                            <input type="date" className="mac-field !w-44 !py-2" value={editPayment.date} onChange={(e) => setEditPayment({ ...editPayment, date: e.target.value })} />
+                            <FrDateInput className="mac-field !w-36 !py-2" value={editPayment.date} onChange={(date) => setEditPayment({ ...editPayment, date })} />
                             <input
                               className="mac-field !w-32 !py-2"
                               inputMode="decimal"
@@ -455,9 +523,10 @@ export default function StudentPage() {
                             <button type="button" onClick={savePayment} className="mac-btn mac-btn-primary mac-btn-sm">
                               Enregistrer
                             </button>
-                            <button type="button" onClick={() => setEditPayment(null)} className="mac-btn mac-btn-def mac-btn-sm">
+                            <button type="button" onClick={() => { setEditPayment(null); setPaymentError(null); }} className="mac-btn mac-btn-def mac-btn-sm">
                               Annuler
                             </button>
+                            
                           </li>
                         );
                       }
@@ -501,7 +570,7 @@ export default function StudentPage() {
                   </ul>
                   {newPayment && (
                     <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl bg-[var(--field)] p-3">
-                      <input type="date" className="mac-field !w-44 !py-2" value={newPayment.date} onChange={(e) => setNewPayment({ ...newPayment, date: e.target.value })} />
+                      <FrDateInput className="mac-field !w-36 !py-2" value={newPayment.date} onChange={(date) => setNewPayment({ ...newPayment, date })} />
                       <input
                         className="mac-field !w-32 !py-2"
                         inputMode="decimal"
@@ -512,11 +581,13 @@ export default function StudentPage() {
                       <button type="button" onClick={addPayment} className="mac-btn mac-btn-primary mac-btn-sm">
                         Ajouter
                       </button>
-                      <button type="button" onClick={() => setNewPayment(null)} className="mac-btn mac-btn-def mac-btn-sm">
+                      <button type="button" onClick={() => { setNewPayment(null); setPaymentError(null); }} className="mac-btn mac-btn-def mac-btn-sm">
                         Annuler
                       </button>
+                      
                     </div>
                   )}
+                  {paymentError && <p className="mt-3 text-[13px] font-semibold text-[var(--red)]">{paymentError}</p>}
                   {s.sales ? (
                     <p className="mt-3 text-[13px] font-medium text-[var(--fg2)]">
                       Paiements de la vente : les rappels par email et l&apos;invitation Skool suivent ces cases.
@@ -668,7 +739,7 @@ export default function StudentPage() {
                         <input className="mac-field" placeholder="Nom de l'app" value={info.app} onChange={(e) => setInfo({ ...info, app: e.target.value })} />
                       </Field>
                       <Field label="Date de début">
-                        <input className="mac-field" type="date" value={info.start_date} onChange={(e) => setInfo({ ...info, start_date: e.target.value })} />
+                        <FrDateInput className="mac-field" value={info.start_date} onChange={(start_date) => setInfo({ ...info, start_date })} />
                       </Field>
                     </div>
                     <Field label="Formule de paiement">

@@ -224,6 +224,9 @@ export async function PATCH(req: NextRequest) {
       if (error) throw new Error(error.message);
       if (update.amount !== undefined || update.due_date !== undefined) await renumber(data.sale_id);
       const sale = await getSale(data.sale_id);
+      // Seul un paiement coché peut confirmer la vente (Skool, questionnaire,
+      // Meta) : une date ou un montant modifié n'a pas à relancer tout ça.
+      if (update.paid === undefined) return NextResponse.json({ sale });
       const skool = await onConfirmed(sale);
       return NextResponse.json({ sale: skool.invited ? await getSale(sale.id) : sale, skoolError: skool.error });
     }
