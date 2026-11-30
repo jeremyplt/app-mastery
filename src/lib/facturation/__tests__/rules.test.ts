@@ -75,3 +75,17 @@ test("une seule échéance possible, proche de la date et de même montant", () 
   assert.equal(findScheduleEntry(line({ date: "2026-11-02", amount: 999 }), s, new Set()), null, "mauvais montant");
   assert.equal(findScheduleEntry(line({ date: "2026-11-16" }), s, new Set()), null, "trop loin de toute échéance");
 });
+
+test("contrôle du PDF : mention lue malgré les ligatures perdues, PRO FORMA refusé", () => {
+  // Texte réel de pdftotext sur VEN/2026/00036 : « ti », « tt » et « fi » disparaissent.
+  const lost = `Facture VEN/2026/00036 SDG STUDIO SARL-S 2 500,00 € TVA luxembourgeoise non applicable : presta on de conseil
+localisée au lieu de résidence du preneur, non assuje établi hors
+de l'Union européenne (ar cle 17, paragraphe 2, point 8°, le re
+c), de la loi modiﬁée du 12 février 1979 ; ar cle 59, point c), de la
+directive 2006/112/CE).`;
+  assert.deepEqual(checkInvoiceText(lost, { number: "VEN/2026/00036", mention: MENTION_PARTICULIER_HORS_UE, total: 2500 }), []);
+  const pro = lost.replace("Facture VEN", "PRO FORMA Facture VEN");
+  assert.ok(checkInvoiceText(pro, { number: "VEN/2026/00036", mention: MENTION_PARTICULIER_HORS_UE, total: 2500 }).some((p) => /PRO FORMA/.test(p)));
+  // Mention absente : toujours signalée.
+  assert.ok(checkInvoiceText("Facture VEN/2026/00036 SDG STUDIO SARL-S 2 500,00 €", { number: "VEN/2026/00036", mention: MENTION_PARTICULIER_HORS_UE, total: 2500 }).length > 0);
+});

@@ -167,11 +167,25 @@ export function odooClient() {
       }
       await kw("account.move.line", "reconcile", [ids]);
     },
+    // Le PDF officiel de la facture. Tant qu'Odoo ne l'a pas généré, son lien
+    // portail sort une version « PRO FORMA » (30/11/2026). On le fait générer par
+    // l'assistant d'envoi d'Odoo SANS mode d'envoi (aucun mail ne part : on le
+    // vérifie avant de lancer), puis on lit la pièce jointe officielle.
     async pdf(id) {
-      const path = await kw<string>("account.move", "get_portal_url", [[id]], { report_type: "pdf", download: true });
-      const res = await fetch(url + path, { signal: AbortSignal.timeout(120_000) });
-      const buf = Buffer.from(await res.arrayBuffer());
-      if (!res.ok || buf.subarray(0, 5).toString() !== "%PDF-") throw new Error(`PDF de la facture ${id} indisponible`);
+      const read = async () => (await kw<{ invoice_pdf_report_id: [number, string] | false }[]>("account.move", "read", [[id], ["invoice_pdf_report_id"]]))[0]?.invoice_pdf_report_id;
+      let att = await read();
+      if (!att) {
+        const ctx = { active_model: "account.move", active_ids: [id] };
+        const wid = await kw<number>("account.move.send.wizard", "create", [{ move_id: id, sending_methods: [], extra_edis: [] }], { context: ctx });
+        const [w] = await kw<{ sending_methods: string[] | false }[]>("account.move.send.wizard", "read", [[wid], ["sending_methods"]], { context: ctx });
+        if (w?.sending_methods && w.sending_methods.length) throw new Error(`Facture ${id} : l'assistant d'Odoo veut envoyer (${w.sending_methods.join(", ")}), PDF non généré`);
+        await kw("account.move.send.wizard", "action_send_and_print", [[wid]], { context: ctx });
+        att = await read();
+      }
+      if (!att) throw new Error(`PDF officiel de la facture ${id} non généré par Odoo`);
+      const [file] = await kw<{ datas: string | false }[]>("ir.attachment", "read", [[att[0]], ["datas"]]);
+      const buf = Buffer.from(file?.datas || "", "base64");
+      if (buf.subarray(0, 5).toString() !== "%PDF-") throw new Error(`PDF de la facture ${id} illisible`);
       return buf;
     },
   };

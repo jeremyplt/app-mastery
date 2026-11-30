@@ -88,11 +88,15 @@ export function checkInvoiceText(text: string, expected: { number: string; menti
   if (/\bformation\b/i.test(t)) problems.push("Mot « formation » dans le PDF");
   if (/\baccompagnement\b/i.test(t)) problems.push("Mot « accompagnement » dans le PDF");
   if (t.includes("—")) problems.push("Tiret cadratin dans le PDF");
+  if (/pro\s*-?\s*forma/i.test(t)) problems.push("PDF « PRO FORMA » au lieu de la facture officielle");
   const totalText = expected.total.toFixed(2).replace(".", ",");
   if (!compact.includes(totalText)) problems.push(`Total ${totalText} absent du PDF`);
   if (expected.mention) {
-    const needle = expected.mention.replace(/\s/g, "");
-    const count = compact.split(needle).length - 1;
+    // pdftotext perd les ligatures de la police d'Odoo (« ti », « tt », « fi »... :
+    // « presta on », « assuje »). On compare sans ces lettres ni espaces.
+    const loose = (x: string) => x.normalize("NFKC").replace(/[\sftijl]/gi, "");
+    const needle = loose(expected.mention);
+    const count = loose(t).split(needle).length - 1;
     if (count !== 1) problems.push(`Mention fiscale présente ${count} fois au lieu d'une`);
   }
   return problems;
