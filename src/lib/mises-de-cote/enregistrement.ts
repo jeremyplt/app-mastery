@@ -60,22 +60,24 @@ export function supabaseSetAsideStore(db: SupabaseClient): SetAsideStore {
   };
 }
 
-type SaleJoin = SaleCommissionFacts & { sale_payments: { position: number }[] };
+type SaleJoin = SaleCommissionFacts & { sale_payments: { position: number; amount: number | string }[] };
 
 // Élève, nombre de mensualités (comme lib/facturation/crm.ts) et commission.
-export async function installmentContext(db: SupabaseClient, studentId: string): Promise<{ name: string; count: number; commission: { total: number; sources: string[] } } | null> {
+export async function installmentContext(db: SupabaseClient, studentId: string): Promise<{ name: string; count: number; amounts: number[]; commission: { total: number; sources: string[] } } | null> {
   const student = check(
     await db
       .from("students")
-      .select("id, name, payments, sale:sales(closer_email, commission_amount, commission_rate, commission_cancelled_at, total_amount, contract_status, sale_payments(position))")
+      .select("id, name, payments, sale:sales(closer_email, commission_amount, commission_rate, commission_cancelled_at, total_amount, contract_status, commission_sans_tva, sale_payments(position, amount))")
       .eq("id", studentId)
       .maybeSingle(),
   ) as { id: string; name: string; payments: { date?: string; amount?: number | null }[] | null; sale: SaleJoin | SaleJoin[] | null } | null;
   if (!student) return null;
   const manual = (check(await db.from("manual_commissions").select("amount, cancelled_at").eq("student_id", studentId)) ?? []) as ManualCommissionFacts[];
   const sale = Array.isArray(student.sale) ? (student.sale[0] ?? null) : student.sale;
-  const count = sale ? sale.sale_payments.length : (student.payments ?? []).filter((p) => p.date && p.amount).length;
-  return { name: student.name, count, commission: studentCommission(sale, manual) };
+  const amounts = sale
+    ? [...sale.sale_payments].sort((a, b) => a.position - b.position).map((p) => Number(p.amount))
+    : (student.payments ?? []).filter((p) => p.date && p.amount).map((p) => Number(p.amount));
+  return { name: student.name, count: amounts.length, amounts, commission: studentCommission(sale, manual) };
 }
 
 // Le virement de l'élève, s'il a été rattaché à cette mensualité par le webhook.
@@ -107,6 +109,7 @@ export async function recordForInvoice(db: SupabaseClient, inv: InvoiceFacts, so
     count: ctx.count,
     invoice: { number: inv.number, odooId: inv.odooId, key: inv.key, tax: inv.tax, currency: "EUR" },
     commission: ctx.commission,
+    amounts: ctx.amounts,
     revolutTransactionId: tx,
     source,
   });

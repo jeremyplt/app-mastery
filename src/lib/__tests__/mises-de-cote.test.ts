@@ -265,3 +265,17 @@ test("bilan : une facture impayée démentie par un virement Revolut compte", ()
   const b = computeBilan(bilanInput({ revolut: { c: [{ date: "2026-11-10", amount: 1000, currency: "EUR", reference: "App Mastery Chloe Durand 1/3" }] } }));
   assert.equal(b.closers.students.find((s) => s.name === "Chloe Durand")?.received, 1);
 });
+
+test("part du closer au prorata des montants : acompte de réservation puis échéances inégales", () => {
+  // Jonathan : 300 + 700 + 1 000 + 1 000 = 3 000 €, commission 600 € (hors taxe).
+  const amounts = [300, 700, 1000, 1000];
+  assert.deepEqual([1, 2, 3, 4].map((p) => closerShare(600, 4, p, amounts)), [60, 140, 200, 200]);
+  // Mensualités égales : même résultat qu'avant.
+  assert.deepEqual([1, 2, 3].map((p) => closerShare(512.82, 3, p, [1000, 1000, 1000])), [170.94, 170.94, 170.94]);
+  // Montants absents ou incohérents : parts égales, comme avant.
+  assert.equal(closerShare(600, 4, 1, [300, 700]), 150);
+  assert.equal(closerShare(600, 2, 1, [0, 1000]), 300);
+  // La somme fait toujours la commission exacte.
+  const odd = [333.33, 666.67, 1000];
+  assert.equal(Math.round([1, 2, 3].reduce((s, p) => s + closerShare(512.82, 3, p, odd), 0) * 100) / 100, 512.82);
+});

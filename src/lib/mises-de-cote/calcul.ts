@@ -75,12 +75,18 @@ export function studentCommission(sale: SaleCommissionFacts | null, manual: Manu
   return { total: round2(total), sources };
 }
 
-// Part du closer pour une mensualité, au centime. Arrondi cumulé : la somme des
-// parts fait toujours la commission exacte (500 € en 3 : 166,67 + 166,66 + 166,67).
-export function closerShare(total: number, count: number, position: number): number {
+// Part du closer pour une mensualité, au centime, au prorata du montant de
+// chaque échéance (30/11/2026 : acompte de 300 € puis 700, 1 000, 1 000 → 6 %,
+// 14 %, 20 %, 20 % pour 600 € de commission sur 3 000 €... soit 60, 140, 200,
+// 200). Sans montants (ou montants incohérents) : parts égales. Arrondi cumulé :
+// la somme des parts fait toujours la commission exacte (500 € en 3 : 166,67 +
+// 166,66 + 166,67).
+export function closerShare(total: number, count: number, position: number, amounts?: number[]): number {
   if (!(total > 0) || !Number.isInteger(count) || count < 1 || !Number.isInteger(position) || position < 1 || position > count) return 0;
   const cents = Math.round(total * 100);
-  const upTo = (p: number) => Math.round((cents * p) / count);
+  const byAmount = Array.isArray(amounts) && amounts.length === count && amounts.every((a) => Number.isFinite(a) && a > 0);
+  const sum = byAmount ? amounts.reduce((s, a) => s + a, 0) : count;
+  const upTo = (p: number) => Math.round((cents * (byAmount ? amounts.slice(0, p).reduce((s, a) => s + a, 0) : p)) / sum);
   return (upTo(position) - upTo(position - 1)) / 100;
 }
 
@@ -114,6 +120,8 @@ export type InstallmentFacts = {
   // Facture de la mensualité, validée dans Odoo : sa TVA telle que facturée.
   invoice: { number: string | null; odooId: number | null; key: string | null; tax: number; currency: string };
   commission: { total: number; sources: string[] };
+  // Montants des échéances, dans l'ordre : la part du closer suit l'argent encaissé.
+  amounts?: number[];
   revolutTransactionId: string | null;
   source: "factures" | "webhook";
 };
@@ -170,7 +178,7 @@ export function computeSetAsides(f: InstallmentFacts): { drafts: SetAsideDraft[]
     drafts.push({ ...base, kind: "tva", target_account: "tva", amount: tax, reference: transferReference("tva", f.studentName, f.position, f.count), detail: { tva_facture: tax, facture: f.invoice.number } });
   }
 
-  const share = closerShare(f.commission.total, f.count, f.position);
+  const share = closerShare(f.commission.total, f.count, f.position, f.amounts);
   if (share > 0) {
     drafts.push({
       ...base,
@@ -178,7 +186,7 @@ export function computeSetAsides(f: InstallmentFacts): { drafts: SetAsideDraft[]
       target_account: "closers",
       amount: share,
       reference: transferReference("closer", f.studentName, f.position, f.count),
-      detail: { commission: f.commission.total, mensualites: f.count, sources: f.commission.sources },
+      detail: { commission: f.commission.total, mensualites: f.count, montants: f.amounts ?? null, sources: f.commission.sources },
     });
   }
   return { drafts, notes };
