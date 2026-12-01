@@ -144,7 +144,7 @@ Negative: distorted face, changed identity, extra fingers, warped phone, unreada
         },
         {
           show: `Les trois compteurs s'additionnent au centre : « 21,4 M DE VUES · 0 € DE PUB ».`,
-          say: `21 millions de vues pour une app, sans pub. Quand on regarde les apps qui décollent comme ça, ça ressemble presque à de la triche. Mais ce n'est pas de la chance. Ça commence bien avant la première vidéo : dans l'idée de l'app. Dans cette vidéo, je te donne toute la méthode, de l'idée jusqu'à ta première vente.`,
+          say: `21 millions de vues pour une app, sans pub. Quand on regarde les apps qui décollent comme ça, ça ressemble presque à de la triche. Mais ce n'est pas de la chance. Ça commence bien avant la première vidéo : dans l'idée de l'app. Dans cette vidéo, je vais te donner toute la méthode, de l'idée jusqu'à ta première vente.`,
         },
       ],
     },
@@ -171,7 +171,7 @@ Negative: distorted face, changed identity, extra fingers, warped phone, unreada
       beats: [
         {
           show: `Les 4 parties s'écrivent une par une, puis se rangent en sommaire dans un coin pour toute la vidéo : « 1. L'idée », « 2. La fonctionnalité virale », « 3. Le marketing », « 4. Combien de temps ».`,
-          say: `On va faire ça en trois parties. Un : l'idée, parce que si ton app est difficile à faire connaître, tout le reste sera dur. Deux : la fonctionnalité virale, celle que tu vas montrer dans toutes tes vidéos. Trois : le marketing, en quatre étapes, jusqu'à la première vente. Et à la fin, je te dis combien de temps tout ça prend vraiment.`,
+          say: `On va faire ça en trois parties. Un : l'idée, parce que si ton app est difficile à faire connaître, tout le reste sera dur. Deux : la fonctionnalité virale, celle que tu vas montrer dans toutes tes vidéos. Trois : le marketing, en quatre étapes, jusqu'à la première vente. Et à la fin, je te dirai combien de temps tout ça prend vraiment.`,
         },
       ],
     },
