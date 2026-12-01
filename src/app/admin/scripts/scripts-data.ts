@@ -35,7 +35,7 @@ const SCRIPT_A: VideoScript = {
     { label: "Format", value: "« Comment obtenir X si vite que ça ressemble à de la triche » : la méthode de l'idée à la première vente, en trois parties (l'idée, la fonctionnalité virale, le marketing en 4 étapes) puis les vrais délais" },
     { label: "Appel à l'action", value: "1. Le cadeau, face caméra après l'étape « copie ce qui a déjà marché » (le prompt contenu viral, lien en premier dans la description). 2. Le rappel du cadeau dans le récap. 3. L'appel avec l'équipe, face caméra à la fin, en deux phrases. 4. La question en commentaire, puis l'abonnement, en tout dernier" },
     { label: "Demande", value: "8 vidéos à plus de 50 000 vues sur « faire connaître son app » (plancher 50 à 80 k, plafond environ 300 k), aucune en français. Le format « triche » : de 468 000 à 7,4 M de vues selon les niches, 551 000 en français." },
-    { label: "Matière", value: "12 vidéos d'apps, dont 10 sur TikTok revérifiées et regardées image par image le 01/12/2026 (FocusFlight, Liftoff, Greenlight, Yolk AI, Unrot, Storia, Scanna AI, BePresent, Stronger) et 2 reels Instagram de la GIGA BANQUE (Stella, BeFreed). Aucune n'apparaît dans la vidéo B" },
+    { label: "Matière", value: "12 vidéos d'apps, dont 10 sur TikTok revérifiées et regardées image par image le 01/12/2026 (FocusFlight, Haven, Greenlight, Yolk AI, Unrot, Storia, Scanna AI, BePresent, Stronger) et 2 reels Instagram de la GIGA BANQUE (Stella, BeFreed). Aucune n'apparaît dans la vidéo B" },
     { label: "Captures", value: "Aucune capture de revenus" },
     { label: "UTM", value: "premieres-ventes-triche" },
   ],
@@ -95,14 +95,14 @@ Negative: distorted face, changed identity, extra fingers, warped tablet, unread
       },
       {
         text: "TRICHE ?",
-        layout: `Proposition 3. Bloc rouge en haut à gauche, texte blanc « TRICHE ? ». En dessous, un téléphone tenu en main qui affiche la vraie capture de Liftoff (« CHEST RANK · TITAN », les pectoraux en rouge), avec un compteur « 3,5 M » et une étiquette « NOVEMBRE 2026 ». Toi à droite, sourcils froncés, l'air de quelqu'un qui vient de comprendre le truc. Plus risquée (on ne sait pas tout de suite que c'est une app), à garder si les deux premières ne prennent pas.`,
+        layout: `Proposition 3. Bloc rouge en haut à gauche, texte blanc « TRICHE ? ». En dessous, un téléphone tenu en main qui affiche la vraie capture de l'écran de verrouillage Haven (l'heure, et le verset « Philippians 4:6 » en widget juste dessous), avec un compteur « 23,5 M ». Toi à droite, sourcils froncés, l'air de quelqu'un qui vient de comprendre le truc. Plus risquée (on ne sait pas tout de suite que c'est une app), à garder si les deux premières ne prennent pas.`,
         prompt: `Images 1 and 2 are photos of me: use my exact face, head shape, hairline, skin texture and proportions. Do not beautify, stylize or change my face.
-Image 3 is a real screenshot of the Liftoff app ("CHEST RANK · TITAN" with red chest muscles): use it, unchanged, as the phone screen.
+Image 3 is a real screenshot of an iPhone lock screen with the time and a Bible verse widget ("Philippians 4:6"): use it, unchanged, as the phone screen.
 Image 4 is one of my validated thumbnails: copy its background and lighting style.
 
 Layout: 16:9 YouTube thumbnail, 1920x1088.
 Top left: a bold red rectangular block with huge white sans-serif text "TRICHE ?", perfectly legible.
-Left center: an iPhone held in a hand, screen facing camera, showing image 3, sharp. Next to it, a white bold view counter with an eye icon "3,5 M" and a small dark rounded badge "NOVEMBRE 2026".
+Left center: an iPhone held in a hand, screen facing camera, showing image 3, sharp. Next to it, a white bold view counter with an eye icon "23,5 M".
 Right side: me, close-up from mid-chest up, about 45% of the frame height, frowning slightly with a look of "I just figured out the trick", looking at the camera, dark t-shirt.
 Background: a real blurred office, dark wood desk, warm lamp, plants, soft bokeh, like image 4. No flat or gradient background, no purple.
 Lighting: soft key light on my face, subtle warm rim light, realistic shadows, slight vignette.
@@ -137,11 +137,11 @@ Negative: distorted face, changed identity, extra fingers, warped phone, unreada
       beats: [
         {
           show: `Écran noir, pas de musique. La vidéo de @idkjustrant en plein écran : un iPad sur un bureau, on choisit un siège d'avion, la carte d'embarquement « HND → ICN » apparaît, « Cabin doors closed. Ready for takeoff. », puis la carte du vol. Le compteur monte jusqu'à « 12,2 M ».`,
-          say: `Cette vidéo a fait 12 millions 200 000 vues. C'est une étudiante qui filme son iPad. Elle choisit un siège d'avion, elle reçoit une carte d'embarquement, et l'avion décolle. En fait, c'est un minuteur pour réviser : FocusFlight. Ton temps de travail devient un vol.`,
+          say: `Cette vidéo a fait 12 millions 200 000 vues. C'est FocusFlight, un minuteur pour réviser : ton temps de travail devient un vol, avec un siège, une carte d'embarquement et un décollage.`,
         },
         {
           show: `L'écran se coupe en trois. À gauche @lily6021023 (téléphone posé entre deux bougies, « the BEST app for focusing », 7,1 M). Au centre @lara_stn (iPad, lumière violette, « this and studying>> », 2,1 M). À droite @idkjustrant (12,2 M). Les trois montrent les mêmes plans en même temps : le siège, la carte d'embarquement, le décollage.`,
-          say: `Maintenant regarde ces deux-là. Une autre étudiante, sur son téléphone, entre deux bougies : 7 millions 100 000 vues. Une créatrice française, sur son iPad : 2 millions 100 000. Trois personnes qui ne se connaissent pas. Trois phrases différentes. Mais exactement les mêmes plans, dans le même ordre.`,
+          say: `Et voilà deux autres vidéos de la même app : 7 millions 100 000 vues, et 2 millions 100 000, celle-là en français. Trois personnes qui ne se connaissent pas, trois phrases différentes, mais exactement les mêmes plans, dans le même ordre.`,
         },
         {
           show: `Les trois compteurs s'additionnent au centre : « 21,4 M DE VUES · 0 € DE PUB ». Puis en dessous, pendant « uniquement du contenu organique » : « 100 % ORGANIQUE ».`,
@@ -212,7 +212,7 @@ Negative: distorted face, changed identity, extra fingers, warped phone, unreada
           show: `Un minuteur classique « 25:00 » tout gris, barré, puis l'écran FocusFlight avec la carte d'embarquement.`,
         },
         {
-          say: `Pareil pour Unrot, une app qui bloque Instagram. Des apps qui bloquent les réseaux, il y en a plein. Celle-là t'oblige à aller toucher de l'herbe pour débloquer Instagram. Sa vidéo compare deux personnes : l'un limite son temps d'écran avec le réglage d'Apple, l'autre doit sortir toucher l'herbe. 4 millions 200 000 vues, filmée par le créateur de l'app lui-même.`,
+          say: `Pareil pour Unrot. Des apps qui bloquent les réseaux, il y en a plein. Unrot, elle, t'oblige à aller toucher de l'herbe pour débloquer Instagram. Ça se filme tout seul : une vidéo qui compare deux personnes, l'une qui limite son temps d'écran avec le réglage d'Apple, l'autre qui doit sortir toucher l'herbe. 4 millions 200 000 vues.`,
           show: `Plein écran : Unrot, les deux personnes, le téléphone dans l'herbe « bro has to touch grass to unlock insta », puis la fiche App Store d'Unrot.`,
         },
       ],
@@ -239,7 +239,7 @@ Negative: distorted face, changed identity, extra fingers, warped phone, unreada
       title: "Partie 2 : la fonctionnalité virale",
       links: [
         { label: "Scanna AI, « it's like Shazam for clothes » (1,1 M)", url: "https://www.tiktok.com/@vanessafindsoutfits/video/7683306683795246367" },
-        { label: "Liftoff, « How much can I bench with 0 hands? » (3,5 M)", url: "https://www.tiktok.com/@josemtz02/video/7704805438008708366" },
+        { label: "Haven, un verset sur l'écran de verrouillage (23,5 M)", url: "https://www.tiktok.com/@adoreeparn/video/7535522192382119190" },
         { label: "Yolk AI, « tell me your secret » (3,3 M)", url: "https://www.tiktok.com/@studyv.tok/video/7466063517137865989" },
       ],
       beats: [
@@ -249,16 +249,16 @@ Negative: distorted face, changed identity, extra fingers, warped phone, unreada
           show: `Trois cases à l'écran : « Comprise en 3 secondes, sans le son », « Utile dans la vraie vie », « Un résultat qu'on a envie de montrer ».`,
         },
         {
-          say: `Un : on la comprend en trois secondes, sans le son. Scanna AI : tu vois quelqu'un avec une robe que tu adores, tu la prends en photo, et l'app te trouve la robe dans une boutique. Dans la vidéo, la phrase à l'écran suffit : « c'est comme Shazam, mais pour les vêtements ». 1 million 100 000 vues.`,
+          say: `Un : on la comprend en trois secondes, sans le son. Scanna AI, c'est le Shazam des vêtements : tu prends une tenue en photo, et l'app te dit où l'acheter. Une phrase à l'écran suffit pour comprendre. 1 million 100 000 vues.`,
           show: `Plein écran : Scanna AI, « i was highkey jealous of her closet until… », l'écran « Scanna AI », « it's like Shazam for clothes », puis la page de la boutique avec la même robe.`,
         },
         {
-          say: `Deux : elle sert dans la vraie vie, pas juste dans l'app. Un pourcentage ou un score qui ne sert à rien, on le regarde une fois, et c'est fini. Ce qui se partage dans la durée, c'est ce qui sert tous les jours. Yolk AI, une app de révisions : tu prends tes notes en photo, et elles deviennent un quiz. La vidéo s'ouvre sur la phrase que tout étudiant aimerait entendre : « comment tu fais pour avoir d'aussi bonnes notes ? Dis-moi ton secret ». 3 millions 300 000 vues.`,
-          show: `Plein écran : Yolk AI, le bureau, la lampe, « How do you keep your grades up so high?? tell me your secret », le téléphone qui scanne les notes, puis le score « 94 % ».`,
+          say: `Deux : elle sert dans la vraie vie, pas juste dans l'app. Un pourcentage ou un score qui ne sert à rien, on le regarde une fois, et c'est fini. Ce qui se partage dans la durée, c'est ce qui sert tous les jours. Yolk AI transforme tes notes de cours en quiz. Ça sert à chaque révision, pas une seule fois. 3 millions 300 000 vues.`,
+          show: `Plein écran : Yolk AI, le téléphone qui prend les notes en photo, puis les questions du quiz. Compteur « 3,3 M ».`,
         },
         {
-          say: `Trois : elle donne un résultat qu'on a envie de montrer. Liftoff, une app de musculation : ton rang dépend de ce que tu soulèves vraiment. Début novembre, un homme filme le défi « combien je peux soulever sans les mains ? », il pousse la barre avec le torse, et à la fin, il montre l'écran de l'app : son rang, « Titan ». 3 millions 500 000 vues.`,
-          show: `Plein écran : Liftoff, « How much can I bench with 0 hands? », « 45 lbs each side? Kinda ✅ », puis l'écran « CHEST RANK · TITAN ».`,
+          say: `Trois : elle donne un résultat qu'on a envie de montrer. Haven met un verset de la Bible sur ton écran de verrouillage. Ce résultat, tu le vois cinquante fois par jour, et tu as envie de le montrer. Une vidéo de 12 secondes qui montre juste comment l'ajouter : 23 millions 500 000 vues.`,
+          show: `Plein écran : Haven, « you're telling me I can put a Bible verse on my lock screen? », puis l'écran de verrouillage où le widget « Philippians 4:6 » s'ajoute sous l'heure. Compteur « 23,5 M ».`,
         },
         {
           say: `Et le conseil le plus important de cette partie : construis cette fonctionnalité en premier. Le reste de l'app peut rester simple au début. Avec l'IA, une app construite autour d'une seule fonctionnalité, ça se fait en quelques heures, pas en quelques mois. Et ça tombe bien, c'est la seule qu'on verra dans tes vidéos.`,
@@ -274,7 +274,7 @@ Negative: distorted face, changed identity, extra fingers, warped phone, unreada
           say: `Ton app est prête, ou presque. Maintenant, le marketing, en quatre étapes. La première, presque personne ne la fait : une vue n'est pas égale à une autre vue.`,
         },
         {
-          say: `Un million de vues d'ados de 15 ans, ça ne paie pas un abonnement. Ils n'ont pas de carte bancaire. Pareil pour les pays où le pouvoir d'achat est faible. Regarde Greenlight, une app de carte bancaire pour enfants. Sa vidéo ne parle pas aux enfants : on y voit une maman qui apprend à son fils de 5 ans à gérer son argent, avec un presse-agrumes, des billets et sa petite carte. 2 millions 400 000 vues. Ceux qui regardent, ce sont des parents. Et ce sont eux qui paient.`,
+          say: `Un million de vues d'ados de 15 ans, ça ne paie pas un abonnement. Ils n'ont pas de carte bancaire. Pareil pour les pays où le pouvoir d'achat est faible. Regarde Greenlight, une carte bancaire pour enfants. Sa vidéo ne parle pas aux enfants, elle parle aux parents : comment apprendre à gérer l'argent à un enfant de 5 ans. 2 millions 400 000 vues. Et ce sont les parents qui paient.`,
           show: `Plein écran : la vidéo Greenlight, la maman, le presse-agrumes rose, la carte, les billets. Compteur « 2,4 M ».`,
         },
         {
@@ -300,7 +300,7 @@ Negative: distorted face, changed identity, extra fingers, warped phone, unreada
           show: `Enregistrement d'écran : recherche « focusflight » sur TikTok, l'onglet des vidéos les plus vues, les trois vidéos du début apparaissent.`,
         },
         {
-          say: `Ensuite, tu copies le format, pas la vidéo. Reviens aux trois vidéos FocusFlight. Une sur un téléphone avec des bougies, une sur un iPad dans une chambre violette, une sur un iPad le soir. Trois phrases différentes. Ce qui ne change pas : l'app dès la première seconde, les mêmes trois moments, le siège, la carte d'embarquement, le décollage, et moins de 35 secondes. Ce qu'on voit à l'écran, ce sont tes images et ton app. Ne reprends jamais des extraits des vidéos des autres.`,
+          say: `Ensuite, tu copies le format, pas la vidéo. Reviens aux trois vidéos FocusFlight. Pas le même appareil, pas le même décor, pas la même phrase. Ce qui ne change pas : l'app dès la première seconde, les mêmes trois moments, le siège, la carte d'embarquement, le décollage, et moins de 35 secondes. Ce qu'on voit à l'écran, ce sont tes images et ton app. Ne reprends jamais des extraits des vidéos des autres.`,
           show: `Les trois vidéos côte à côte, arrêtées sur les mêmes plans. Étiquettes au-dessus : « SIÈGE », « CARTE D'EMBARQUEMENT », « DÉCOLLAGE ». Puis les trois phrases : « the BEST app for focusing », « this and studying>> », « your sign to go on a trip while studying ».`,
         },
         {
@@ -363,11 +363,11 @@ Negative: distorted face, changed identity, extra fingers, warped phone, unreada
           show: `Écran : « 1 compte par plateforme, chauffé quelques jours, 1 puis 2 vidéos par jour, 3 comptes au maximum par téléphone, jamais de VPN ».`,
         },
         {
-          say: `Et ne juge jamais un format sur une vidéo. Regarde le compte de l'étudiante du début. Ses vidéos font 500, 700, 1 000 vues. Des dizaines comme ça. Et au milieu, une seule à 12 millions 200 000. Une bonne vidéo n'est pas une garantie, c'est un ticket. Plus tu en postes, plus tu as de tickets.`,
+          say: `Et ne juge jamais un format sur une vidéo. Regarde le compte qui a fait la vidéo à 12 millions. La plupart de ses vidéos font entre 500 et 1 000 vues. Une seule a explosé. Une bonne vidéo n'est pas une garantie, c'est un ticket. Plus tu en postes, plus tu as de tickets.`,
           show: `Enregistrement d'écran : la grille du compte @idkjustrant, des vignettes à 594, 640, 730, 1 240 vues, puis la vignette à 12,2 M qui s'allume en vert.`,
         },
         {
-          say: `Et ça n'a pas besoin d'être long à faire. Le créateur de Storia, une app de journal, a posté une vidéo de 7 secondes : ses mains sur un clavier, et une phrase à l'écran sur ce qui l'a poussé à créer l'app. 1 million 600 000 vues.`,
+          say: `Et pas besoin que ce soit long à faire. Storia, une app de journal : une vidéo de 7 secondes, un clavier et une phrase à l'écran. 1 million 600 000 vues.`,
           show: `Plein écran : Storia, les mains sur le clavier, le texte « I recently heard something I can't unhear… ». Compteur « 1,6 M » et « 7 s ».`,
         },
         {
@@ -450,7 +450,7 @@ Trois personnes qui ne se connaissent pas ont filmé la même app de révisions 
   ],
   prepare: [
     "Télécharger les vidéos citées dans ~/Movies/Rushs/2026-12-triche/ (liens dans chaque partie du script).",
-    "Faire les captures d'écran pour la miniature : la carte d'embarquement FocusFlight (proposition 1), la carte du vol sur iPad (proposition 2), l'écran « CHEST RANK · TITAN » de Liftoff (proposition 3).",
+    "Faire les captures d'écran pour la miniature : la carte d'embarquement FocusFlight (proposition 1), la carte du vol sur iPad (proposition 2), l'écran de verrouillage avec le verset Haven (proposition 3).",
     "Faire les enregistrements d'écran : la recherche TikTok et App Store « screen time » (partie 1), la recherche « focusflight » sur TikTok triée par vues (étape 2), la grille du compte @idkjustrant (étape 4).",
     "Tourner les cinq plans face caméra d'un coup (regroupés en haut du script), même cadre pour les cinq.",
     "Recaler les chapitres de la description sur le montage réel (skill youtube-description).",
