@@ -164,11 +164,27 @@ export function parseExtract(o: unknown): ProofExtract {
 // Hors taxe : particulier hors UE (justificatif demandé à la signature), société
 // hors UE, société de l'UE hors Luxembourg avec un numéro de TVA (autoliquidation).
 // Pays non reconnu : on garde le calcul avec TVA, Jeremy corrige à la main.
+// Le numéro de TVA doit en être un (01/12/2026) : « aucun (franchise en base) »
+// d'un micro-entrepreneur ne suffit pas, il est facturé avec TVA comme un particulier.
 export function billedWithoutVat(billing: Record<string, string | undefined> | null | undefined): boolean {
   const statut = clean(billing?.["Statut"] ?? "");
   const pays = clean(billing?.["Pays"] ?? "");
   const zone = countryZone(billing?.["Pays"]);
   if (zone === "non_eu") return statut === "particulier" || statut === "societe";
-  if (zone === "eu" && statut === "societe") return pays !== "luxembourg" && pays !== "lu" && Boolean(clean(billing?.["N° de TVA"] ?? ""));
+  if (zone === "eu" && statut === "societe") return pays !== "luxembourg" && pays !== "lu" && isEuVatNumber(billing?.["N° de TVA"]);
   return false;
+}
+
+// Préfixes des numéros de TVA intracommunautaires (Grèce = EL), hors Luxembourg.
+const EU_VAT_PREFIXES = new Set(
+  "AT BE BG CY CZ DE DK EE EL ES FI FR HR HU IE IT LT LV MT NL PL PT RO SE SI SK".split(" "),
+);
+
+// Forme d'un numéro de TVA de l'UE : préfixe pays puis 8 à 12 caractères dont au
+// moins 7 chiffres (espaces, points et tirets ignorés). Pas de contrôle VIES ici.
+export function isEuVatNumber(value: string | undefined | null): boolean {
+  const v = (value ?? "").toUpperCase().replace(/[\s.\-]/g, "");
+  const m = /^([A-Z]{2})([0-9A-Z]{8,12})$/.exec(v);
+  if (!m || !EU_VAT_PREFIXES.has(m[1])) return false;
+  return (m[2].match(/[0-9]/g) ?? []).length >= 7;
 }
