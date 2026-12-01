@@ -30,7 +30,7 @@ const SCRIPT_A: VideoScript = {
   why: `Le marketing est le blocage n°1 de ceux qui ont une app. Mais ta conviction, c'est qu'il se joue avant la première vidéo : il faut faire une app pour le marketing, pas l'inverse. Version du 1er déc. : trois parties, dans cet ordre. 1. L'idée : de la demande, un vrai problème, et une app qu'on peut imaginer en vidéo. 2. La fonctionnalité virale, celle que tu montres dans toutes tes vidéos. 3. Le marketing, en quatre étapes. Puis combien de temps ça prend vraiment : quelques jours pour l'app avec l'IA, la validation des stores, et la première vente. Le fil rouge : FocusFlight, un minuteur de révisions pensé pour être filmé, que trois inconnus ont refait en vidéo (7,1 M, 2,1 M et 12,2 M de vues). Pure valeur, aucun élève, aucune capture de revenus, aucun exemple déjà vu dans la vidéo B.`,
   facts: [
     { label: "Durée", value: "14 à 16 min (environ 2 300 mots de voix)" },
-    { label: "Montage", value: "Sans visage, comme les vidéos B et D, sauf quatre moments face caméra (tous regroupés en haut du script) : « qui je suis », « une app pour le marketing, pas l'inverse », le cadeau, et la fin. Tout le reste en voix seule sur les vidéos citées, en plein écran" },
+    { label: "Montage", value: "Sans visage, comme les vidéos B et D, sauf cinq moments face caméra (tous regroupés en haut du script) : « qui je suis », « une app pour le marketing, pas l'inverse », « pas d'inquiétude si tu ne sais pas encore la montrer », le cadeau, et la fin. Tout le reste en voix seule sur les vidéos citées, en plein écran" },
     { label: "Style", value: "Voix lue mot à mot. Les chiffres sont posés à l'écran par le montage" },
     { label: "Format", value: "« Comment obtenir X si vite que ça ressemble à de la triche » : la méthode de l'idée à la première vente, en trois parties (l'idée, la fonctionnalité virale, le marketing en 4 étapes) puis les vrais délais" },
     { label: "Appel à l'action", value: "1. Le cadeau, face caméra après l'étape « copie ce qui a déjà marché » (le prompt contenu viral, lien en premier dans la description). 2. Le rappel du cadeau dans le récap. 3. L'appel avec l'équipe, face caméra à la fin, en deux phrases. 4. La question en commentaire, puis l'abonnement, en tout dernier" },
@@ -40,7 +40,8 @@ const SCRIPT_A: VideoScript = {
     { label: "UTM", value: "premieres-ventes-triche" },
   ],
   cta: [
-    "🎥 Après l'étape 2 du marketing, « copie ce qui a déjà marché » (vers 10:10), face caméra : le prompt contenu viral, gratuit, lien en premier dans la description.",
+    "🎥 Fin de la partie 1 (vers 4:15), face caméra : si tu ne sais pas encore comment montrer ton app, forme-toi d'abord au marketing, et contacte-nous pour être accompagné (lien dans la description). Puis le conseil : va scroller.",
+    "🎥 Après l'étape 2 du marketing, « copie ce qui a déjà marché » (vers 10:55), face caméra : le prompt contenu viral, gratuit, lien en premier dans la description.",
     "🎙️ Dans le récap : rappel du prompt, en une phrase.",
     "🎥 À la fin, face caméra : l'appel avec l'équipe pour voir où ça bloque sur ton app, en deux phrases. Jamais « la formation ».",
     "🎥 Tout à la fin : la question en commentaire (où tu en es : l'idée, la fonctionnalité ou le marketing), puis l'abonnement.",
@@ -196,31 +197,45 @@ Negative: distorted face, changed identity, extra fingers, warped phone, unreada
       beats: [
         {
           say: `Avant de créer quoi que ce soit, pose-toi trois questions.`,
-          show: `Trois lignes à l'écran, qui se cochent au fil de la partie : « Il y a de la demande ? », « Ça règle un vrai problème ? », « Je vois déjà la vidéo ? ».`,
+          show: `Trois lignes à l'écran, qui se cochent au fil de la partie : « Il y a de la demande ? », « Ça règle un vrai problème ? », « Facile à montrer en vidéo ? ».`,
         },
         {
-          say: `Un : est-ce qu'il y a de la demande ? Va sur TikTok et tape le problème, pas le nom d'une app. « Réviser », « arrêter mon téléphone », « apprendre l'argent à mon enfant ». S'il y a des vidéos à des centaines de milliers de vues sur le sujet, il y a des gens qui s'y intéressent. Puis va sur l'App Store : s'il existe déjà des apps sur ce problème avec beaucoup d'avis, c'est une bonne nouvelle. Ça veut dire que des gens paient déjà pour ça.`,
-          show: `Enregistrement d'écran : la recherche TikTok « screen time », des vidéos à plusieurs centaines de milliers de vues, puis la recherche App Store « screen time » avec les nombres d'avis.`,
+          say: `Un : est-ce qu'il y a de la demande ? Va sur TikTok et tape le sujet de ton app, pas le nom d'une app. « Temps d'écran », « apprendre le japonais », « réviser ses examens ». Et fais-le aussi en anglais : « screen time », « learn Japanese », « study tips ». Le public anglophone est bien plus grand. S'il y a des vidéos à des centaines de milliers de vues sur le sujet, il y a des gens qui s'y intéressent. Puis va sur l'App Store : s'il existe déjà des apps sur ce problème avec beaucoup d'avis, c'est une bonne nouvelle. Ça veut dire que des gens paient déjà pour ça.`,
+          show: `Enregistrement d'écran : la recherche TikTok « temps d'écran », puis « screen time », des vidéos à plusieurs centaines de milliers de vues, puis la recherche App Store « screen time » avec les nombres d'avis.`,
         },
         {
-          say: `Deux : est-ce que ça règle un vrai problème ? Pas « ce serait sympa », un vrai problème. Passer six heures par jour sur son téléphone. Ne pas arriver à se concentrer. Ne pas savoir comment apprendre l'argent à son enfant. Les gens paient pour qu'une galère s'arrête.`,
-          show: `Trois vignettes : Unrot (le téléphone), FocusFlight (la concentration), Greenlight (l'argent des enfants).`,
+          say: `Deux : est-ce que ça règle un vrai problème ? Pas « ce serait sympa », un vrai problème. Passer six heures par jour sur son téléphone. Ne pas arriver à se concentrer pour réviser. Vouloir apprendre le japonais et abandonner au bout d'une semaine. Ça, c'est très important : les gens paient pour qu'une galère s'arrête.`,
+          show: `Trois vignettes : Unrot (le temps d'écran), FocusFlight (la concentration), une app de japonais (la langue qu'on abandonne).`,
         },
         {
-          say: `Et trois, la question que presque personne ne se pose : est-ce que je vois déjà la vidéo ? Avant d'écrire une seule ligne, décris la vidéo de 15 secondes qui montrera ton app. Prends FocusFlight. Un minuteur pour réviser, il en existe des centaines. Personne ne filme un minuteur. Mais un minuteur qui devient un vol, avec un siège, une carte d'embarquement et un décollage, tout le monde a envie de le filmer. L'idée a été pensée pour être montrée.`,
+          say: `Et trois, la question que presque personne ne se pose : est-ce que mon app est facile à montrer en vidéo ou en carrousel ? Est-ce qu'en 15 secondes, quelqu'un qui scrolle comprend ce qu'elle fait, et a envie de l'essayer ? Prends FocusFlight. Un minuteur pour réviser, il en existe des centaines. Personne ne filme un minuteur. Mais un minuteur qui devient un vol, avec un siège, une carte d'embarquement et un décollage, tout le monde a envie de le filmer. L'idée a été pensée pour être montrée.`,
           show: `Un minuteur classique « 25:00 » tout gris, barré, puis l'écran FocusFlight avec la carte d'embarquement.`,
         },
         {
           say: `Pareil pour Unrot, une app qui bloque Instagram. Des apps qui bloquent les réseaux, il y en a plein. Celle-là t'oblige à aller toucher de l'herbe pour débloquer Instagram. Sa vidéo compare deux garçons : l'un limite son temps d'écran avec le réglage d'Apple, l'autre doit sortir toucher l'herbe. 4 millions 200 000 vues, filmée par le créateur de l'app lui-même.`,
           show: `Plein écran : Unrot, les deux garçons, le téléphone dans l'herbe « bro has to touch grass to unlock insta », puis la fiche App Store d'Unrot.`,
         },
+      ],
+    },
+    {
+      time: "4:15",
+      title: "Face caméra : pas d'inquiétude si tu ne sais pas encore comment la montrer",
+      mode: "visage",
+      beats: [
+        { show: "Retour face caméra, même cadre." },
         {
-          say: `Si tu n'arrives pas à imaginer la vidéo, ne change pas ton marketing : change ton idée, ou change la façon dont ton app règle le problème.`,
+          say: `Et pas d'inquiétude si, là, tout de suite, tu ne sais pas comment tu montrerais ton app en vidéo. C'est normal. Cette intuition, presque personne ne l'a au début.`,
+        },
+        {
+          say: `C'est pour ça que je te conseille fortement, avant de te lancer dans la création de ton app, de te former d'abord au marketing. Et si tu veux être accompagné là-dessus, sur le marketing de ton app, n'hésite pas à nous contacter, le lien est dans la description.`,
+        },
+        {
+          say: `Et il y a un conseil que tu n'entendras pas souvent : va scroller. Va sur TikTok et sur Instagram, et regarde régulièrement les vidéos et les carrousels qui font la promotion d'apps, en organique. Regarde comment c'est fait. Pas besoin de tout théoriser. L'objectif, c'est d'avoir le feeling de ce qu'est un bon contenu organique. Et au bout de quelques semaines, tu verras les vidéos de ton app avant même de l'avoir créée.`,
         },
       ],
     },
     {
-      time: "4:30",
+      time: "5:15",
       title: "Partie 2 : la fonctionnalité virale",
       links: [
         { label: "Scanna AI, « it's like Shazam for clothes » (1,1 M)", url: "https://www.tiktok.com/@vanessafindsoutfits/video/7683306683795246367" },
@@ -251,7 +266,7 @@ Negative: distorted face, changed identity, extra fingers, warped phone, unreada
       ],
     },
     {
-      time: "6:45",
+      time: "7:30",
       title: "Partie 3, étape 1 : choisis qui tu vises, avant de poster",
       beats: [
         { show: "Carte de chapitre : « 3. LE MARKETING ». Les 4 étapes s'affichent : « Qui tu vises », « Copie ce qui a marché », « Le nom de l'app », « Le volume »." },
@@ -269,7 +284,7 @@ Negative: distorted face, changed identity, extra fingers, warped phone, unreada
       ],
     },
     {
-      time: "7:50",
+      time: "8:35",
       title: "Partie 3, étape 2 : copie ce qui a déjà marché (et pas les vues achetées)",
       links: [
         { label: "Le hashtag #focusflight sur TikTok", url: "https://www.tiktok.com/tag/focusflight" },
@@ -298,7 +313,7 @@ Negative: distorted face, changed identity, extra fingers, warped phone, unreada
       ],
     },
     {
-      time: "10:10",
+      time: "10:55",
       title: "Face caméra : le cadeau",
       mode: "visage",
       beats: [
@@ -310,7 +325,7 @@ Negative: distorted face, changed identity, extra fingers, warped phone, unreada
       ],
     },
     {
-      time: "10:35",
+      time: "11:20",
       title: "Partie 3, étape 3 : où mettre le nom de ton app",
       links: [
         { label: "FocusFlight, « the app is called FocusFlight!! » en légende (7,1 M)", url: "https://www.tiktok.com/@lily6021023/video/7547388643988622614" },
@@ -335,7 +350,7 @@ Negative: distorted face, changed identity, extra fingers, warped phone, unreada
       ],
     },
     {
-      time: "11:45",
+      time: "12:30",
       title: "Partie 3, étape 4 : le volume, sans te faire bloquer",
       links: [
         { label: "Le compte @idkjustrant (des centaines de vues, puis 12,2 M)", url: "https://www.tiktok.com/@idkjustrant" },
@@ -361,7 +376,7 @@ Negative: distorted face, changed identity, extra fingers, warped phone, unreada
       ],
     },
     {
-      time: "13:20",
+      time: "14:05",
       title: "Partie 4 : combien de temps, vraiment",
       beats: [
         {
@@ -377,7 +392,7 @@ Negative: distorted face, changed identity, extra fingers, warped phone, unreada
       ],
     },
     {
-      time: "14:20",
+      time: "15:05",
       title: "Récap",
       beats: [
         {
@@ -387,7 +402,7 @@ Negative: distorted face, changed identity, extra fingers, warped phone, unreada
       ],
     },
     {
-      time: "14:50",
+      time: "15:35",
       title: "Face caméra : la fin",
       mode: "visage",
       beats: [
@@ -418,13 +433,13 @@ Trois personnes qui ne se connaissent pas ont filmé la même app de révisions 
 0:00 Introduction
 2:00 Une app pour le marketing, pas l'inverse
 2:25 Une idée qui se vend
-4:30 La fonctionnalité virale
-6:45 Le marketing : qui tu vises
-7:50 Copier ce qui a déjà marché
-10:35 Où mettre le nom de ton app
-11:45 Combien de comptes et de vidéos
-13:20 Combien de temps jusqu'à la première vente
-14:20 Récap
+5:15 La fonctionnalité virale
+7:30 Le marketing : qui tu vises
+8:35 Copier ce qui a déjà marché
+11:20 Où mettre le nom de ton app
+12:30 Combien de comptes et de vidéos
+14:05 Combien de temps jusqu'à la première vente
+15:05 Récap
 
 #applicationmobile #marketingapp #tiktokmarketing #créeruneapp #appmobile #idéedapplication #entrepreneur`,
   shorts: [
@@ -437,7 +452,7 @@ Trois personnes qui ne se connaissent pas ont filmé la même app de révisions 
     "Télécharger les vidéos citées dans ~/Movies/Rushs/2026-12-triche/ (liens dans chaque partie du script).",
     "Faire les captures d'écran pour la miniature : la carte d'embarquement FocusFlight (proposition 1), la carte du vol sur iPad (proposition 2), l'écran « CHEST RANK · TITAN » de Liftoff (proposition 3).",
     "Faire les enregistrements d'écran : la recherche TikTok et App Store « screen time » (partie 1), la recherche « focusflight » sur TikTok triée par vues (étape 2), la grille du compte @idkjustrant (étape 4).",
-    "Tourner les quatre plans face caméra d'un coup (regroupés en haut du script), même cadre pour les quatre.",
+    "Tourner les cinq plans face caméra d'un coup (regroupés en haut du script), même cadre pour les cinq.",
     "Recaler les chapitres de la description sur le montage réel (skill youtube-description).",
   ],
   checklist: [
@@ -447,7 +462,7 @@ Trois personnes qui ne se connaissent pas ont filmé la même app de révisions 
     { point: "Pure valeur : aucun élève, aucune capture de revenus, phrase d'autorité courte", state: "OK" },
     { point: "Aucun exemple déjà montré dans la vidéo B", state: "OK (12 vidéos neuves, vérifiées le 01/12)" },
     { point: "Ouverture : promesse, preuve, plan, public, pas d'abonnement avant la valeur", state: "OK" },
-    { point: "Plans face caméra regroupés en haut du script", state: "OK (4 plans)" },
+    { point: "Plans face caméra regroupés en haut du script", state: "OK (5 plans)" },
     { point: "Cadeau lié au sujet, après la première grosse valeur", state: "OK (prompt contenu viral, face caméra après l'étape 2 du marketing, page en ligne)" },
     { point: "RDV en 1 ou 2 phrases, jamais « la formation »", state: "OK" },
     { point: "Miniature : 4 mots, preuve visible, visage à droite", state: "OK (3 propositions)" },
