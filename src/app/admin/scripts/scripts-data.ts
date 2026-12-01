@@ -362,7 +362,7 @@ Negative: distorted face, changed identity, extra fingers, warped phone, unreada
           show: `Écran : « 1 compte par plateforme, chauffé quelques jours, 1 puis 2 vidéos par jour, 3 comptes au maximum par téléphone, jamais de VPN ».`,
         },
         {
-          say: `Et ne juge jamais un format sur une vidéo. Regarde le compte qui a fait la vidéo à 12 millions. La plupart de ses vidéos font entre 500 et 1 000 vues. Une seule a explosé. Une bonne vidéo n'est pas une garantie, c'est un ticket. Plus tu en postes, plus tu as de tickets.`,
+          say: `Et ne juge jamais un format sur une vidéo. Regarde le compte qui a fait la vidéo à 12 millions. La plupart de ses vidéos font entre 500 et 1 000 vues. Une seule a explosé. Tu ne peux pas savoir à l'avance laquelle va marcher. Donc plus tu postes, plus tu as de chances que l'une d'elles explose.`,
           show: `Enregistrement d'écran : la grille du compte @idkjustrant, des vignettes à 594, 640, 730, 1 240 vues, puis la vignette à 12,2 M qui s'allume en vert.`,
         },
         {
