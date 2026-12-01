@@ -212,8 +212,8 @@ Negative: distorted face, changed identity, extra fingers, warped phone, unreada
           show: `Un minuteur classique « 25:00 » tout gris, barré, puis l'écran FocusFlight avec la carte d'embarquement.`,
         },
         {
-          say: `Pareil pour Unrot, une app qui bloque Instagram. Des apps qui bloquent les réseaux, il y en a plein. Celle-là t'oblige à aller toucher de l'herbe pour débloquer Instagram. Sa vidéo compare deux garçons : l'un limite son temps d'écran avec le réglage d'Apple, l'autre doit sortir toucher l'herbe. 4 millions 200 000 vues, filmée par le créateur de l'app lui-même.`,
-          show: `Plein écran : Unrot, les deux garçons, le téléphone dans l'herbe « bro has to touch grass to unlock insta », puis la fiche App Store d'Unrot.`,
+          say: `Pareil pour Unrot, une app qui bloque Instagram. Des apps qui bloquent les réseaux, il y en a plein. Celle-là t'oblige à aller toucher de l'herbe pour débloquer Instagram. Sa vidéo compare deux personnes : l'un limite son temps d'écran avec le réglage d'Apple, l'autre doit sortir toucher l'herbe. 4 millions 200 000 vues, filmée par le créateur de l'app lui-même.`,
+          show: `Plein écran : Unrot, les deux personnes, le téléphone dans l'herbe « bro has to touch grass to unlock insta », puis la fiche App Store d'Unrot.`,
         },
       ],
     },
@@ -249,7 +249,7 @@ Negative: distorted face, changed identity, extra fingers, warped phone, unreada
           show: `Trois cases à l'écran : « Comprise en 3 secondes, sans le son », « Utile dans la vraie vie », « Un résultat qu'on a envie de montrer ».`,
         },
         {
-          say: `Un : on la comprend en trois secondes, sans le son. Scanna AI : tu vois une fille avec une robe que tu adores, tu la prends en photo, et l'app te trouve la robe dans une boutique. Dans la vidéo, la phrase à l'écran suffit : « c'est comme Shazam, mais pour les vêtements ». 1 million 100 000 vues.`,
+          say: `Un : on la comprend en trois secondes, sans le son. Scanna AI : tu vois quelqu'un avec une robe que tu adores, tu la prends en photo, et l'app te trouve la robe dans une boutique. Dans la vidéo, la phrase à l'écran suffit : « c'est comme Shazam, mais pour les vêtements ». 1 million 100 000 vues.`,
           show: `Plein écran : Scanna AI, « i was highkey jealous of her closet until… », l'écran « Scanna AI », « it's like Shazam for clothes », puis la page de la boutique avec la même robe.`,
         },
         {
@@ -257,7 +257,7 @@ Negative: distorted face, changed identity, extra fingers, warped phone, unreada
           show: `Plein écran : Yolk AI, le bureau, la lampe, « How do you keep your grades up so high?? tell me your secret », le téléphone qui scanne les notes, puis le score « 94 % ».`,
         },
         {
-          say: `Trois : elle donne un résultat qu'on a envie de montrer. Liftoff, une app de musculation : ton rang dépend de ce que tu soulèves vraiment. Début novembre, un gars filme le défi « combien je peux soulever sans les mains ? », il pousse la barre avec le torse, et à la fin, il montre l'écran de l'app : son rang, « Titan ». 3 millions 500 000 vues.`,
+          say: `Trois : elle donne un résultat qu'on a envie de montrer. Liftoff, une app de musculation : ton rang dépend de ce que tu soulèves vraiment. Début novembre, un homme filme le défi « combien je peux soulever sans les mains ? », il pousse la barre avec le torse, et à la fin, il montre l'écran de l'app : son rang, « Titan ». 3 millions 500 000 vues.`,
           show: `Plein écran : Liftoff, « How much can I bench with 0 hands? », « 45 lbs each side? Kinda ✅ », puis l'écran « CHEST RANK · TITAN ».`,
         },
         {
