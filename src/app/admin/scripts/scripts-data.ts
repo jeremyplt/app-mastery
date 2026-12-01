@@ -340,8 +340,8 @@ Negative: distorted face, changed identity, extra fingers, warped phone, unreada
           show: `Plein écran : la vidéo de @lily6021023, la légende « the app is called FocusFlight!! » surlignée.`,
         },
         {
-          say: `Sur Instagram, la norme, c'est « commente tel mot et je t'envoie l'app ». Stella, une app d'affirmations : « commente LUCKY et je t'envoie l'app », 8 millions 900 000 vues. Avec une automatisation, chaque personne qui commente reçoit le lien en message privé. Et quand les gens demandent quand même, tu fais comme BeFreed : « pour tous ceux qui demandent, l'app, c'est BeFreed ».`,
-          show: `Plein écran : le reel Stella et sa légende « Comment LUCKY & I'll send you… », puis le reel BeFreed « For everyone asking, the app is BeFreed ».`,
+          say: `Sur Instagram, la norme, c'est « commente tel mot et je t'envoie l'app ». Stella, une app d'affirmations : « commente LUCKY et je t'envoie l'app », 8 millions 900 000 vues. Avec une automatisation, chaque personne qui commente reçoit le lien en message privé. Nous, on utilise ManyChat pour ça : tu choisis le mot, tu écris le message, et c'est automatique. Et quand les gens demandent quand même, tu fais comme BeFreed : « pour tous ceux qui demandent, l'app, c'est BeFreed ».`,
+          show: `Plein écran : le reel Stella et sa légende « Comment LUCKY & I'll send you… », puis le reel BeFreed « For everyone asking, the app is BeFreed ». Pendant « ManyChat », le logo ManyChat et une capture de l'automatisation « mot-clé → message privé avec le lien ».`,
         },
         {
           say: `Et ton appel à l'action ne doit jamais sonner comme une pub. Parle de ton app comme si tu la recommandais à un ami.`,
