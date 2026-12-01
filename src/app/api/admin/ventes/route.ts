@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getAdminRole, requireSaleAccess } from "@/lib/admin";
 import { getSessionEmail } from "@/lib/auth";
 import { getAdminClient, withRetry } from "@/lib/supabase";
-import { contractsConfigured, hasTemplate } from "@/lib/docuseal";
+import { archiveContract, contractsConfigured, hasTemplate } from "@/lib/docuseal";
 import { createStudentFromSale } from "@/lib/students";
 import { DEFAULT_COMMISSION_RATE, commissionFor } from "@/lib/commissions";
 import { paidMoved, scheduleOrder, type ScheduleRow } from "@/lib/echeancier";
@@ -276,8 +276,20 @@ export async function DELETE(req: NextRequest) {
     await requireSaleAccess(id);
     // L'élève créé par cette vente part avec elle (vente de test, erreur de saisie).
     await getAdminClient().from("students").delete().eq("sale_id", id);
-    const { data: deleted, error } = await getAdminClient().from("sales").delete().eq("id", id).select("email").single();
+    const { data: deleted, error } = await getAdminClient()
+      .from("sales")
+      .delete()
+      .eq("id", id)
+      .select("email, contract_submission_id, contract_status")
+      .single();
     if (error) throw new Error(error.message);
+    // Le contrat envoyé pour cette vente ne doit plus pouvoir être signé
+    // (ex. vente recréée parce que le contrat était au mauvais prix).
+    if (deleted.contract_submission_id && deleted.contract_status !== "completed") {
+      await archiveContract(deleted.contract_submission_id).catch((err) =>
+        console.error(`Contrat ${deleted.contract_submission_id} non annulé chez DocuSeal :`, err),
+      );
+    }
     await unlinkLead(deleted.email);
     return NextResponse.json({ ok: true });
   } catch (err) {

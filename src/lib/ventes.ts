@@ -477,6 +477,26 @@ export async function runVentes(now = new Date()) {
       }
     }
 
+    // 2 ter. Vente enregistrée sans contrat (case décochée, envoi refusé) :
+    // alerte une seule fois, 30 min après, pour qu'un contrat ne reste jamais
+    // en attente sans que Jeremy le sache.
+    if (
+      sale.contract_status === "none" &&
+      !sale.alerts_sent.no_contract &&
+      now.getTime() - new Date(sale.created_at).getTime() > 30 * 60_000
+    ) {
+      await alertJeremy(
+        `📭 Contrat jamais envoyé : ${fullName(sale)}`,
+        [
+          `La vente de <b>${fullName(sale)}</b> (${sale.email}, ${amountTag(formatMoney(sale.total_amount, sale.currency))} en ${sale.installments} fois) est enregistrée, mais aucun contrat n'est parti.`,
+          `Ouvre la page Ventes et clique « Envoyer le contrat ».`,
+        ],
+        "vente-contrat-non-envoye",
+        { label: "Ouvrir les ventes", href: `${SITE}/admin/ventes` },
+      );
+      await markAlert(sale, "no_contract");
+    }
+
     // 3. Rappels d'échéance.
     for (const payment of sale.sale_payments) {
       const offset = reminderDue(sale, payment, now);
@@ -616,7 +636,11 @@ async function sendDailyDigest(sales: Sale[], now: Date): Promise<boolean> {
   const due: string[] = [];
   const late: string[] = [];
   const unsigned: string[] = [];
+  const notSent: string[] = [];
   for (const sale of sales) {
+    if (sale.contract_status === "none" && now.getTime() - new Date(sale.created_at).getTime() > 30 * 60_000) {
+      notSent.push(`${fullName(sale)} (${sale.email}), vente du ${formatDueDate(sale.created_at.slice(0, 10))}`);
+    }
     if (sale.contract_status === "declined" || sale.contract_status === "voided") continue;
     for (const p of sale.sale_payments) {
       if (p.paid || p.due_date > today) continue;
@@ -653,12 +677,13 @@ async function sendDailyDigest(sales: Sale[], now: Date): Promise<boolean> {
   const asides = digestSection(asideRows);
 
   await supabase.from("site_settings").upsert({ key: "ventes_digest", value: { day: today }, updated_at: now.toISOString() });
-  if (!due.length && !late.length && !unsigned.length && !students.ends.length && !students.bilans.length && !students.silent.length && !pipeline.length && !asides) return false;
+  if (!due.length && !late.length && !unsigned.length && !notSent.length && !students.ends.length && !students.bilans.length && !students.silent.length && !pipeline.length && !asides) return false;
 
   const list = (items: string[]) => items.map((i) => `• ${i}`).join("<br>");
   const lines: string[] = [];
   if (due.length) lines.push(`<b>💶 Virements attendus aujourd'hui</b><br>${list(due)}`);
   if (late.length) lines.push(`<b>⏰ Virements en retard</b> (vérifie ton compte et coche « Payé » si c'est arrivé : sinon le client reçoit une relance à J+3 et J+7 qui annonce la coupure de son accès)<br>${list(late)}`);
+  if (notSent.length) lines.push(`<b>📭 Contrats jamais envoyés</b> (ouvre /admin/ventes et clique « Envoyer le contrat »)<br>${list(notSent)}`);
   if (unsigned.length) lines.push(`<b>✍️ Contrats pas encore signés</b><br>${list(unsigned)}`);
   if (students.ends.length) lines.push(`<b>🏁 Fins d'accompagnement</b><br>${list(students.ends)}`);
   if (students.bilans.length) lines.push(`<b>📋 Bilans (fin de garantie)</b><br>${list(students.bilans)}`);
@@ -666,13 +691,15 @@ async function sendDailyDigest(sales: Sale[], now: Date): Promise<boolean> {
   if (pipeline.length) lines.push(`<b>📈 Pipeline de la semaine</b><br>${list(pipeline)}`);
   if (asides) lines.push(`<b>🏦 ${esc(asides.headline)}</b><br>${list(asides.lines.map(esc))}`);
   const count = due.length + late.length;
-  const onlyStudents = !count && !unsigned.length;
+  const onlyStudents = !count && !unsigned.length && !notSent.length;
   const studentItems = students.ends.length + students.bilans.length + students.silent.length;
   await alertJeremy(
     count
       ? `💶 ${count} virement${count > 1 ? "s" : ""} à vérifier aujourd'hui`
-      : unsigned.length
-        ? "✍️ Des contrats attendent une signature"
+      : notSent.length
+        ? "📭 Un contrat n'est jamais parti"
+        : unsigned.length
+          ? "✍️ Des contrats attendent une signature"
         : studentItems
           ? "📅 Échéances élèves du jour"
           : pipeline.length

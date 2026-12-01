@@ -152,6 +152,12 @@ export async function contractStatus(
   return { status: s.submitters.some((x) => x.status === "opened") ? "delivered" : "sent" };
 }
 
+// Annule (archive) une demande de signature pas encore signée, pour qu'un
+// ancien contrat ne puisse plus être signé par erreur.
+export async function archiveContract(submissionId: string): Promise<void> {
+  await api(`/submissions/${submissionId}`, { method: "DELETE" });
+}
+
 // Lien du PDF signé (temporaire côté DocuSeal, à redemander à chaque fois).
 export async function signedDocumentUrl(submissionId: string): Promise<string | null> {
   const res = await api<{ documents?: { name: string; url: string }[] }>(`/submissions/${submissionId}/documents?merge=true`);

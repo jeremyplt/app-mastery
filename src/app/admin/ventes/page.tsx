@@ -322,6 +322,8 @@ export default function VentesPage() {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    const willSend = form.sendContract && contracts && contractTemplates.includes(form.count);
+    if (contracts && !willSend && !confirm("Aucun contrat ne partira avec cette vente. Enregistrer quand même ?")) return;
     setSaving(true);
     setFlash(null);
     try {
