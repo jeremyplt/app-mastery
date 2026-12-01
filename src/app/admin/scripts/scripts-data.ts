@@ -35,7 +35,7 @@ const SCRIPT_A: VideoScript = {
     { label: "Format", value: "« Comment obtenir X si vite que ça ressemble à de la triche » : la méthode de l'idée à la première vente, en trois parties (l'idée, la fonctionnalité virale, le marketing en 4 étapes) puis les vrais délais" },
     { label: "Appel à l'action", value: "1. Le cadeau, face caméra après l'étape « copie ce qui a déjà marché » (le prompt contenu viral, lien en premier dans la description). 2. Le rappel du cadeau dans le récap. 3. L'appel avec l'équipe, face caméra à la fin, en deux phrases. 4. La question en commentaire, puis l'abonnement, en tout dernier" },
     { label: "Demande", value: "8 vidéos à plus de 50 000 vues sur « faire connaître son app » (plancher 50 à 80 k, plafond environ 300 k), aucune en français. Le format « triche » : de 468 000 à 7,4 M de vues selon les niches, 551 000 en français." },
-    { label: "Matière", value: "12 vidéos d'apps, dont 10 sur TikTok revérifiées et regardées image par image le 01/12/2026 (FocusFlight, Haven, Greenlight, Yolk AI, Unrot, Storia, Scanna AI, BePresent, Stronger) et 2 reels Instagram de la GIGA BANQUE (Stella, BeFreed). Aucune n'apparaît dans la vidéo B" },
+    { label: "Matière", value: "11 vidéos d'apps, dont 9 sur TikTok revérifiées et regardées image par image le 01/12/2026 (FocusFlight, Haven, Yolk AI, Unrot, Storia, Scanna AI, BePresent, Stronger) et 2 reels Instagram de la GIGA BANQUE (Stella, BeFreed). Aucune n'apparaît dans la vidéo B" },
     { label: "Captures", value: "Aucune capture de revenus" },
     { label: "UTM", value: "premieres-ventes-triche" },
   ],
@@ -192,7 +192,6 @@ Negative: distorted face, changed identity, extra fingers, warped phone, unreada
       title: "Partie 1 : une idée qui se vend",
       links: [
         { label: "Unrot, « 2 guys have a different screentime » (4,2 M)", url: "https://www.tiktok.com/@unrot.app/video/7577593458899127574" },
-        { label: "Greenlight, une maman et son fils de 5 ans (2,4 M)", url: "https://www.tiktok.com/@smallandfragileclub/video/7609796160101928205" },
       ],
       beats: [
         {
@@ -274,8 +273,8 @@ Negative: distorted face, changed identity, extra fingers, warped phone, unreada
           say: `Ton app est prête, ou presque. Maintenant, le marketing, en quatre étapes. La première, presque personne ne la fait : une vue n'est pas égale à une autre vue.`,
         },
         {
-          say: `Un million de vues d'ados de 15 ans, ça ne paie pas un abonnement. Ils n'ont pas de carte bancaire. Pareil pour les pays où le pouvoir d'achat est faible. Regarde Greenlight, une carte bancaire pour enfants. Sa vidéo ne parle pas aux enfants, elle parle aux parents : comment apprendre à gérer l'argent à un enfant de 5 ans. 2 millions 400 000 vues. Et ce sont les parents qui paient.`,
-          show: `Plein écran : la vidéo Greenlight, la maman, le presse-agrumes rose, la carte, les billets. Compteur « 2,4 M ».`,
+          say: `Un million de vues d'ados de 15 ans, ça ne paie pas un abonnement. Ils n'ont pas de carte bancaire. Pareil pour les pays où le pouvoir d'achat est faible. Donc avant ta première vidéo, décide qui tu vises : son âge, son pays, sa langue. Si ton app aide à apprendre le japonais, par exemple, tes vidéos doivent parler à des adultes qui rêvent de partir au Japon, pas à des collégiens. Et une fois que tu postes, vérifie l'âge et le pays de ton audience dans les statistiques de ton compte pro. Si ce n'est pas la bonne audience, change ton contenu, pas ton app.`,
+          show: `Animation : deux compteurs identiques, « 1 M ». Sous le premier, « 15 ans », sous le second, « 35 ans, États-Unis ». Seul le second fait tomber des pièces.`,
         },
         {
           say: `Et sache à qui chaque plateforme montre tes vidéos. TikTok, surtout aux gens du pays de ta carte SIM. Instagram, aux gens qui parlent ta langue. Si tu veux toucher les Américains, qui paient le mieux, ouvre un compte séparé en anglais. Le français marche aussi, la créatrice française du début a fait 2 millions de vues, mais les plus gros chiffres sont presque tous en anglais.`,
@@ -304,8 +303,8 @@ Negative: distorted face, changed identity, extra fingers, warped phone, unreada
           show: `Les trois vidéos côte à côte, arrêtées sur les mêmes plans. Étiquettes au-dessus : « SIÈGE », « CARTE D'EMBARQUEMENT », « DÉCOLLAGE ». Puis les trois phrases : « the BEST app for focusing », « this and studying>> », « your sign to go on a trip while studying ».`,
         },
         {
-          say: `Mais attention au piège : toutes les vidéos à des millions de vues ne sont pas des vraies percées. Beaucoup d'apps paient pour pousser leurs vidéos. Le test est simple : divise les likes par les vues. La vidéo FocusFlight à 12 millions a 730 000 likes : 6 %. La maman de Greenlight : 14 %. Maintenant, cette vidéo de BePresent, une app contre l'addiction au téléphone : 2 millions 900 000 vues, mais seulement 6 786 likes. 0,2 %. Et le même jour, le même compte a posté la même vidéo quatorze autres fois, entre 209 et 276 700 vues. Je ne peux pas le prouver, mais ça ressemble beaucoup à de la pub. Sous 1 % de likes, méfie-toi, et ne copie pas.`,
-          show: `Calcul à l'écran : « 729 800 ÷ 12 200 000 = 6 % ✅ », « 334 100 ÷ 2 400 000 = 14 % ✅ », puis « 6 786 ÷ 2 900 000 = 0,2 % ⚠️ ». En dessous, la grille du compte BePresent du 3 nov. 2025 : 15 fois la même vidéo.`,
+          say: `Mais attention au piège : toutes les vidéos à des millions de vues ne sont pas des vraies percées. Beaucoup d'apps paient pour pousser leurs vidéos. Le test est simple : divise les likes par les vues. La vidéo FocusFlight à 12 millions a 730 000 likes : 6 %. La vidéo de 7 secondes de Storia : 15 %. Maintenant, cette vidéo de BePresent, une app contre l'addiction au téléphone : 2 millions 900 000 vues, mais seulement 6 786 likes. 0,2 %. Et le même jour, le même compte a posté la même vidéo quatorze autres fois, entre 209 et 276 700 vues. Je ne peux pas le prouver, mais ça ressemble beaucoup à de la pub. Sous 1 % de likes, méfie-toi, et ne copie pas.`,
+          show: `Calcul à l'écran : « 729 800 ÷ 12 200 000 = 6 % ✅ », « 249 600 ÷ 1 600 000 = 15,6 % ✅ », puis « 6 786 ÷ 2 900 000 = 0,2 % ⚠️ ». En dessous, la grille du compte BePresent du 3 nov. 2025 : 15 fois la même vidéo.`,
         },
         {
           say: `Pour aller vite, tu donnes à ton IA le texte à l'écran, ce qui se dit et la légende de la vidéo d'origine, avec ce que fait ton app, et elle te rend la même chose pour toi. Tu filmes, tu postes. Quinze minutes de travail, pas une journée.`,
@@ -460,7 +459,7 @@ Trois personnes qui ne se connaissent pas ont filmé la même app de révisions 
     { point: "3 vidéos à plus de 50 000 vues sur le sujet", state: "OK (8 relevées, dont 2 de moins de 2 mois)" },
     { point: "Argent dans le titre, format prouvé, psychologie écrite", state: "OK" },
     { point: "Pure valeur : aucun élève, aucune capture de revenus, phrase d'autorité courte", state: "OK" },
-    { point: "Aucun exemple déjà montré dans la vidéo B", state: "OK (12 vidéos neuves, vérifiées le 01/12)" },
+    { point: "Aucun exemple déjà montré dans la vidéo B", state: "OK (11 vidéos neuves, vérifiées le 01/12)" },
     { point: "Ouverture : promesse, preuve, plan, public, pas d'abonnement avant la valeur", state: "OK" },
     { point: "Plans face caméra regroupés en haut du script", state: "OK (5 plans)" },
     { point: "Cadeau lié au sujet, après la première grosse valeur", state: "OK (prompt contenu viral, face caméra après l'étape 2 du marketing, page en ligne)" },
