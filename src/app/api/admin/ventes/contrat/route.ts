@@ -42,6 +42,7 @@ export async function POST(req: NextRequest) {
 
     const contract = await sendContract({
       installments: sale.installments,
+      amount: Number(sale.total_amount),
       email: sale.email,
       fullName: [sale.first_name, sale.last_name].filter(Boolean).join(" "),
       phone: sale.phone,

@@ -10,8 +10,17 @@
 const ROLE = "Client";
 
 // Identifiants des modèles, différents entre le mode test et la production.
-function templateId(installments: number): number | null {
-  const raw = process.env[`DOCUSEAL_TEMPLATE_${installments}X`];
+// Les modèles DOCUSEAL_TEMPLATE_<n>X portent le prix normal (3 000 €). Un prix
+// promo a son propre modèle, DOCUSEAL_TEMPLATE_<n>X_<montant> (ex. 1X_2500 pour
+// l'offre Black Friday de nov. 2026) : sans lui, on refuse d'envoyer plutôt que
+// de faire signer un contrat au mauvais prix.
+const PRIX_NORMAL = 3000;
+
+function templateId(installments: number, amount: number = PRIX_NORMAL): number | null {
+  const raw =
+    amount === PRIX_NORMAL
+      ? process.env[`DOCUSEAL_TEMPLATE_${installments}X`]
+      : process.env[`DOCUSEAL_TEMPLATE_${installments}X_${Math.round(amount)}`];
   return raw ? Number(raw) : null;
 }
 
@@ -35,6 +44,7 @@ export type Billing = Partial<Record<(typeof BILLING_FIELDS)[number], string>>;
 
 export type ContractInput = {
   installments: number;
+  amount: number; // prix total TTC de la vente, doit être celui écrit dans le contrat
   email: string;
   fullName: string;
   phone: string;
@@ -45,8 +55,8 @@ export function contractsConfigured(): boolean {
   return Boolean(process.env.DOCUSEAL_API_KEY);
 }
 
-export function hasTemplate(installments: number): boolean {
-  return templateId(installments) !== null;
+export function hasTemplate(installments: number, amount?: number): boolean {
+  return templateId(installments, amount) !== null;
 }
 
 async function api<T>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
@@ -79,8 +89,12 @@ function frDate(iso: string): string {
 // Crée la demande de signature et l'envoie au client. Retourne l'identifiant
 // de la soumission DocuSeal et le lien de signature (pour les relances).
 export async function sendContract(input: ContractInput): Promise<{ id: string; link: string }> {
-  const id = templateId(input.installments);
-  if (!id) throw new Error(`Pas de modèle de contrat pour un paiement en ${input.installments} fois`);
+  const id = templateId(input.installments, input.amount);
+  if (!id) {
+    throw new Error(
+      `Pas de modèle de contrat pour un paiement en ${input.installments} fois à ${input.amount} €`,
+    );
+  }
 
   const values: Record<string, string> = {
     "Nom et prénom": input.fullName,
