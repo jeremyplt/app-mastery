@@ -91,6 +91,28 @@ function ScriptTab({ s }: { s: VideoScript }) {
         </div>
       </div>
 
+      {(s.cta || s.gift) && (
+        <Card title="🎁 Appel à l'action">
+          <div className="flex flex-col gap-2">
+            {s.gift && (
+              <p className="font-bold">
+                Cadeau :{" "}
+                <a href={s.gift.url} target="_blank" rel="noreferrer" className="text-[var(--accent)] hover:underline">
+                  {s.gift.name}
+                </a>
+              </p>
+            )}
+            {s.cta && (
+              <ol className="flex list-decimal flex-col gap-1.5 pl-5 font-medium">
+                {s.cta.map((c) => (
+                  <li key={c}>{c}</li>
+                ))}
+              </ol>
+            )}
+          </div>
+        </Card>
+      )}
+
       {s.sections.some((sec) => sec.mode === "visage") && (
         <Card title="🎥 Tous les plans face caméra, à tourner d'un coup">
           <div className="flex flex-col gap-5">
@@ -200,6 +222,15 @@ function PackagingTab({ s }: { s: VideoScript }) {
       <Card title="Prompt de génération (gpt-image-2, 1920x1088)" action={<CopyButton text={s.thumbnail.prompt} label="Copier le prompt" />}>
         <pre className="whitespace-pre-wrap rounded-xl bg-[var(--field)] px-4 py-3 font-mono text-[13px] leading-relaxed">{s.thumbnail.prompt}</pre>
       </Card>
+      {s.thumbnail.options?.map((o, i) => (
+        <Card key={o.text} title={`Miniature, proposition ${i + 2}`} action={<CopyButton text={o.prompt} label="Copier le prompt" />}>
+          <div className="flex flex-col gap-3">
+            <p className="w-fit rounded-md bg-yellow-300 px-3 py-1 text-xl font-black text-black">{o.text}</p>
+            <p className="font-medium leading-relaxed">{o.layout}</p>
+            <pre className="whitespace-pre-wrap rounded-xl bg-[var(--field)] px-4 py-3 font-mono text-[13px] leading-relaxed">{o.prompt}</pre>
+          </div>
+        </Card>
+      ))}
       <Card title="Ce qui doit être vrai à la fin pour que le titre soit vrai">
         <ol className="flex list-decimal flex-col gap-2 pl-5 font-medium">
           {s.plan.map((p) => (

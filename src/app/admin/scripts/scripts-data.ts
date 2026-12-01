@@ -7,28 +7,43 @@ import type { ScriptSection, VideoScript } from "./types";
 // (déjà publiés sur /temoignages), conversations WhatsApp du CRM, base de
 // conseils validés (whatsapp_conseils) et dossier YouTube du 12 nov. 2026.
 
+// Montage sans visage : chaque partie est en voix seule, sauf celle qui précise
+// mode « visage ».
+const sansVisage = (sections: ScriptSection[]): ScriptSection[] =>
+  sections.map((s) => ({ mode: "sans-visage", ...s }));
+
 const UTM_A = "utm_source=youtube&utm_medium=video&utm_campaign=premieres-ventes-triche";
 
-// Vidéo A, réécrite le 23 nov. 2026 en pure valeur, comme la vidéo B : aucun élève,
-// aucune capture de revenus. Chiffres : recherche des flops du 18 nov. 2026
-// (~/Projects/reports/2026-11-18-flops/, tiktok.md et instagram-et-pubs.md).
-// La vidéo B dit quoi poster ; celle-ci dit comment passer de zéro à tes premières
-// ventes : qui viser, quoi copier, où mettre le nom, combien publier, quoi mesurer.
+// Vidéo A, réécrite le 1er déc. 2026 au format des vidéos B et D : montage sans
+// visage avec trois moments face caméra (qui je suis, le cadeau, la fin), cadeau
+// et RDV visibles en haut du script, trois propositions de miniature.
+// Aucun exemple déjà montré dans la vidéo B (plus de Quizard, Jurney, Turbo AI,
+// Coconote, Push Up Arena, Forméa, Eclipta ni Skylight). Toutes les vidéos TikTok
+// citées ont été revérifiées avec yt-dlp le 01/12/2026 et regardées image par
+// image ; les vues Instagram viennent de la GIGA BANQUE (relevées début nov.).
 const SCRIPT_A: VideoScript = {
   slug: "premieres-ventes-triche",
   label: "Vidéo A · Triche",
   status: "Prêt à tourner",
-  updatedAt: "23 nov. 2026",
+  updatedAt: "1er déc. 2026",
   title: "Comment faire tes premières ventes sur ton app si vite que ça ressemble à de la triche",
-  why: `Le marketing est le blocage n°1 de ceux qui ont une app, et « combien de comptes, à quel rythme » est la question qu'on te pose le plus. Version du 23 nov. : même esprit que la vidéo B, qui a eu de bons retours. De la pure valeur, aucun élève, aucune capture de revenus. La vidéo B disait quoi poster ; celle-ci donne la méthode complète, de la première vidéo à la première vente, montrée avec de vraies vidéos d'apps.`,
+  why: `Le marketing est le blocage n°1 de ceux qui ont une app, et « combien de comptes, à quel rythme » est la question qu'on te pose le plus. La vidéo B disait quoi poster ; celle-ci donne la méthode complète, de la première vidéo à la première vente. Le fil rouge : trois inconnus ont refait la même vidéo pour la même app, avec trois phrases différentes, et ont fait 7,1 M, 2,1 M et 12,2 M de vues. C'est ça, la « triche » : copier un format qui a déjà marché au lieu de deviner. Pure valeur, aucun élève, aucune capture de revenus, et aucun exemple déjà vu dans la vidéo B.`,
   facts: [
-    { label: "Durée", value: "13 à 15 min (environ 2 100 mots de voix)" },
-    { label: "Style", value: "Semi-scripté face caméra : ouverture, plan et transitions mot à mot, les exemples peuvent se raconter plus librement. Les vidéos citées passent en plein écran pendant que tu parles" },
-    { label: "Format", value: "« Comment obtenir X si vite que ça ressemble à de la triche » : méthode en 6 étapes, chaque étape montrée avec une vraie vidéo d'app" },
+    { label: "Durée", value: "13 à 15 min (environ 2 200 mots de voix)" },
+    { label: "Montage", value: "Sans visage, comme les vidéos B et D, sauf trois moments face caméra (tous regroupés en haut du script) : « qui je suis » juste après l'intro, le cadeau après l'étape 3, et la fin. Tout le reste en voix seule sur les vidéos citées, en plein écran" },
+    { label: "Style", value: "Voix lue mot à mot. Les chiffres sont posés à l'écran par le montage" },
+    { label: "Format", value: "« Comment obtenir X si vite que ça ressemble à de la triche » : méthode en 6 étapes, chaque étape montrée avec de vraies vidéos d'apps" },
+    { label: "Appel à l'action", value: "1. Le cadeau, face caméra après l'étape 3 (le prompt contenu viral, lien en premier dans la description). 2. Le rappel du cadeau dans le récap. 3. L'appel avec l'équipe, face caméra à la fin, en deux phrases. 4. La question en commentaire, puis l'abonnement, en tout dernier" },
     { label: "Demande", value: "8 vidéos à plus de 50 000 vues sur « faire connaître son app » (plancher 50 à 80 k, plafond environ 300 k), aucune en français. Le format « triche » : de 468 000 à 7,4 M de vues selon les niches, 551 000 en français." },
-    { label: "Matière", value: "Recherche du 18 nov. : 14 comptes officiels d'apps sur TikTok et 7 sur Instagram, plus de 100 vidéos regardées image par image, plus de 4 500 commentaires lus. Vues relevées le 18/11" },
+    { label: "Matière", value: "12 vidéos d'apps, dont 10 sur TikTok revérifiées et regardées image par image le 01/12/2026 (FocusFlight, Liftoff, Greenlight, Yolk AI, Unrot, Storia, Scanna AI, BePresent, Stronger) et 2 reels Instagram de la GIGA BANQUE (Stella, BeFreed). Aucune n'apparaît dans la vidéo B" },
     { label: "Captures", value: "Aucune capture de revenus" },
     { label: "UTM", value: "premieres-ventes-triche" },
+  ],
+  cta: [
+    "🎥 Après l'étape 3 (vers 7:10), face caméra : le prompt contenu viral, gratuit, lien en premier dans la description.",
+    "🎙️ Dans le récap : rappel du prompt, en une phrase.",
+    "🎥 À la fin, face caméra : l'appel avec l'équipe pour voir où ça casse sur ton app, en deux phrases. Jamais « la formation ».",
+    "🎥 Tout à la fin : la question en commentaire (combien de vidéos par semaine), puis l'abonnement.",
   ],
   altTitles: [
     {
@@ -40,70 +55,110 @@ const SCRIPT_A: VideoScript = {
       why: "Raccourci d'expert, colle bien à une vidéo sans preuve d'élèves. Plus faible sur l'argent, à garder pour un test A/B.",
     },
     {
-      title: "Cette app n'était même pas sortie : 9,4 millions de vues. La méthode pour vendre la tienne",
-      why: "Plus intrigant, construit sur l'ouverture Forméa. Il promet surtout des vues, donc en troisième.",
+      title: "3 inconnus ont copié la même vidéo : 21 millions de vues. Fais pareil pour ton app",
+      why: "Construit sur le fil rouge FocusFlight (7,1 M + 2,1 M + 12,2 M). Très intrigant, mais il promet des vues plutôt que des ventes, donc en troisième.",
     },
   ],
   thumbnail: {
-    text: "0 € DE PUB",
-    layout: `Bloc jaune en haut à gauche avec « 0 € DE PUB » en noir, très gros. En dessous, un iPhone tenu en main qui affiche une vidéo verticale de pilates (un ventre plat, texte « Pilates >>> ») avec un compteur « 9,4 M » et un petit badge « APP PAS SORTIE ». Une flèche rouge du bloc vers le compteur. Toi à droite en gros plan, l'air sincèrement étonné, regard caméra. Bureau en bois sombre flou, lampe, bokeh. La miniature pose la question (comment une app pas encore sortie fait 9,4 millions de vues sans pub), le titre y répond (la méthode, jusqu'aux ventes).`,
-    variant: "Variante B : bloc jaune « MÊME VIDÉO », deux téléphones côte à côte avec la même image, l'un affiche « 963 K », l'autre « 5 400 » en rouge. Toi à droite, l'air perplexe.",
+    text: "ILS COPIENT TOUS",
+    layout: `Proposition 1 (recommandée). Bloc jaune en haut à gauche avec « ILS COPIENT TOUS » en noir, très gros, sur deux lignes. En dessous, trois téléphones côte à côte, légèrement en éventail, qui affichent le même écran de FocusFlight (la carte d'embarquement « HND → ICN »). Sous chacun, un compteur : « 7,1 M », « 2,1 M », « 12,2 M ». Toi à droite en gros plan, l'air complice, un demi-sourire, regard caméra. Bureau sombre flou. La miniature pose la question (qui copie quoi, et pourquoi ça marche trois fois ?), le titre y répond (c'est la méthode pour vendre vite) sans la répéter.`,
+    variant: "Les propositions 2 et 3, avec leur prompt, sont juste en dessous. Pour le test A/B de YouTube, prends la 1 et la 2 : ce sont deux images vraiment différentes.",
     prompt: `Images 1 and 2 are photos of me: use my exact face, head shape, hairline, skin texture and proportions. Do not beautify, stylize or change my face.
-Image 3 is one of my validated thumbnails: copy its background and lighting style.
+Image 3 is a real screenshot of the FocusFlight app (a boarding pass "HND → ICN" on a dark screen): use it, unchanged, as the screen of the three phones.
+Image 4 is one of my validated thumbnails: copy its background and lighting style.
 
 Layout: 16:9 YouTube thumbnail, 1920x1088.
-Top left: a bright yellow rectangular block with huge bold black sans-serif text "0 € DE PUB", perfectly legible, nothing else written.
-Left center, below the yellow block: an iPhone held in a hand, screen facing camera, showing a vertical short video: a woman's toned stomach in workout clothes, filmed in a bright room, with the white on-screen text "Pilates >>>". On the right edge of that video, a view counter "9,4 M" with an eye icon. A small dark rounded badge at the top of the screen reads "APP PAS SORTIE". No real app logo, no brand name. A thick red curved arrow goes from the yellow block to the view counter.
-Right side: me, close-up from mid-chest up, head and shoulders filling about 45% of the frame height, genuinely amazed expression, looking straight at the camera, dark t-shirt.
-Background: a real blurred office, dark wood desk, warm lamp, plants, soft bokeh, like image 3. No flat or gradient background, no purple.
+Top left: a bright yellow rectangular block with huge bold black sans-serif text "ILS COPIENT TOUS" on two lines, perfectly legible, nothing else written in it.
+Left center, below the yellow block: three identical iPhones side by side, slightly fanned out, all showing image 3. Under each phone, a white bold view counter with an eye icon: "7,1 M", "2,1 M", "12,2 M".
+Right side: me, close-up from mid-chest up, head and shoulders filling about 45% of the frame height, knowing half-smile, looking straight at the camera, dark t-shirt.
+Background: a real blurred office, dark wood desk, warm lamp, plants, soft bokeh, like image 4. No flat or gradient background, no purple.
 Lighting: soft key light on my face, subtle warm rim light, realistic shadows, slight vignette.
 Keep 60 px safe margins. No other text, no logos, no extra numbers.
-Negative: distorted face, changed identity, extra fingers, warped phone, unreadable numbers, cluttered layout, fake brand logos, nudity, cartoon style.`,
+Negative: distorted face, changed identity, extra fingers, warped phones, unreadable numbers, cluttered layout, fake brand logos, cartoon style.`,
+    options: [
+      {
+        text: "0 € DE PUB",
+        layout: `Proposition 2. Bloc jaune en haut à gauche « 0 € DE PUB ». En dessous, un iPad posé sur un bureau, filmé de biais comme dans la vidéo, qui affiche la carte du vol de FocusFlight (l'avion au-dessus de la mer), avec un gros compteur « 12,2 M » et une petite étiquette « UNE ÉTUDIANTE ». Flèche rouge du bloc vers le compteur. Toi à droite, l'air sincèrement étonné. La miniature pose la question (12 millions de vues sans payer, comment ?), le titre répond.`,
+        prompt: `Images 1 and 2 are photos of me: use my exact face, head shape, hairline, skin texture and proportions. Do not beautify, stylize or change my face.
+Image 3 is a real frame of the FocusFlight app on an iPad (a flight map with a plane over the sea): use it, unchanged, as the iPad screen.
+Image 4 is one of my validated thumbnails: copy its background and lighting style.
+
+Layout: 16:9 YouTube thumbnail, 1920x1088.
+Top left: a bright yellow rectangular block with huge bold black sans-serif text "0 € DE PUB", perfectly legible.
+Left center: an iPad lying on a desk, filmed at a slight angle, showing image 3. Over its top right corner, a big white bold view counter with an eye icon "12,2 M", and a small dark rounded badge "UNE ÉTUDIANTE". A thick red curved arrow goes from the yellow block to the counter.
+Right side: me, close-up from mid-chest up, about 45% of the frame height, genuinely amazed expression, looking at the camera, dark t-shirt.
+Background: a real blurred office, dark wood desk, warm lamp, plants, soft bokeh, like image 4. No flat or gradient background, no purple.
+Lighting: soft key light on my face, subtle warm rim light, realistic shadows, slight vignette.
+Keep 60 px safe margins. No other text, no logos.
+Negative: distorted face, changed identity, extra fingers, warped tablet, unreadable numbers, cluttered layout, cartoon style.`,
+      },
+      {
+        text: "TRICHE ?",
+        layout: `Proposition 3. Bloc rouge en haut à gauche, texte blanc « TRICHE ? ». En dessous, un téléphone tenu en main qui affiche la vraie capture de Liftoff (« CHEST RANK · TITAN », les pectoraux en rouge), avec un compteur « 3,5 M » et une étiquette « NOVEMBRE 2026 ». Toi à droite, sourcils froncés, l'air de quelqu'un qui vient de comprendre le truc. Plus risquée (on ne sait pas tout de suite que c'est une app), à garder si les deux premières ne prennent pas.`,
+        prompt: `Images 1 and 2 are photos of me: use my exact face, head shape, hairline, skin texture and proportions. Do not beautify, stylize or change my face.
+Image 3 is a real screenshot of the Liftoff app ("CHEST RANK · TITAN" with red chest muscles): use it, unchanged, as the phone screen.
+Image 4 is one of my validated thumbnails: copy its background and lighting style.
+
+Layout: 16:9 YouTube thumbnail, 1920x1088.
+Top left: a bold red rectangular block with huge white sans-serif text "TRICHE ?", perfectly legible.
+Left center: an iPhone held in a hand, screen facing camera, showing image 3, sharp. Next to it, a white bold view counter with an eye icon "3,5 M" and a small dark rounded badge "NOVEMBRE 2026".
+Right side: me, close-up from mid-chest up, about 45% of the frame height, frowning slightly with a look of "I just figured out the trick", looking at the camera, dark t-shirt.
+Background: a real blurred office, dark wood desk, warm lamp, plants, soft bokeh, like image 4. No flat or gradient background, no purple.
+Lighting: soft key light on my face, subtle warm rim light, realistic shadows, slight vignette.
+Keep 60 px safe margins. No other text, no logos.
+Negative: distorted face, changed identity, extra fingers, warped phone, unreadable text, cluttered layout, cartoon style.`,
+      },
+    ],
   },
   gift: {
-    name: "Le prompt contenu viral (existant)",
+    name: "Le prompt contenu viral (existant, en ligne)",
     url: `https://www.jeremypitault.com/guide/prompt-contenu-viral?${UTM_A}`,
-    note: "Il colle à l'étape 3 (refaire pour ton app une vidéo qui a déjà marché) et a déjà amené 45 leads et un client. Annoncé juste après l'étape 3, rappelé dans le récap. Le RDV n'arrive qu'à la fin, en deux phrases.",
+    note: "Il fait exactement l'étape 3 : tu lui donnes une vidéo qui a déjà marché et ce que fait ton app, il te rend la même pour toi (texte à l'écran, plans, légende, commentaire à épingler). Annoncé face caméra juste après l'étape 3 (la première grosse valeur), rappelé dans le récap. Page vérifiée en ligne le 01/12. Le RDV n'arrive qu'à la fin, en deux phrases.",
   },
   plan: [
     "Le spectateur sait qu'une vue ne vaut pas une autre, et il choisit avant de poster un public qui peut payer (âge, pays, langue, plateforme).",
-    "Il sait trouver des vidéos d'apps qui ont déjà marché, et reconnaître les fausses percées achetées.",
-    "Il sait refaire une de ces vidéos pour son app en quelques minutes, en copiant le format et pas la vidéo (la partie « triche »).",
-    "Il sait où mettre le nom de son app, et ce que change le fait de le cacher, de le dire ou de faire commenter un mot.",
-    "Il connaît le volume (comptes, vidéos par jour, plateformes), comment ne pas se faire bloquer, et pourquoi il faut reposter ce qui a marché.",
+    "Il sait trouver des vidéos d'apps qui ont déjà marché, et reconnaître celles dont les vues ont sûrement été payées.",
+    "Il a vu trois personnes refaire la même vidéo pour la même app et faire des millions trois fois : il sait copier le format, pas la vidéo (la partie « triche »).",
+    "Il sait écrire une première phrase qui parle à celui qui regarde.",
+    "Il sait où mettre le nom de son app : en légende, à l'écran, ou « commente un mot ».",
+    "Il connaît le volume (comptes, vidéos par jour, plateformes), comment ne pas se faire bloquer, et sait qu'une vidéo qui perce est un ticket, pas une garantie.",
     "Il repart avec les quatre chiffres qui disent où ça casse, de la vue à la vente.",
   ],
-  sections: [
+  sections: sansVisage([
     {
       time: "0:00",
-      title: "Ouverture : promesse, preuve, plan, public",
+      title: "Intro en montage : la promesse",
       links: [
-        { label: "Forméa, « Pilates >>> » (9,4 M)", url: "https://www.tiktok.com/@formea.pilates/video/7678283526629903638" },
-        { label: "Forméa, « My waist routine >>> » (18 500)", url: "https://www.tiktok.com/@formea.pilates/video/7700640872026623265" },
+        { label: "FocusFlight, @idkjustrant (12,2 M)", url: "https://www.tiktok.com/@idkjustrant/video/7627726704018017543" },
+        { label: "FocusFlight, @lily6021023 (7,1 M)", url: "https://www.tiktok.com/@lily6021023/video/7547388643988622614" },
+        { label: "FocusFlight, @lara_stn, créatrice française (2,1 M)", url: "https://www.tiktok.com/@lara_stn/video/7565210378179775766" },
       ],
       beats: [
-        { show: "Face caméra, plan serré, pas de musique pendant les 10 premières secondes." },
         {
-          say: `Cette vidéo de cinq secondes a fait 9 millions 400 000 vues. Elle a été postée par une app de pilates, Forméa. Et le plus fou, c'est que l'app n'était même pas encore sortie.`,
-          show: `Plein écran : la vidéo Forméa « Pilates >>> », le compteur monte jusqu'à 9,4 M. Petit badge « APP PAS ENCORE SORTIE ».`,
+          show: `Écran noir, pas de musique. La vidéo de @idkjustrant en plein écran : un iPad sur un bureau, on choisit un siège d'avion, la carte d'embarquement « HND → ICN » apparaît, « Cabin doors closed. Ready for takeoff. », puis la carte du vol. Le compteur monte jusqu'à « 12,2 M ».`,
+          say: `Cette vidéo a fait 12 millions 200 000 vues. C'est une étudiante qui filme son iPad. Elle choisit un siège d'avion, elle reçoit une carte d'embarquement, et l'avion décolle. En fait, c'est un minuteur pour réviser : FocusFlight. Ton temps de travail devient un vol.`,
         },
         {
-          say: `Un ventre, deux mots à l'écran, une musique. Pas de pub, pas d'influenceuse payée, pas de budget. Et dans la légende, un lien pour s'inscrire sur la liste d'attente.`,
+          show: `L'écran se coupe en trois. À gauche @lily6021023 (téléphone posé entre deux bougies, « the BEST app for focusing », 7,1 M). Au centre @lara_stn (iPad, lumière violette, « this and studying>> », 2,1 M). À droite @idkjustrant (12,2 M). Les trois montrent les mêmes plans en même temps : le siège, la carte d'embarquement, le décollage.`,
+          say: `Maintenant regarde ces deux-là. Une autre étudiante, sur son téléphone, entre deux bougies : 7 millions 100 000 vues. Une créatrice française, sur son iPad : 2 millions 100 000. Trois personnes qui ne se connaissent pas. Trois phrases différentes. Mais exactement les mêmes plans, dans le même ordre.`,
         },
         {
-          say: `Quand on regarde ce que font les apps qui décollent sans pub, ça ressemble presque à de la triche. Elles n'inventent rien. Elles prennent un format qui a déjà marché, elles le refont pour leur app, et elles le postent encore et encore. Cette méthode, je te la donne dans cette vidéo, étape par étape, jusqu'à tes premières ventes.`,
+          show: `Les trois compteurs s'additionnent au centre : « 21,4 M DE VUES · 0 € DE PUB ».`,
+          say: `21 millions de vues pour une app, avec la même vidéo refaite trois fois. Quand on regarde ce que font les apps qui décollent sans pub, ça ressemble presque à de la triche. Elles n'inventent rien. Elles prennent un format qui a déjà marché, elles le refont, et elles le postent encore et encore. Cette méthode, je te la donne dans cette vidéo, étape par étape, jusqu'à tes premières ventes.`,
+        },
+      ],
+    },
+    {
+      time: "0:50",
+      title: "Face caméra : qui je suis",
+      mode: "visage",
+      beats: [
+        { show: "Coupe nette sur toi, face caméra, plan poitrine, regard dans l'objectif. Bandeau nom « Jeremy Pitault, créateur de Shinobi »." },
+        {
+          say: `Moi, c'est Jeremy. J'ai créé Shinobi, une app pour apprendre le japonais. Tout ce que je vais te montrer, ce sont de vraies vidéos d'apps, que j'ai revérifiées une par une juste avant de tourner.`,
         },
         {
-          say: `Moi, c'est Jeremy. J'ai créé Shinobi, une app pour apprendre le japonais. Pour préparer cette vidéo, on a épluché avec mon équipe les comptes de 21 apps sur TikTok et Instagram, plus de 100 vidéos regardées image par image et plus de 4 500 commentaires lus, pour voir ce qui fait vraiment la différence.`,
-          show: `Bandeau nom « Jeremy Pitault, créateur de Shinobi ».`,
-        },
-        {
-          say: `On va voir six étapes. Un : choisir qui tu vises, avant même de poster. Deux : trouver des vidéos qui ont déjà marché, et ne pas te faire avoir par les fausses. Trois : les refaire pour ton app, c'est la partie qui ressemble vraiment à de la triche. Quatre : où mettre le nom de ton app. Cinq : combien de comptes et combien de vidéos par jour, sans te faire bloquer. Et six : les quatre chiffres qui te disent où ça casse entre la vue et la vente.`,
-          show: `Texte à l'écran : les 6 étapes, une ligne chacune, qui restent en sommaire dans un coin pendant la vidéo.`,
-        },
-        {
-          say: `Je te préviens tout de suite : ce n'est pas magique. Sur le même compte, deux mois plus tard, Forméa a reposté le même ventre avec un autre texte. 18 500 vues. Il faut publier tous les jours pendant des semaines, et la plupart de tes vidéos feront peu de vues. Ce qui ressemble à de la triche, c'est que tu n'as plus à deviner ce qui marche.`,
-          show: `Les deux vidéos Forméa côte à côte : 9,4 M en vert, 18 500 en rouge.`,
+          say: `Et je te préviens tout de suite : ce n'est pas magique. Il faut publier tous les jours pendant des semaines, et la plupart de tes vidéos feront peu de vues. Ce qui ressemble à de la triche, c'est que tu n'as plus à deviner ce qui marche.`,
         },
         {
           say: `Cette vidéo est pour toi si tu as une app, ou si tu es en train d'en créer une avec l'IA, et que ton vrai problème, c'est que personne ne la connaît. Tu n'as pas besoin d'être marketeur, et tu n'as même pas besoin de montrer ton visage.`,
@@ -111,21 +166,39 @@ Negative: distorted face, changed identity, extra fingers, warped phone, unreada
       ],
     },
     {
-      time: "1:45",
+      time: "1:30",
+      title: "Le plan",
+      beats: [
+        {
+          show: `Les 6 étapes s'écrivent une par une, puis se rangent en sommaire dans un coin pour toute la vidéo : « 1. Qui tu vises », « 2. Ce qui a déjà marché », « 3. Le refaire », « 4. Le nom de l'app », « 5. Le volume », « 6. Les 4 chiffres ».`,
+          say: `On va voir six étapes. Un : choisir qui tu vises, avant même de poster. Deux : trouver des vidéos qui ont déjà marché, et repérer celles dont les vues ont été payées. Trois : les refaire pour ton app, c'est la partie qui ressemble vraiment à de la triche. Quatre : où mettre le nom de ton app. Cinq : combien de comptes et combien de vidéos par jour, sans te faire bloquer. Et six : les quatre chiffres qui te disent où ça casse entre la vue et la vente.`,
+        },
+      ],
+    },
+    {
+      time: "2:05",
       title: "Étape 1 : choisis qui tu vises, avant de poster",
+      links: [
+        { label: "Greenlight, une maman et son fils de 5 ans (2,4 M)", url: "https://www.tiktok.com/@smallandfragileclub/video/7609796160101928205" },
+        { label: "Liftoff, « How much can I bench with 0 hands? » (3,5 M)", url: "https://www.tiktok.com/@josemtz02/video/7704805438008708366" },
+      ],
       beats: [
         {
           say: `La première étape, presque personne ne la fait, et c'est pour ça que beaucoup font des vues sans faire une seule vente : une vue n'est pas égale à une autre vue.`,
         },
         {
           say: `Un million de vues d'ados de 15 ans, ça ne paie pas un abonnement. Ils n'ont pas de carte bancaire. Pareil pour les pays où le pouvoir d'achat est faible : tu peux exploser en vues et ne rien vendre. Et sur la plupart des apps, l'iPhone paie mieux qu'Android.`,
-          show: `Animation : deux compteurs de vues identiques, « 1 M ». Sous le premier, « 15 ans », sous le second, « 30 ans, États-Unis ». Seul le second fait tomber des pièces.`,
+          show: `Animation : deux compteurs identiques, « 1 M ». Sous le premier, « 15 ans », sous le second, « 35 ans, États-Unis ». Seul le second fait tomber des pièces.`,
         },
         {
-          say: `Donc avant ta première vidéo, décide qui tu vises : son âge, son pays, sa langue. Et regarde qui achète vraiment les apps comme la tienne. Dans certaines niches, l'immense majorité des utilisateurs sont des femmes. Si c'est ton cas, tu fais tes vidéos pour elles, pas pour toi.`,
+          say: `Regarde Greenlight, une app de carte bancaire pour enfants. Sa vidéo ne parle pas aux enfants. On y voit une maman qui apprend à son fils de 5 ans à gérer son argent, avec un presse-agrumes, des billets et sa petite carte. 2 millions 400 000 vues. Ceux qui regardent, ce sont des parents. Et ce sont eux qui paient.`,
+          show: `Plein écran : la vidéo Greenlight, la maman, le presse-agrumes rose, la carte, les billets. Compteur « 2,4 M ».`,
         },
         {
-          say: `Ensuite, sache comment chaque plateforme choisit à qui montrer tes vidéos. TikTok les montre surtout aux gens du pays de ta carte SIM. Instagram, aux gens qui parlent ta langue. Si tu veux toucher les Américains, qui paient le mieux, ouvre un compte séparé en anglais. Tu verras d'ailleurs que les plus gros chiffres sont presque tous en anglais.`,
+          say: `Donc avant ta première vidéo, décide qui tu vises : son âge, son pays, sa langue. Et regarde qui achète vraiment les apps comme la tienne. Si ce sont surtout des femmes de 30 ans, tu fais tes vidéos pour elles, pas pour toi.`,
+        },
+        {
+          say: `Ensuite, sache comment chaque plateforme choisit à qui montrer tes vidéos. TikTok les montre surtout aux gens du pays de ta carte SIM. Instagram, aux gens qui parlent ta langue. Si tu veux toucher les Américains, qui paient le mieux, ouvre un compte séparé en anglais. Le français marche aussi, la créatrice française de tout à l'heure a fait 2 millions de vues, mais les plus gros chiffres sont presque tous en anglais.`,
           show: `Écran : « TikTok → pays de ta carte SIM », « Instagram → ta langue », « Américains → compte séparé en anglais ».`,
         },
         {
@@ -134,34 +207,37 @@ Negative: distorted face, changed identity, extra fingers, warped phone, unreada
       ],
     },
     {
-      time: "3:30",
-      title: "Étape 2 : trouve des vidéos qui ont déjà marché, pas des fausses",
+      time: "3:50",
+      title: "Étape 2 : trouve des vidéos qui ont déjà marché, pas des vues achetées",
       links: [
-        { label: "Quizard, l'amphi (28,5 M)", url: "https://www.tiktok.com/@quizard.ai/video/7411341221949426974" },
-        { label: "Jurney, « The lazy way to lose weight » (5,2 M)", url: "https://www.tiktok.com/@kittyweight/video/7567016921816714526" },
-        { label: "Compte Skylight (vues très probablement payées)", url: "https://www.tiktok.com/@myskylight" },
+        { label: "Le hashtag #focusflight sur TikTok", url: "https://www.tiktok.com/tag/focusflight" },
+        { label: "BePresent, @bepresentbros (2,9 M, 0,2 % de likes)", url: "https://www.tiktok.com/@bepresentbros/video/7568534023841090829" },
+        { label: "Stronger, @kailyn.lifts (15,5 M, 0,5 % de likes)", url: "https://www.tiktok.com/@kailyn.lifts/video/7626442321860644127" },
       ],
       beats: [
         {
           say: `Deuxième étape : tu ne cherches pas une idée, tu cherches des vidéos qui ont déjà marché pour des apps comme la tienne.`,
         },
         {
-          say: `Va sur TikTok et sur Instagram, tape le nom des grosses apps de ta niche et des niches voisines, et va sur leurs comptes officiels. Trie par vidéos les plus vues. Tu vas tomber sur des choses comme ça : une app de révisions filmée dans un amphi, 28 millions et demi de vues. Une app pour maigrir qui explique le régime avec des chats, 5 millions 200 000.`,
-          show: `Enregistrement d'écran : un compte d'app trié par popularité, puis la vidéo Quizard dans l'amphi (28,5 M) et la vidéo Jurney avec les chats (5,2 M).`,
+          say: `Va sur TikTok et sur Instagram, tape le nom des grosses apps de ta niche et des niches voisines, et regarde leurs comptes officiels et leurs hashtags. C'est comme ça qu'on trouve les trois vidéos FocusFlight du début : en tapant le nom de l'app. Trie par vidéos les plus vues.`,
+          show: `Enregistrement d'écran : recherche « focusflight » sur TikTok, l'onglet des vidéos les plus vues, les trois vidéos du début apparaissent.`,
         },
         {
           say: `Garde seulement les vidéos où l'app se voit vraiment, ou au moins où on comprend ce qu'elle fait. Et pour chacune, note quatre choses : la phrase à l'écran sur la première image, la durée, le son, et à quel moment l'app apparaît. C'est ça que tu vas copier.`,
-          show: `Tableau à l'écran qui se remplit : « Phrase 1re image · Durée · Son · Moment où l'app apparaît ».`,
+          show: `Tableau à l'écran qui se remplit avec la vidéo de @lily6021023 : « Phrase : the BEST app for focusing · Durée : 23 s · Son : celui de la vidéo · L'app : dès la 1re seconde ».`,
         },
         {
-          say: `Mais attention, il y a un piège : toutes les vidéos à des millions de vues ne sont pas des vraies percées. Certaines grosses apps paient pour pousser leurs vidéos. Sur le compte d'une app de calendrier familial, on a trouvé des vidéos à 5 millions de vues pour moins de 3 000 likes.`,
+          say: `Mais attention, il y a un piège : toutes les vidéos à des millions de vues ne sont pas des vraies percées. Beaucoup d'apps paient pour pousser leurs vidéos, comme une pub. Et ça se voit.`,
         },
         {
-          say: `Le test est simple : divise les likes par les vues. Une vraie percée organique, c'est en général entre 3 et 14 % de likes. Une vidéo poussée avec de l'argent, c'est souvent moins de 0,1 %. Si tu tombes sur ce genre de chiffre, ne copie pas cette vidéo : ce n'est pas le contenu qui a fait les vues, c'est le budget.`,
-          show: `Calcul à l'écran : « 2 849 likes ÷ 5 000 000 vues = 0,06 % ❌ », puis « 555 700 likes ÷ 5 200 000 vues = 10,7 % ✅ ».`,
+          say: `Le test est simple : divise les likes par les vues. Une vraie percée, c'est en général plusieurs pour cent. La vidéo FocusFlight à 12 millions a 730 000 likes : 6 %. La maman de Greenlight : 14 %. Maintenant, cette vidéo de BePresent, une app contre l'addiction au téléphone : 2 millions 900 000 vues, mais seulement 6 786 likes. 0,2 %. Et le même jour, le même compte a posté la même vidéo quatorze autres fois : entre 209 et 276 700 vues. Je ne peux pas le prouver, mais ça ressemble beaucoup à de la pub.`,
+          show: `Calcul à l'écran : « 729 800 ÷ 12 200 000 = 6 % ✅ », « 334 100 ÷ 2 400 000 = 14 % ✅ », puis « 6 786 ÷ 2 900 000 = 0,2 % ⚠️ ». En dessous, la grille du compte BePresent du 3 nov. 2025 : 15 fois la même vidéo.`,
         },
         {
-          say: `Ton objectif pour cette étape : une liste de dix vidéos, toutes à au moins 10 000 vues, qui passent le test des likes. Si tu en veux déjà une centaine toutes prêtes, je les ai mises dans le PDF de ma vidéo précédente.`,
+          say: `Autre exemple, une app de musculation : 15 millions et demi de vues, 79 000 likes, 0,5 %. Sous 1 %, méfie-toi. Ne copie pas ce genre de vidéo : ce n'est peut-être pas le contenu qui a fait les vues, c'est le budget.`,
+        },
+        {
+          say: `Ton objectif pour cette étape : une liste de dix vidéos, toutes à au moins 10 000 vues, qui passent le test des likes.`,
         },
       ],
     },
@@ -169,25 +245,28 @@ Negative: distorted face, changed identity, extra fingers, warped phone, unreada
       time: "5:30",
       title: "Étape 3 : refais-les pour ton app, en copiant le format, pas la vidéo",
       links: [
-        { label: "Jurney, « The easiest way to lose weight » (11 800)", url: "https://www.tiktok.com/@kittyweight/video/7571891209002552607" },
-        { label: "Turbo AI, la percée (6,8 M)", url: "https://www.tiktok.com/@getturboai/video/7550714243683798327" },
-        { label: "Turbo AI, le flop du même jour (6 725)", url: "https://www.tiktok.com/@getturboai/video/7550714786149829902" },
+        { label: "Yolk AI, « tell me your secret » (3,3 M)", url: "https://www.tiktok.com/@studyv.tok/video/7466063517137865989" },
+        { label: "Unrot, « 2 guys have a different screentime » (4,2 M)", url: "https://www.tiktok.com/@unrot.app/video/7577593458899127574" },
       ],
       beats: [
-        { say: `Troisième étape, celle qui ressemble vraiment à de la triche : tu prends une vidéo de ta liste, et tu la refais de A à Z pour ton app.` },
+        { say: `Troisième étape, celle qui ressemble vraiment à de la triche : tu prends une vidéo de ta liste, et tu la refais pour ton app.` },
         {
           say: `Tu fais du marketing, pas de l'influence. Tu n'as pas besoin d'avoir des idées géniales. Une vidéo qui a déjà fait des centaines de milliers de vues, c'est un format que le public a déjà validé. Toi, tu changes juste le produit.`,
         },
         {
-          say: `Mais tu copies le format, pas la vidéo. Tu gardes la même structure de phrase sur la première image, la même durée, le même son et le même genre de plans. Ce qu'on voit à l'écran, ce sont tes images et ton app. Et ne reprends jamais des extraits des vidéos des autres : tu t'exposes à un signalement.`,
+          say: `Reviens aux trois vidéos FocusFlight. Aucune n'est un copier-coller de l'autre. Une sur un téléphone avec des bougies, une sur un iPad dans une chambre violette, une sur un iPad le soir. Trois phrases différentes. Ce qui ne change pas, c'est la structure : l'app dès la première seconde, les mêmes trois moments, le siège, la carte d'embarquement, le décollage, et moins de 35 secondes. C'est ça, copier le format.`,
+          show: `Les trois vidéos côte à côte, arrêtées sur les mêmes plans. Étiquettes au-dessus des plans : « SIÈGE », « CARTE D'EMBARQUEMENT », « DÉCOLLAGE ». Puis les trois phrases, chacune barrée d'un trait différent : « the BEST app for focusing », « this and studying>> », « your sign to go on a trip while studying ».`,
         },
         {
-          say: `Et la phrase de départ, tu la gardes au mot près, parce qu'un seul mot peut tout changer. Regarde : l'app aux chats a fait « la méthode des paresseux pour maigrir », 5 millions 200 000 vues. Deux semaines plus tard, même script, mêmes chats, même son, mais « la méthode la plus facile pour maigrir ». 11 800 vues. Un mot, 440 fois moins de vues.`,
-          show: `Les deux vidéos Jurney côte à côte, le mot « LAZY » surligné en vert, « EASIEST » en rouge. 5,2 M contre 11 800.`,
+          say: `Ce qu'on voit à l'écran, ce sont tes images et ton app. Ne reprends jamais des extraits des vidéos des autres : tu t'exposes à un signalement.`,
         },
         {
-          say: `Autre règle : ta première phrase parle à celui qui regarde, pas de toi. Une app de prise de notes a posté deux vidéos le même jour, avec la même légende. Celle qui dit « si tu passes cette vidéo, tu vas rater tes examens » a fait 6 millions 800 000 vues. Celle qui commence par la créatrice qui raconte sa journée : 6 725.`,
-          show: `Les deux vidéos Turbo AI côte à côte : « if you skip this video you're FAILING your finals » (6,8 M) contre « English is so hard vro » (6 725).`,
+          say: `Une règle quand tu écris ta première phrase : elle parle à celui qui regarde, pas de toi. Sur Yolk AI, une app de révisions, la vidéo s'ouvre sur la question que tout étudiant aimerait qu'on lui pose : « comment tu fais pour avoir d'aussi bonnes notes ? Dis-moi ton secret ». Puis on voit l'app transformer des notes en quiz. 3 millions 300 000 vues.`,
+          show: `Plein écran : Yolk AI, le bureau, la lampe, le texte « How do you keep your grades up so high?? tell me your secret », puis le téléphone qui scanne les notes et le score « 94 % ».`,
+        },
+        {
+          say: `Et sur Unrot, une app qui bloque Instagram, la vidéo compare deux garçons : l'un limite son temps d'écran avec le réglage d'Apple, l'autre doit aller toucher de l'herbe pour débloquer Instagram. Tout le monde se reconnaît dans l'un des deux. 4 millions 200 000 vues, filmé par le créateur de l'app lui-même.`,
+          show: `Plein écran : Unrot, les deux garçons, puis le téléphone dans l'herbe « bro has to touch grass to unlock insta », puis la fiche App Store d'Unrot.`,
         },
         {
           say: `Pour aller vite, tu donnes à ton IA le texte à l'écran, ce qui se dit et la légende de la vidéo d'origine, avec ce que fait ton app, et elle te rend la même chose pour toi. Tu filmes, tu postes. Une vidéo d'inspiration, c'est quinze minutes de travail, pas une journée.`,
@@ -195,53 +274,56 @@ Negative: distorted face, changed identity, extra fingers, warped phone, unreada
       ],
     },
     {
-      time: "8:00",
-      title: "Le cadeau",
+      time: "7:10",
+      title: "Face caméra : le cadeau",
+      mode: "visage",
       beats: [
+        { show: "Retour face caméra, même cadre que « qui je suis »." },
         {
-          say: `Pour cette étape, j'ai écrit un prompt que tu peux utiliser dès ce soir. Tu lui envoies un post qui a déjà cartonné sur TikTok ou Instagram, et ton IA te rend le même pour ton app : le texte à l'écran, le rythme du montage, la légende et le commentaire à épingler. Il est gratuit, et le lien est en premier dans la description.`,
-          show: `Texte à l'écran : « Le prompt contenu viral, lien en description », 4 secondes, sans couper la parole.`,
+          say: `Et pour cette étape, je t'ai préparé un prompt que tu peux utiliser dès ce soir. Tu lui envoies une vidéo qui a déjà cartonné sur TikTok ou Instagram, et ce que fait ton app, et ton IA te rend la même pour toi : le texte à l'écran, les plans, la légende et le commentaire à épingler. Il est gratuit, et le lien est en premier dans la description.`,
+          show: `Texte à l'écran : « 🎁 Le prompt contenu viral · lien en premier dans la description », 4 secondes, sans couper la parole.`,
         },
       ],
     },
     {
-      time: "8:20",
+      time: "7:35",
       title: "Étape 4 : où mettre le nom de ton app",
       links: [
-        { label: "Push Up Arena, nom caché (4,2 M, 16 % demandent le nom)", url: "https://www.tiktok.com/@pushuparena.app/video/7680736764771765535" },
-        { label: "Coconote, nom donné (26 M, 46 % taguent un ami)", url: "https://www.instagram.com/reel/C9hepDsMoYQ/" },
-        { label: "Eclipta, « commente Eclipta » (13 M)", url: "https://www.instagram.com/reel/DYfnXHqOo27/" },
+        { label: "Scanna AI, « The app is called Scanna AI btw » (1,1 M)", url: "https://www.tiktok.com/@vanessafindsoutfits/video/7683306683795246367" },
+        { label: "Liftoff, le nom seulement en tag (3,5 M)", url: "https://www.tiktok.com/@josemtz02/video/7704805438008708366" },
+        { label: "Stella, « Comment LUCKY » (8,9 M, Instagram)", url: "https://www.instagram.com/reel/DekAPTxoHgJ/" },
+        { label: "BeFreed, « For everyone asking, the app is BeFreed » (2,2 M, Instagram)", url: "https://www.instagram.com/reel/DZoMqWIAn2X/" },
       ],
       beats: [
         {
-          say: `Quatrième étape : le nom de ton app. Une vidéo peut faire des millions de vues, si personne ne sait comment trouver ton app, tu ne vends rien. On a lu des milliers de commentaires pour voir ce qui se passe selon l'endroit où le nom apparaît.`,
+          say: `Quatrième étape : le nom de ton app. Une vidéo peut faire des millions de vues, si personne ne sait comment trouver ton app, tu ne vends rien.`,
         },
         {
-          say: `Quand le nom est caché et que l'app se voit en action, les gens le demandent eux-mêmes. Sur une app de pompes en forme de jeu, 16 % des commentaires demandent « c'est quoi le nom ? ». Ça fait monter les commentaires, donc la vidéo.`,
-          show: `Plein écran : Push Up Arena, puis des vrais commentaires qui défilent (« App name », « Name of the game? », « cómo se llama esa app »).`,
+          say: `Première façon : le nom en légende, dit comme une évidence. La vidéo FocusFlight à 7 millions : « the app is called FocusFlight », point. Scanna AI, une app qui retrouve une tenue à partir d'une photo, « c'est comme Shazam pour les vêtements » : « au fait, l'app s'appelle Scanna AI ». 1 million 100 000 vues. Et dans la vidéo, on voit le nom sur l'écran de l'app.`,
+          show: `Plein écran : Scanna AI, « i was highkey jealous of her closet until… », l'écran « Scanna AI », « it's like Shazam for clothes », puis la légende « The app is called Scanna AI btw » surlignée.`,
         },
         {
-          say: `Quand le nom est dit ou écrit, presque personne ne le demande. Mais les gens font autre chose : ils taguent un ami. Sur une app de prise de notes qui dit son nom clairement, presque la moitié des commentaires sont des amis tagués. Ce sont des gens qui envoient ton app à quelqu'un d'autre.`,
-          show: `Coconote : « The app is called Coconote 🥥 », puis des commentaires « @… » qui défilent. « 46 % taguent un ami ».`,
+          say: `Deuxième façon : tu ne dis rien, tu montres. Liftoff, une app de musculation, début novembre : « combien je peux soulever sans les mains ? ». Le gars pousse la barre avec le torse, et à la fin, l'écran de l'app : son rang, « Titan ». Le nom n'est que dans la légende. 3 millions 500 000 vues. Les gens qui veulent leur rang vont le chercher.`,
+          show: `Plein écran : Liftoff, « How much can I bench with 0 hands? », « 45 lbs each side? Kinda ✅ », puis l'écran « CHEST RANK · TITAN ».`,
         },
         {
-          say: `Et sur Instagram, il y a une troisième option qui est devenue la norme : « commente tel mot et je t'envoie l'app ». Sur une vidéo d'app à 13 millions de vues, la moitié des commentaires sont juste le mot demandé. Avec une automatisation, chaque personne qui commente reçoit le lien en message privé.`,
-          show: `Eclipta : la légende « Comment "Eclipta" », puis le mot « Eclipta » répété dans les commentaires.`,
+          say: `Et sur Instagram, il y a une troisième façon qui est devenue la norme : « commente tel mot et je t'envoie l'app ». Stella, une app d'affirmations : « commente LUCKY et je t'envoie l'app », 8 millions 900 000 vues. Avec une automatisation, chaque personne qui commente reçoit le lien en message privé. Et quand les gens demandent quand même, tu fais comme BeFreed : « pour tous ceux qui demandent, l'app, c'est BeFreed ».`,
+          show: `Plein écran : le reel Stella et sa légende « Comment LUCKY & I'll send you… », puis le reel BeFreed « For everyone asking, the app is BeFreed ».`,
         },
         {
-          say: `Ce que je ferais : sur TikTok, le nom en légende et en commentaire épinglé, et dans la vidéo si elle est courte. Sur Instagram, le « commente un mot » avec l'automatisation. Et donne toujours le vrai nom tel qu'on le tape sur l'App Store : les gens qui le cherchent font monter ton app dans les recherches.`,
+          say: `Ce que je ferais : sur TikTok, le nom en légende et en commentaire épinglé, et à l'écran si la vidéo est courte. Sur Instagram, le « commente un mot » avec l'automatisation. Et donne toujours le vrai nom tel qu'on le tape sur l'App Store : les gens qui le cherchent font monter ton app dans les recherches.`,
         },
         {
-          say: `Dernière chose : ton appel à l'action ne doit pas sonner comme une pub. Même sous une vidéo à 6 millions 800 000 vues, un commentaire à 248 likes disait : « à cause de cette pub, je ne la téléchargerai jamais ». Parle de ton app comme si tu la recommandais à un ami : si tu veux la même chose, c'est cette app.`,
+          say: `Dernière chose : ton appel à l'action ne doit pas sonner comme une pub. Parle de ton app comme si tu la recommandais à un ami : si tu veux la même chose, c'est cette app.`,
         },
       ],
     },
     {
-      time: "10:15",
+      time: "9:40",
       title: "Étape 5 : le volume, sans te faire bloquer",
       links: [
-        { label: "Quizard, « the F students are inventors » (963 300)", url: "https://www.tiktok.com/@quizard.ai/video/7502540387144289567" },
-        { label: "Quizard, la même vidéo 3 jours après (5 400)", url: "https://www.tiktok.com/@quizard.ai/video/7503593343650254111" },
+        { label: "Le compte @idkjustrant (des centaines de vues, puis 12,2 M)", url: "https://www.tiktok.com/@idkjustrant" },
+        { label: "Storia, la vidéo de 7 secondes du créateur (1,6 M)", url: "https://www.tiktok.com/@storiaworld/video/7662028837600906518" },
       ],
       beats: [
         { say: `Cinquième étape, et c'est la question qu'on me pose le plus : combien de comptes et combien de vidéos.` },
@@ -256,19 +338,20 @@ Negative: distorted face, changed identity, extra fingers, warped phone, unreada
           say: `Poste partout : TikTok, Instagram, YouTube Shorts. Tu ne sais jamais où ça va prendre. Le même contenu peut faire un million de vues sur une plateforme et 500 sur l'autre.`,
         },
         {
-          say: `Et surtout, reposte ce qui a marché. Regarde ces deux vidéos d'une app de révisions. C'est exactement la même vidéo, même image, même son, même texte, republiée trois jours plus tard. La première a fait 963 300 vues, la deuxième 5 400.`,
-          show: `Les deux vidéos Quizard côte à côte, identiques. 963 300 en vert, 5 400 en rouge.`,
+          say: `Et ne juge jamais un format sur une vidéo. Regarde le compte de l'étudiante du début. Ses vidéos font 500, 700, 1 000 vues. Des dizaines comme ça. Et au milieu, une seule à 12 millions 200 000. Une bonne vidéo n'est pas une garantie, c'est un ticket. Plus tu en postes, plus tu as de tickets.`,
+          show: `Enregistrement d'écran : la grille du compte @idkjustrant, des vignettes à 594, 640, 730, 1 240 vues, puis la vignette à 12,2 M qui s'allume en vert.`,
         },
         {
-          say: `Ça veut dire deux choses. Un : une bonne vidéo n'est pas une garantie, c'est un ticket. Ce compte a posté au moins 25 vidéos avec la même légende, et elles vont de 2 683 vues à 29 millions et demi. Deux : un format se juge sur au moins dix vidéos, jamais sur une. Après deux semaines tous les jours, si tu es à 10 vues par vidéo, il y a un problème de compte. Si tu es à quelques centaines avec des pics à quelques milliers, tu es sur la bonne voie.`,
+          say: `Et ça n'a pas besoin d'être long à faire. Le créateur de Storia, une app de journal, a posté une vidéo de 7 secondes : ses mains sur un clavier, et une phrase à l'écran sur ce qui l'a poussé à créer l'app. 1 million 600 000 vues, et 250 000 likes.`,
+          show: `Plein écran : Storia, les mains sur le clavier, le texte « I recently heard something I can't unhear… ». Compteur « 1,6 M » et « 7 s ».`,
         },
         {
-          say: `Et quand un format perce, tu le bombardes : une autre accroche, une autre situation, un autre plan, tous les jours. Les gens qui scrollent ne voient pas la répétition. Pour tenir le rythme, filme des dizaines de plans d'un coup, en une ou deux heures, et fais ton marketing en premier dans la journée. Sinon, à 22 heures, tu feras une vidéo vite fait en croyant avoir travaillé.`,
+          say: `Donc un format se juge sur au moins dix vidéos. Après deux semaines tous les jours, si tu es à 10 vues par vidéo, il y a un problème de compte. Si tu es à quelques centaines avec des pics à quelques milliers, tu es sur la bonne voie. Et quand un format perce, tu le refais tous les jours avec une autre accroche, une autre situation, un autre plan. Pour tenir le rythme, filme des dizaines de plans d'un coup, en une ou deux heures, et fais ton marketing en premier dans la journée.`,
         },
       ],
     },
     {
-      time: "12:30",
+      time: "12:00",
       title: "Étape 6 : les quatre chiffres qui te disent où ça casse",
       beats: [
         {
@@ -282,55 +365,65 @@ Negative: distorted face, changed identity, extra fingers, warped phone, unreada
       ],
     },
     {
-      time: "13:30",
-      title: "Récap et fin",
+      time: "13:00",
+      title: "Récap",
       beats: [
         {
-          say: `Si je résume : tu choisis un public qui peut payer, tu trouves des vidéos qui ont déjà marché et qui passent le test des likes, tu les refais pour ton app au mot près, tu donnes le nom au bon endroit, tu publies tous les jours sur plusieurs plateformes en reposant ce qui marche, et tu regardes tes quatre chiffres chaque semaine. Le prompt pour refaire une vidéo qui a marché est en premier dans la description.`,
+          show: `Le sommaire des 6 étapes revient au centre, chaque ligne se coche pendant qu'elle est citée.`,
+          say: `Si je résume : tu choisis un public qui peut payer, tu trouves des vidéos qui ont déjà marché et qui passent le test des likes, tu les refais pour ton app en copiant le format, tu donnes le nom au bon endroit, tu publies tous les jours sur plusieurs plateformes, et tu regardes tes quatre chiffres chaque semaine. Le prompt pour refaire une vidéo qui a marché est en premier dans la description.`,
         },
+      ],
+    },
+    {
+      time: "13:30",
+      title: "Face caméra : la fin",
+      mode: "visage",
+      beats: [
+        { show: "Retour face caméra, même cadre." },
         {
           say: `Ce n'est pas six mois, et ce n'est pas un an. C'est quelques semaines à publier tous les jours, en copiant ce qui a déjà marché au lieu de deviner.`,
         },
         {
-          say: `Et si tu veux qu'on regarde ensemble où ça casse pour ton app, tu peux réserver un appel avec mon équipe, le lien est dans la description.`,
+          say: `Et si tu veux qu'on regarde ensemble où ça casse pour ton app, tu peux réserver un appel avec mon équipe. Le lien est dans la description.`,
         },
         {
           say: `Dis-moi en commentaire combien de vidéos tu publies par semaine pour ton app en ce moment. Et si cette vidéo t'a servi, abonne-toi : je partage tout ce qu'on apprend sur nos apps.`,
         },
       ],
     },
-  ],
-  description: `🎁 Le prompt GRATUIT qui transforme un post viral en post pour ton app (reels, carrousels, légende et commentaire à épingler) : https://www.jeremypitault.com/guide/prompt-contenu-viral?${UTM_A}
+  ]),
+  description: `🎁 Le prompt GRATUIT qui transforme une vidéo virale en vidéo pour ton app (reels, carrousels, légende et commentaire à épingler) : https://www.jeremypitault.com/guide/prompt-contenu-viral?${UTM_A}
 
 🎯 Mon Plan d'Action gratuit pour créer une app mobile qui génère 30K$/mois : https://www.jeremypitault.com/plan-action?${UTM_A}
 
 📞 BESOIN D'UN ACCOMPAGNEMENT ?
 Réserve ton appel stratégique personnalisé de 30 mins avec un expert APP MASTERY : https://www.jeremypitault.com/rdv?${UTM_A}
 
-Une app de pilates qui n'était même pas sortie a fait 9,4 millions de vues avec une vidéo de 5 secondes, sans un euro de pub. Les apps qui décollent n'inventent rien : elles copient ce qui a déjà marché, et elles le postent encore et encore. Je te donne la méthode en 6 étapes, de la première vidéo à la première vente : qui viser, quelles vidéos copier (et comment repérer les fausses percées), comment les refaire pour ton app, où mettre son nom, combien publier sans te faire bloquer, et les 4 chiffres qui disent où ça casse.
+Trois personnes qui ne se connaissent pas ont refait la même vidéo pour la même app de révisions : 7,1 millions, 2,1 millions et 12,2 millions de vues, sans un euro de pub. Les apps qui décollent n'inventent rien : elles copient un format qui a déjà marché, et elles le postent encore et encore. Je te donne la méthode en 6 étapes, de la première vidéo à la première vente : qui viser, quelles vidéos copier (et comment repérer les vues achetées), comment les refaire pour ton app, où mettre son nom, combien publier sans te faire bloquer, et les 4 chiffres qui disent où ça casse.
 
 👉 Dis-moi en commentaire combien de vidéos tu publies par semaine pour ton app.
 
 0:00 Introduction
-1:45 Choisir qui tu vises
-3:30 Trouver des vidéos qui ont déjà marché
+2:05 Choisir qui tu vises
+3:50 Trouver des vidéos qui ont déjà marché
 5:30 Les refaire pour ton app
-8:20 Où mettre le nom de ton app
-10:15 Combien de comptes et de vidéos
-12:30 Les 4 chiffres qui disent où ça casse
-13:30 Récap
+7:35 Où mettre le nom de ton app
+9:40 Combien de comptes et de vidéos
+12:00 Les 4 chiffres qui disent où ça casse
+13:00 Récap
 
 #applicationmobile #marketingapp #tiktokmarketing #créeruneapp #appmobile #contenuorganique #entrepreneur`,
   shorts: [
-    "« Un mot, 440 fois moins de vues » (Jurney, lazy contre easiest, étape 3, 35 s).",
-    "« Comment repérer une vidéo aux vues achetées » (le test likes ÷ vues, étape 2, 40 s).",
-    "« Même vidéo, 963 300 vues puis 5 400 : reposte » (Quizard, étape 5, 35 s).",
+    "« 3 inconnus, la même vidéo, 21 millions de vues » (FocusFlight, intro + étape 3, 40 s).",
+    "« Comment repérer une vidéo aux vues achetées » (le test likes ÷ vues avec BePresent, étape 2, 40 s).",
+    "« 500 vues, 700 vues… puis 12 millions » (le compte de @idkjustrant, étape 5, 30 s).",
   ],
   prepare: [
-    "Télécharger les vidéos citées dans ~/Movies/Rushs/ (la plupart sont déjà dans 2026-11-1633-videos/flops/).",
-    "Faire l'enregistrement d'écran de l'étape 2 : un compte d'app trié par popularité.",
-    "Ajouter une fiche YouTube vers la vidéo B au moment où tu cites « le PDF de ma vidéo précédente » (étape 2).",
-    "Vérifier que la page du prompt contenu viral est en ligne avant de publier.",
+    "Télécharger les vidéos citées dans ~/Movies/Rushs/2026-12-triche/ (liens dans chaque partie du script). Les planches de vérification du 01/12 sont dans le dossier temporaire de la session, à refaire au besoin avec yt-dlp.",
+    "Faire les captures d'écran pour la miniature : la carte d'embarquement FocusFlight (proposition 1), la carte du vol sur iPad (proposition 2), l'écran « CHEST RANK · TITAN » de Liftoff (proposition 3).",
+    "Faire l'enregistrement d'écran de l'étape 2 : la recherche « focusflight » sur TikTok, triée par vues.",
+    "Faire l'enregistrement d'écran de l'étape 5 : la grille du compte @idkjustrant.",
+    "Tourner les trois plans face caméra d'un coup (regroupés en haut du script), même cadre pour les trois.",
     "Recaler les chapitres de la description sur le montage réel (skill youtube-description).",
   ],
   checklist: [
@@ -338,10 +431,12 @@ Une app de pilates qui n'était même pas sortie a fait 9,4 millions de vues ave
     { point: "3 vidéos à plus de 50 000 vues sur le sujet", state: "OK (8 relevées, dont 2 de moins de 2 mois)" },
     { point: "Argent dans le titre, format prouvé, psychologie écrite", state: "OK" },
     { point: "Pure valeur : aucun élève, aucune capture de revenus, phrase d'autorité courte", state: "OK" },
+    { point: "Aucun exemple déjà montré dans la vidéo B", state: "OK (12 vidéos neuves, vérifiées le 01/12)" },
     { point: "Ouverture : promesse, preuve, plan, public, pas d'abonnement avant la valeur", state: "OK" },
+    { point: "Plans face caméra regroupés en haut du script", state: "OK (3 plans)" },
+    { point: "Cadeau lié au sujet, après la première grosse valeur", state: "OK (prompt contenu viral, face caméra après l'étape 3, page en ligne)" },
     { point: "RDV en 1 ou 2 phrases, jamais « la formation »", state: "OK" },
-    { point: "Cadeau lié au sujet, après la première grosse valeur", state: "OK (prompt contenu viral, après l'étape 3)" },
-    { point: "Miniature : 4 mots, preuve visible, visage à droite", state: "OK" },
+    { point: "Miniature : 4 mots, preuve visible, visage à droite", state: "OK (3 propositions)" },
     { point: "Ligne dans le tableau de suivi après publication", state: "À faire" },
   ],
 };
@@ -364,11 +459,6 @@ const lesson = (n: number, title: string, say: string, moral: string, show: stri
 });
 
 const partCard = (label: string) => ({ show: `Carte de chapitre : « ${label} ».` });
-
-// Vidéo B en montage sans visage : chaque partie est en voix seule, sauf celle
-// qui précise mode « visage ».
-const sansVisage = (sections: ScriptSection[]): ScriptSection[] =>
-  sections.map((s) => ({ mode: "sans-visage", ...s }));
 
 const SCRIPT_B: VideoScript = {
   slug: "analyse-1633-videos",

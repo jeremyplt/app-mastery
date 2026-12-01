@@ -30,7 +30,16 @@ export type VideoScript = {
   why: string;
   facts: { label: string; value: string }[];
   altTitles: { title: string; why: string }[];
-  thumbnail?: { text: string; layout: string; variant: string; prompt: string };
+  // options : d'autres propositions de miniature, chacune avec son prompt.
+  thumbnail?: {
+    text: string;
+    layout: string;
+    variant: string;
+    prompt: string;
+    options?: { text: string; layout: string; prompt: string }[];
+  };
+  // Les appels à l'action de la vidéo, dans l'ordre où ils arrivent, affichés en haut du script.
+  cta?: string[];
   gift?: { name: string; url: string; note: string };
   // Ce qui doit être vrai à la fin pour que le titre soit vrai.
   plan: string[];
