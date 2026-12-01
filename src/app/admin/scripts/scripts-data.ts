@@ -143,8 +143,8 @@ Negative: distorted face, changed identity, extra fingers, warped phone, unreada
           say: `Maintenant regarde ces deux-là. Une autre étudiante, sur son téléphone, entre deux bougies : 7 millions 100 000 vues. Une créatrice française, sur son iPad : 2 millions 100 000. Trois personnes qui ne se connaissent pas. Trois phrases différentes. Mais exactement les mêmes plans, dans le même ordre.`,
         },
         {
-          show: `Les trois compteurs s'additionnent au centre : « 21,4 M DE VUES · 0 € DE PUB ».`,
-          say: `21 millions de vues pour une app, sans pub. Quand on regarde les apps qui décollent comme ça, ça ressemble presque à de la triche. Mais ce n'est pas de la chance. Ça commence bien avant la première vidéo : dans l'idée de l'app. Dans cette vidéo, je vais te donner toute la méthode, de l'idée jusqu'à ta première vente.`,
+          show: `Les trois compteurs s'additionnent au centre : « 21,4 M DE VUES · 0 € DE PUB ». Puis en dessous, pendant « uniquement du contenu organique » : « 100 % ORGANIQUE ».`,
+          say: `21 millions de vues pour une app, et sans dépenser un euro. Pas de pub, pas d'influenceur payé, rien. Uniquement du contenu organique. Quand on regarde les apps qui décollent comme ça, ça ressemble presque à de la triche. Mais ce n'est pas de la chance. Ça commence bien avant la première vidéo : dans l'idée de l'app. Dans cette vidéo, je vais te donner toute la méthode, de l'idée jusqu'à ta première vente, sans un euro de pub.`,
         },
       ],
     },
@@ -171,7 +171,7 @@ Negative: distorted face, changed identity, extra fingers, warped phone, unreada
       beats: [
         {
           show: `Les 4 parties s'écrivent une par une, puis se rangent en sommaire dans un coin pour toute la vidéo : « 1. L'idée », « 2. La fonctionnalité virale », « 3. Le marketing », « 4. Combien de temps ».`,
-          say: `On va faire ça en trois parties. Un : l'idée, parce que si ton app est difficile à faire connaître, tout le reste sera dur. Deux : la fonctionnalité virale, celle que tu vas montrer dans toutes tes vidéos. Trois : le marketing, en quatre étapes, jusqu'à la première vente. Et à la fin, je te dirai combien de temps tout ça prend vraiment.`,
+          say: `On va faire ça en trois parties. Un : l'idée. Si ton app ne règle pas un vrai problème, personne ne voudra l'utiliser. Et si en plus on ne peut pas la montrer facilement en vidéo ou en carrousel sur les réseaux, ce sera très compliqué de la faire connaître sans payer de pub. Deux : la fonctionnalité virale, celle que tu vas montrer dans toutes tes vidéos. Trois : le marketing, en quatre étapes, jusqu'à la première vente. Et à la fin, je te dirai combien de temps tout ça prend vraiment.`,
         },
       ],
     },
