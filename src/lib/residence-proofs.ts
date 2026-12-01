@@ -63,7 +63,7 @@ export async function sendProofRequest(studentId: string): Promise<{ ok: boolean
   const s = await loadStudent(studentId);
   if (!s) return { ok: false, error: "Élève introuvable" };
   if (!s.to) return { ok: false, error: "Ajoute d'abord l'email de l'élève sur sa fiche" };
-  const r = await sendBuiltEmail({ email: s.to, name: s.name }, requestEmail(s.name.split(" ")[0], proofUrl(s.proof_token)));
+  const r = await sendBuiltEmail({ email: s.to, name: s.name }, requestEmail(s.name.split(" ")[0], proofUrl(s.proof_token)), { checkBlocked: true });
   if (!r.ok) return { ok: false, error: r.error ?? "Envoi impossible" };
   await getAdminClient().from("students").update({ proof_requested_at: new Date().toISOString() }).eq("id", s.id);
   return { ok: true };

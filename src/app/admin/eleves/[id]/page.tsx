@@ -30,6 +30,7 @@ import {
 } from "../shared";
 import { answerEntries } from "@/lib/questionnaire-questions";
 import { BILLING_FIELDS } from "@/lib/docuseal";
+import { proofDecision } from "@/lib/residence-rules";
 import { lastExchange, silentDays } from "@/lib/student-silence";
 
 // Fiche élève : informations, parcours, paiements et notes. Les infos se
@@ -119,6 +120,11 @@ export default function StudentPage() {
   const [newSocial, setNewSocial] = useState<{ label: string; url: string; note: string } | null>(null);
   const [sendingQuestionnaire, setSendingQuestionnaire] = useState(false);
   const [invitingSkool, setInvitingSkool] = useState(false);
+  // Justificatif de domicile (particulier hors UE) : statut et lien de dépôt.
+  type ProofRow = { id: string; studentId: string; createdAt: string; status: string; rejectReason: string | null };
+  const [proof, setProof] = useState<{ link: string; requestedAt: string | null; proofs: ProofRow[] } | null>(null);
+  const [proofBusy, setProofBusy] = useState(false);
+  const [proofMsg, setProofMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
   useEffect(() => {
     fetch("/api/admin/check")
@@ -151,6 +157,40 @@ export default function StudentPage() {
         setConsignes(d.student.consignes_ia ?? "");
       });
   }, [authorized, id]);
+
+  useEffect(() => {
+    if (!authorized) return;
+    fetch("/api/admin/factures/justificatifs", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d: { students?: { id: string; link: string; requestedAt: string | null }[]; proofs?: ProofRow[] }) => {
+        const me = d.students?.find((x) => x.id === id);
+        if (me) setProof({ link: me.link, requestedAt: me.requestedAt, proofs: (d.proofs ?? []).filter((p) => p.studentId === id) });
+      })
+      .catch(() => undefined);
+  }, [authorized, id]);
+
+  async function requestProof() {
+    if (!proof) return;
+    setProofBusy(true);
+    setProofMsg(null);
+    const d = await fetch("/api/admin/factures/justificatifs", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ studentId: id }),
+    })
+      .then((r) => r.json())
+      .catch(() => ({ error: "Connexion impossible, réessaie" }));
+    setProofBusy(false);
+    if (d.error) return setProofMsg({ ok: false, text: d.error });
+    setProof({ ...proof, requestedAt: new Date().toISOString() });
+    setProofMsg({ ok: true, text: "Demande envoyée par email." });
+  }
+
+  async function copyProofLink() {
+    if (!proof) return;
+    await navigator.clipboard.writeText(proof.link);
+    setProofMsg({ ok: true, text: "Lien copié : colle-le dans WhatsApp." });
+  }
 
   function flash(message: string) {
     setSaved(message);
@@ -788,6 +828,47 @@ export default function StudentPage() {
                     </div>
                   </form>
                 </Card>
+
+                {/* Justificatif de domicile : particuliers hors UE (ou pays à vérifier) */}
+                {proof && (proofDecision(s.sales?.billing) !== "skip" || proof.proofs.length > 0) && (() => {
+                  const last = [...proof.proofs].sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
+                  const status = !last
+                    ? proof.requestedAt
+                      ? { label: `Demandé le ${frDate(proof.requestedAt.slice(0, 10))}`, tone: TONE_CLASSES.orange }
+                      : { label: "Pas encore demandé", tone: TONE_CLASSES.gray }
+                    : last.status === "accepted"
+                      ? { label: "Validé", tone: TONE_CLASSES.green }
+                      : last.status === "rejected"
+                        ? { label: "Refusé", tone: TONE_CLASSES.red }
+                        : { label: "Reçu, à valider", tone: TONE_CLASSES.blue };
+                  return (
+                    <Card title="Justificatif de domicile" action={<span className={`rounded-md px-2 py-0.5 text-xs font-bold ${status.tone}`}>{status.label}</span>}>
+                      <p className="text-sm font-semibold text-[var(--fg2)]">
+                        Hors UE, la facture est sans TVA seulement avec un justificatif validé. L&apos;élève le dépose lui-même avec son lien.
+                      </p>
+                      {last?.status === "rejected" && last.rejectReason && <p className="mt-2 text-[13px] font-semibold text-[var(--red)]">Motif du refus : {last.rejectReason}</p>}
+                      {last && last.status !== "accepted" && last.status !== "rejected" && (
+                        <p className="mt-2 text-[13px] font-semibold">
+                          Reçu le {frDate(last.createdAt.slice(0, 10))} :{" "}
+                          <Link href="/admin/factures" className="underline underline-offset-2">
+                            le valider dans Factures
+                          </Link>
+                        </p>
+                      )}
+                      {last?.status !== "accepted" && (
+                        <div className="mt-4 flex flex-wrap gap-2">
+                          <button type="button" onClick={requestProof} disabled={proofBusy || !s.email} className="mac-btn mac-btn-primary mac-btn-sm disabled:opacity-50">
+                            {proofBusy ? "Envoi..." : proof.requestedAt ? "Renvoyer la demande par email" : "Envoyer la demande par email"}
+                          </button>
+                          <button type="button" onClick={copyProofLink} className="mac-btn mac-btn-def mac-btn-sm">
+                            Copier le lien (WhatsApp)
+                          </button>
+                        </div>
+                      )}
+                      {proofMsg && <p className={`mt-2 text-[13px] font-semibold ${proofMsg.ok ? "text-[var(--green)]" : "text-[var(--red)]"}`}>{proofMsg.text}</p>}
+                    </Card>
+                  );
+                })()}
 
                 {/* Invitation Skool */}
                 <Card

@@ -142,6 +142,7 @@ async function deliver(invoice: Invoice, to: string, subject: string, tag: strin
     { subject, html: bodyToHtml(invoice.email_body), tag },
     {
       attachments: [{ name: `Facture-${invoiceSlug(invoice.number)}.pdf`, content }],
+      checkBlocked: true,
       ...(copy ? { bcc: [{ email: COPY_TO }] } : {}),
     },
   );
