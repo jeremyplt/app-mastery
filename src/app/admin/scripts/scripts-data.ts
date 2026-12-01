@@ -27,7 +27,7 @@ const SCRIPT_A: VideoScript = {
   status: "Prêt à tourner",
   updatedAt: "1er déc. 2026 (v2)",
   title: "Comment faire tes premières ventes sur ton app si vite que ça ressemble à de la triche",
-  why: `Le marketing est le blocage n°1 de ceux qui ont une app. Mais ta conviction, c'est qu'il se joue avant la première vidéo : il faut faire une app pour le marketing, pas l'inverse. Version du 1er déc. : trois parties, dans cet ordre. 1. L'idée : de la demande, un vrai problème, et une app qu'on peut imaginer en vidéo. 2. La fonctionnalité virale, celle que tu montres dans toutes tes vidéos. 3. Le marketing, en quatre étapes. Puis combien de temps ça prend vraiment : quelques jours pour l'app avec l'IA, la validation des stores, et la première vente. Le fil rouge : FocusFlight, un minuteur de révisions pensé pour être filmé, que trois inconnus ont refait en vidéo (7,1 M, 2,1 M et 12,2 M de vues). Pure valeur, aucun élève, aucune capture de revenus, aucun exemple déjà vu dans la vidéo B.`,
+  why: `Le marketing est le blocage n°1 de ceux qui ont une app. Mais ta conviction, c'est qu'il se joue avant la première vidéo : il faut faire une app pour le marketing, pas l'inverse. Version du 1er déc. : trois parties, dans cet ordre. 1. L'idée : de la demande, un vrai problème, et une app qu'on peut imaginer en vidéo. 2. La fonctionnalité virale, celle que tu montres dans toutes tes vidéos. 3. Le marketing, en quatre étapes. Puis combien de temps ça prend vraiment : quelques heures pour l'app avec l'IA, la validation des stores, et la première vente. Le fil rouge : FocusFlight, un minuteur de révisions pensé pour être filmé, que trois inconnus ont refait en vidéo (7,1 M, 2,1 M et 12,2 M de vues). Pure valeur, aucun élève, aucune capture de revenus, aucun exemple déjà vu dans la vidéo B.`,
   facts: [
     { label: "Durée", value: "14 à 16 min (environ 2 300 mots de voix)" },
     { label: "Montage", value: "Sans visage, comme les vidéos B et D, sauf cinq moments face caméra (tous regroupés en haut du script) : « qui je suis », « une app pour le marketing, pas l'inverse », « pas d'inquiétude si tu ne sais pas encore la montrer », le cadeau, et la fin. Tout le reste en voix seule sur les vidéos citées, en plein écran" },
@@ -123,7 +123,7 @@ Negative: distorted face, changed identity, extra fingers, warped phone, unreada
     "Il sait choisir un public qui peut payer avant de poster.",
     "Il a vu trois personnes refaire la même vidéo pour la même app et faire des millions trois fois : il sait copier le format, pas la vidéo (la partie « triche »), et repérer les vues achetées.",
     "Il sait où mettre le nom de son app, et combien publier sans se faire bloquer.",
-    "Il sait combien de temps ça prend vraiment : quelques jours pour l'app avec l'IA, la validation des stores, puis une première vente qui peut arriver en quelques jours.",
+    "Il sait combien de temps ça prend vraiment : quelques heures pour l'app avec l'IA, la validation des stores, puis une première vente qui peut arriver en quelques jours.",
   ],
   sections: sansVisage([
     {
@@ -261,7 +261,7 @@ Negative: distorted face, changed identity, extra fingers, warped phone, unreada
           show: `Plein écran : Liftoff, « How much can I bench with 0 hands? », « 45 lbs each side? Kinda ✅ », puis l'écran « CHEST RANK · TITAN ».`,
         },
         {
-          say: `Et le conseil le plus important de cette partie : construis cette fonctionnalité en premier. Le reste de l'app peut rester simple au début. Avec l'IA, une app construite autour d'une seule fonctionnalité, ça se fait en quelques jours, pas en quelques mois. Et ça tombe bien, c'est la seule qu'on verra dans tes vidéos.`,
+          say: `Et le conseil le plus important de cette partie : construis cette fonctionnalité en premier. Le reste de l'app peut rester simple au début. Avec l'IA, une app construite autour d'une seule fonctionnalité, ça se fait en quelques heures, pas en quelques mois. Et ça tombe bien, c'est la seule qu'on verra dans tes vidéos.`,
         },
       ],
     },
@@ -380,8 +380,8 @@ Negative: distorted face, changed identity, extra fingers, warped phone, unreada
       title: "Partie 4 : combien de temps, vraiment",
       beats: [
         {
-          show: `Carte de chapitre : « 4. COMBIEN DE TEMPS ». Puis une frise qui se remplit : « L'app : quelques jours avec l'IA » → « Validation des stores : quelques heures à quelques jours » → « Pendant ce temps : comptes chauffés, vidéos filmées » → « App en ligne : tu postes » → « 1re vente ».`,
-          say: `Alors, combien de temps entre l'idée et la première vente ? Avec l'IA, une app construite autour d'une seule fonctionnalité, ça peut être prêt en quelques jours.`,
+          show: `Carte de chapitre : « 4. COMBIEN DE TEMPS ». Puis une frise qui se remplit : « L'app : quelques heures avec l'IA » → « Validation des stores : quelques heures à quelques jours » → « Pendant ce temps : comptes chauffés, vidéos filmées » → « App en ligne : tu postes » → « 1re vente ».`,
+          say: `Alors, combien de temps entre l'idée et la première vente ? Avec l'IA, une app construite autour d'une seule fonctionnalité, ça peut être prêt en quelques heures.`,
         },
         {
           say: `Ensuite, il y a la validation des stores. Chez Apple, ça prend souvent de quelques heures à quelques jours, un peu plus en période chargée, comme la fin d'année. Ça, tu ne le contrôles pas.`,
