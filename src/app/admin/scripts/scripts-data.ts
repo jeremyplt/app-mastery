@@ -397,19 +397,19 @@ Trois personnes qui ne se connaissent pas ont filmé la même app de révisions 
 👉 Dis-moi en commentaire où tu en es : l'idée, la construction ou le marketing ?
 
 0:00 Introduction
-0:48 Qui je suis
-2:37 Le plan
-3:23 Partie 1 : une idée qui se vend
-7:02 Comment se former au marketing
-9:09 Partie 2 : la fonctionnalité virale
-11:17 Le marketing seul suffit-il ?
-11:54 Partie 3 : qui viser
-14:19 Copier ce qui a déjà marché (et repérer les vues achetées)
-16:42 Le prompt gratuit
-17:23 Où mettre le nom de ton app
-19:07 Combien de comptes et de vidéos
-21:01 Partie 4 : combien de temps jusqu'à la première vente
-22:04 Récap
+0:46 Qui je suis
+2:35 Le plan
+3:21 Partie 1 : une idée qui se vend
+7:00 Comment se former au marketing
+9:07 Partie 2 : la fonctionnalité virale
+11:15 Le marketing seul suffit-il ?
+11:52 Partie 3 : qui viser
+14:14 Copier ce qui a déjà marché (et repérer les vues achetées)
+16:37 Le prompt gratuit
+17:18 Où mettre le nom de ton app
+19:02 Combien de comptes et de vidéos
+20:55 Partie 4 : combien de temps jusqu'à la première vente
+21:59 Récap
 
 #applicationmobile #marketingapp #tiktokmarketing #créeruneapp #appmobile #idéedapplication #entrepreneur`,
   shorts: [
