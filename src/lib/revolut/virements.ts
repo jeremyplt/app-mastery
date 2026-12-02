@@ -212,6 +212,9 @@ export interface TransferDeps {
   noteError(id: string, error: string): Promise<void>;
   halt(reason: string): Promise<void>;
   alert(title: string, lines: string[]): Promise<void>;
+  // Vrai la première fois qu'on demande cette clé, faux ensuite : une alerte
+  // déjà envoyée ne repart pas à chaque passage du script.
+  firstTime(key: string): Promise<boolean>;
   api(): TransferApi;
   today(): string;
   now(): Date;
@@ -287,12 +290,14 @@ export async function runTransfers(deps: TransferDeps): Promise<TransferReport> 
         if (c.action === "halt") return halt(c.reason);
         if (c.action === "stop") {
           report.stopped = c.reason;
-          await deps.alert("⏸️ Mises de côté : virements arrêtés pour aujourd'hui", [c.reason]);
+          // Une seule alerte par jour : le script repasse toutes les quelques minutes.
+          if (await deps.firstTime(`arret-du-jour-${deps.today()}`)) await deps.alert("⏸️ Mises de côté : virements arrêtés pour aujourd'hui", [c.reason]);
           break;
         }
         report.refused.push(c.reason);
         await deps.noteError(row.id, c.reason);
-        await deps.alert("✋ Mise de côté à virer à la main", [c.reason]);
+        // Une seule alerte par ligne : elle reste « a_faire » jusqu'au virement à la main.
+        if (await deps.firstTime(`a-la-main-${row.id}`)) await deps.alert("✋ Mise de côté à virer à la main", [c.reason]);
         continue;
       }
       if (!(await deps.claim(row.id))) continue;

@@ -47,6 +47,7 @@ function world(opts: { setting?: ModeSetting; rows?: TransferRow[]; accounts?: A
   const calls: string[] = [];
   const posts: TransferBody[] = [];
   const alerts: string[] = [];
+  const sentKeys = new Set<string>();
   let apiBuilt = 0;
   let seq = 0;
 
@@ -116,6 +117,11 @@ function world(opts: { setting?: ModeSetting; rows?: TransferRow[]; accounts?: A
     },
     async alert(title, lines) {
       alerts.push(`${title} | ${lines[0]}`);
+    },
+    async firstTime(key) {
+      if (sentKeys.has(key)) return false;
+      sentKeys.add(key);
+      return true;
     },
     api: () => {
       apiBuilt += 1;
@@ -250,6 +256,15 @@ test("plafond par jour (2 000 €) : on s'arrête là pour aujourd'hui", async (
   const w2 = world({ today: 1700 });
   await runTransfers(w2.deps);
   assert.equal(w2.posts.length, 1);
+});
+
+test("alertes plafond : une seule fois, même si le script repasse toutes les 5 minutes", async () => {
+  const w = world({ today: 1900 });
+  for (let i = 0; i < 4; i++) await runTransfers(w.deps);
+  assert.equal(w.alerts.filter((a) => /par jour/.test(a)).length, 1);
+  const w2 = world({ rows: [row(1, { kind: "closer", target_account: "closers", amount: 683.76, reference: "Closer Bruno P 1/1" })] });
+  for (let i = 0; i < 4; i++) await runTransfers(w2.deps);
+  assert.equal(w2.alerts.filter((a) => /à la main/.test(a)).length, 1);
 });
 
 test("solde de Main EUR : jamais sous 1 000 €", async () => {

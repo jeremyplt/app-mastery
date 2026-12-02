@@ -86,6 +86,16 @@ function realDeps(): TransferDeps {
         if (!r.ok) console.error(`Alerte email non envoyée : ${r.error}`);
       }
     },
+    // Alertes déjà envoyées, dans site_settings (un seul passage à la fois, verrou flock).
+    async firstTime(key) {
+      const row = check(await sb.from("site_settings").select("value").eq("key", "set_asides_alerts_sent").maybeSingle());
+      const sent = (row?.value as Record<string, string> | null) ?? {};
+      if (sent[key]) return false;
+      const cutoff = new Date(Date.now() - 60 * 86_400_000).toISOString();
+      const kept = Object.fromEntries(Object.entries(sent).filter(([, at]) => at >= cutoff));
+      check(await sb.from("site_settings").upsert({ key: "set_asides_alerts_sent", value: { ...kept, [key]: now() }, updated_at: now() }));
+      return true;
+    },
     api: () => transferApi(process.env),
     today: () => luxDate(now()),
     now: () => new Date(),
