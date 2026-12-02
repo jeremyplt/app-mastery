@@ -8,7 +8,7 @@ import {
   sendConfirmation,
   type CallLead,
 } from "@/lib/call-reminders";
-import { studentCallKind, webhookPath } from "@/lib/calendly-events";
+import { kickoffStartDate, studentCallKind, webhookPath } from "@/lib/calendly-events";
 import { cleanUtm } from "@/lib/utm";
 
 // Appels avec les élèves (« Kick-off App Mastery », « Appel élève App Mastery »
@@ -20,7 +20,7 @@ async function handleStudentCall(email: string, isBooking: boolean, startTime: s
   const supabase = getAdminClient();
   const { data: student } = await supabase
     .from("students")
-    .select("id, kickoff, kickoff_call_at, closing_call_at")
+    .select("id, start_date, kickoff, kickoff_call_at, closing_call_at")
     .ilike("email", email)
     .maybeSingle();
   if (!student) {
@@ -32,8 +32,12 @@ async function handleStudentCall(email: string, isBooking: boolean, startTime: s
   if (isBooking) {
     update.last_contact_at = new Date().toISOString();
     if (kind === "kickoff") {
+      // L'accompagnement commence au kick-off : la date de début suit le créneau
+      // (fin à 3 mois et bilan à 6 mois en découlent). Un report la recale.
+      const start = kickoffStartDate(startTime, student);
       update.kickoff_call_at = startTime ?? null;
       update.kickoff = true;
+      if (start) update.start_date = start;
     }
     if (kind === "cloture") update.closing_call_at = startTime ?? null;
   } else {
@@ -41,7 +45,12 @@ async function handleStudentCall(email: string, isBooking: boolean, startTime: s
     // aussitôt une nouvelle réservation).
     // Comparaison en dates : Calendly et la base n'écrivent pas l'heure pareil.
     const same = (a: string | null) => Boolean(a && startTime && new Date(a).getTime() === new Date(startTime).getTime());
-    if (same(student.kickoff_call_at)) update.kickoff_call_at = null;
+    if (same(student.kickoff_call_at)) {
+      update.kickoff_call_at = null;
+      // Kick-off annulé avant d'avoir eu lieu : il n'est pas fait. La nouvelle
+      // réservation (report) le recoche et recale la date de début.
+      if (startTime && Date.parse(startTime) > Date.now()) update.kickoff = false;
+    }
     if (same(student.closing_call_at)) update.closing_call_at = null;
   }
   if (Object.keys(update).length) await supabase.from("students").update(update).eq("id", student.id);

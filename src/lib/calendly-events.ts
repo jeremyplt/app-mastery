@@ -43,3 +43,21 @@ export function studentCallKind(eventTypeUri: string | undefined, utmContent: st
 // « 🚀 Appel Stratégique Gratuit » de Jeremy, seul ou en Round Robin avec Nolan.
 export const NOLAN_EVENT_TYPE = `${ET}8dada1ac-c858-4c5f-84c8-b16f68fd51ca`;
 export const SALES_EVENT_TYPES: ReadonlySet<string> = new Set([NOLAN_EVENT_TYPE, `${ET}8f8ca758-0ffd-44a5-83a2-f4eb4a708f6d`, `${ET}67b15962-8ecd-4e6f-8e9a-95158e04b840`]);
+
+const parisDay = (iso: string) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(new Date(iso));
+
+// L'accompagnement commence le jour du kick-off : nouvelle date de début de
+// l'élève (jour de Paris) quand un kick-off est réservé, ou null pour ne pas y
+// toucher. Elle ne bouge que pour un premier kick-off (pas encore fait, ou sans
+// date de début) ou le report d'un kick-off déjà calé dessus : un ancien élève
+// qui réserve le lien par erreur garde sa date.
+export function kickoffStartDate(
+  startTime: string | undefined,
+  s: { start_date: string | null; kickoff: boolean; kickoff_call_at: string | null },
+): string | null {
+  if (!startTime || Number.isNaN(Date.parse(startTime))) return null;
+  const day = parisDay(startTime);
+  if (!s.start_date || !s.kickoff) return day;
+  if (s.kickoff_call_at && parisDay(s.kickoff_call_at) === s.start_date) return day;
+  return null;
+}

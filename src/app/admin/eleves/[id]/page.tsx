@@ -972,7 +972,7 @@ export default function StudentPage() {
                     ))}
                   </ul>
                   <p className="mt-3 text-[12.5px] font-medium text-[var(--fg2)]">
-                    Envoie le lien à l&apos;élève : le créneau réservé s&apos;affiche ici, et « Kick-off » se coche tout seul à la réservation.
+                    Envoie le lien à l&apos;élève : le créneau réservé s&apos;affiche ici, « Kick-off » se coche tout seul à la réservation et la date de début se cale sur le jour du kick-off.
                   </p>
                 </Card>
 
