@@ -68,14 +68,14 @@ export type CloserSummary = {
   name: string | null;
   entries: CommissionEntry[];
   payouts: Payout[];
-  totalSold: number; // TTC des ventes non annulées
+  totalSold: number; // TTC des ventes non annulées, plus les élèves sans vente d'une commission ajoutée à la main
   earned: number; // commissions débloquées (prêtes ou déjà payées)
   pending: number; // commissions en attente des paiements de l'élève
   paid: number; // déjà versé
   due: number; // earned - paid (négatif = avance)
 };
 
-type Paid = { paid: boolean; paid_at?: string | null; due_date?: string; date?: string };
+type Paid = { paid: boolean; paid_at?: string | null; due_date?: string; date?: string; amount?: number | string | null };
 
 // Date de déblocage à partir des paiements de l'élève : quand tout est payé,
 // le jour du dernier paiement coché (sinon la dernière échéance) ; sinon la
@@ -209,6 +209,7 @@ export async function closerSummaries(only?: string): Promise<CloserSummary[]> {
     });
   }
 
+  const countedStudents = new Set<string>();
   for (const m of (manual ?? []) as unknown as ManualRow[]) {
     // Paiements de l'élève lié : ceux de sa vente s'il en a une, sinon ceux
     // saisis sur sa fiche.
@@ -236,6 +237,15 @@ export async function closerSummaries(only?: string): Promise<CloserSummary[]> {
       ...(m.student_id ? unlockDates(payments) : { unlocked_on: m.created_at, unlocks_on: null }),
       ...paidInfo("manual", m.id),
     });
+    // Élève arrivé avant la page Ventes (paiements saisis sur sa fiche) : ce
+    // qu'il paie compte dans le total vendu, sinon le total sous-estime les
+    // ventes et les commissions semblent dépasser 20 %.
+    // Une seule fois par élève (prime ajoutée en plus de sa commission).
+    const soldKey = `${m.closer_email}:${m.student_id}`;
+    if (!m.cancelled_at && m.students && !m.students.sales && !countedStudents.has(soldKey)) {
+      countedStudents.add(soldKey);
+      ensure(m.closer_email).totalSold += (m.students.payments ?? []).reduce((n, p) => n + (Number(p.amount) || 0), 0);
+    }
   }
 
   const labels = new Map<string, string>();
