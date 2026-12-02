@@ -24,8 +24,8 @@ const UTM_A = "utm_source=youtube&utm_medium=video&utm_campaign=premieres-ventes
 const SCRIPT_A: VideoScript = {
   slug: "premieres-ventes-triche",
   label: "Vidéo A · Triche",
-  status: "Prêt à tourner",
-  updatedAt: "1er déc. 2026 (v2)",
+  status: "Tourné et monté",
+  updatedAt: "2 déc. 2026",
   title: "Comment faire tes premières ventes sur ton app si vite que ça ressemble à de la triche",
   why: `Le marketing est le blocage n°1 de ceux qui ont une app. Mais ta conviction, c'est qu'il se joue avant la première vidéo : il faut faire une app pour le marketing, pas l'inverse. Version du 1er déc. : trois parties, dans cet ordre. 1. L'idée : de la demande, un vrai problème, et une app qu'on peut imaginer en vidéo. 2. La fonctionnalité virale, celle que tu montres dans toutes tes vidéos. 3. Le marketing, en quatre étapes. Puis combien de temps ça prend vraiment : quelques heures pour l'app avec l'IA, la validation des stores, et la première vente. Le fil rouge : FocusFlight, un minuteur de révisions pensé pour être filmé, que trois inconnus ont refait en vidéo (7,1 M, 2,1 M et 12,2 M de vues). Pure valeur, aucun élève, aucune capture de revenus, aucun exemple déjà vu dans la vidéo B.`,
   facts: [
@@ -61,53 +61,20 @@ const SCRIPT_A: VideoScript = {
     },
   ],
   thumbnail: {
-    text: "ILS COPIENT TOUS",
-    layout: `Proposition 1 (recommandée). Bloc jaune en haut à gauche avec « ILS COPIENT TOUS » en noir, très gros, sur deux lignes. En dessous, trois téléphones côte à côte, légèrement en éventail, qui affichent le même écran de FocusFlight (la carte d'embarquement « HND → ICN »). Sous chacun, un compteur : « 7,1 M », « 2,1 M », « 12,2 M ». Toi à droite en gros plan, l'air complice, un demi-sourire, regard caméra. Bureau sombre flou. La miniature pose la question (qui copie quoi, et pourquoi ça marche trois fois ?), le titre y répond (c'est la méthode pour vendre vite) sans la répéter.`,
-    variant: "Les propositions 2 et 3, avec leur prompt, sont juste en dessous. Pour le test A/B de YouTube, prends la 1 et la 2 : ce sont deux images vraiment différentes.",
-    prompt: `Images 1 and 2 are photos of me: use my exact face, head shape, hairline, skin texture and proportions. Do not beautify, stylize or change my face.
-Image 3 is a real screenshot of the FocusFlight app (a boarding pass "HND → ICN" on a dark screen): use it, unchanged, as the screen of the three phones.
-Image 4 is one of my validated thumbnails: copy its background and lighting style.
-
-Layout: 16:9 YouTube thumbnail, 1920x1088.
-Top left: a bright yellow rectangular block with huge bold black sans-serif text "ILS COPIENT TOUS" on two lines, perfectly legible, nothing else written in it.
-Left center, below the yellow block: three identical iPhones side by side, slightly fanned out, all showing image 3. Under each phone, a white bold view counter with an eye icon: "7,1 M", "2,1 M", "12,2 M".
-Right side: me, close-up from mid-chest up, head and shoulders filling about 45% of the frame height, knowing half-smile, looking straight at the camera, dark t-shirt.
-Background: a real blurred office, dark wood desk, warm lamp, plants, soft bokeh, like image 4. No flat or gradient background, no purple.
-Lighting: soft key light on my face, subtle warm rim light, realistic shadows, slight vignette.
-Keep 60 px safe margins. No other text, no logos, no extra numbers.
-Negative: distorted face, changed identity, extra fingers, warped phones, unreadable numbers, cluttered layout, fake brand logos, cartoon style.`,
+    text: "comme de la triche",
+    layout: `Faite le 2 déc. au même format que la miniature gagnante de la vidéo D (« ennuyeux, mais ça paie », 25 000 vues, 4 fois plus que les autres) : la phrase en gros en haut, toi à gauche (vraie image du face caméra, 11:23), une carte blanche à droite avec la vraie icône de FocusFlight, « VUES, 0 € DE PUB » et « 21 400 000 », une flèche blanche de la phrase vers la carte. Fichiers prêts : ~/Movies/Rushs/2026-12-triche/miniatures/A.jpg (1280 x 720) et A.png (1920 x 1080).`,
+    variant: "Comme pour D, la miniature ne répète pas le titre : avec le titre « …si vite que ça ressemble à de la triche », mets plutôt la B (« 0 € de pub »). Pour le test A/B de YouTube : B, A et C.",
+    prompt: `Pas de prompt : les trois miniatures sont des compositions réelles (Remotion, src/triche/Thumb.tsx dans app-mastery-motion), pas des images générées. Pour en changer le texte ou le chiffre : THUMB-A, THUMB-B, THUMB-C dans src/triche/entry.tsx, puis npx remotion still.`,
     options: [
       {
-        text: "0 € DE PUB",
-        layout: `Proposition 2. Bloc jaune en haut à gauche « 0 € DE PUB ». En dessous, un iPad posé sur un bureau, filmé de biais comme dans la vidéo, qui affiche la carte du vol de FocusFlight (l'avion au-dessus de la mer), avec un gros compteur « 12,2 M » et une petite étiquette « UNE ÉTUDIANTE ». Flèche rouge du bloc vers le compteur. Toi à droite, l'air sincèrement étonné. La miniature pose la question (12 millions de vues sans payer, comment ?), le titre répond.`,
-        prompt: `Images 1 and 2 are photos of me: use my exact face, head shape, hairline, skin texture and proportions. Do not beautify, stylize or change my face.
-Image 3 is a real frame of the FocusFlight app on an iPad (a flight map with a plane over the sea): use it, unchanged, as the iPad screen.
-Image 4 is one of my validated thumbnails: copy its background and lighting style.
-
-Layout: 16:9 YouTube thumbnail, 1920x1088.
-Top left: a bright yellow rectangular block with huge bold black sans-serif text "0 € DE PUB", perfectly legible.
-Left center: an iPad lying on a desk, filmed at a slight angle, showing image 3. Over its top right corner, a big white bold view counter with an eye icon "12,2 M", and a small dark rounded badge "UNE ÉTUDIANTE". A thick red curved arrow goes from the yellow block to the counter.
-Right side: me, close-up from mid-chest up, about 45% of the frame height, genuinely amazed expression, looking at the camera, dark t-shirt.
-Background: a real blurred office, dark wood desk, warm lamp, plants, soft bokeh, like image 4. No flat or gradient background, no purple.
-Lighting: soft key light on my face, subtle warm rim light, realistic shadows, slight vignette.
-Keep 60 px safe margins. No other text, no logos.
-Negative: distorted face, changed identity, extra fingers, warped tablet, unreadable numbers, cluttered layout, cartoon style.`,
+        text: "0 € de pub",
+        layout: "B (recommandée avec le titre actuel) : même composition, « 0 € de pub » en haut, carte FocusFlight « VUES, EN ORGANIQUE » 21 400 000. Fichier : ~/Movies/Rushs/2026-12-triche/miniatures/B.jpg.",
+        prompt: "Composition réelle, voir THUMB-B.",
       },
       {
-        text: "TRICHE ?",
-        layout: `Proposition 3. Bloc rouge en haut à gauche, texte blanc « TRICHE ? ». En dessous, un téléphone tenu en main qui affiche la vraie capture de l'écran de verrouillage Haven (l'heure, et le verset « Philippians 4:6 » en widget juste dessous), avec un compteur « 23,5 M ». Toi à droite, sourcils froncés, l'air de quelqu'un qui vient de comprendre le truc. Plus risquée (on ne sait pas tout de suite que c'est une app), à garder si les deux premières ne prennent pas.`,
-        prompt: `Images 1 and 2 are photos of me: use my exact face, head shape, hairline, skin texture and proportions. Do not beautify, stylize or change my face.
-Image 3 is a real screenshot of an iPhone lock screen with the time and a Bible verse widget ("Philippians 4:6"): use it, unchanged, as the phone screen.
-Image 4 is one of my validated thumbnails: copy its background and lighting style.
-
-Layout: 16:9 YouTube thumbnail, 1920x1088.
-Top left: a bold red rectangular block with huge white sans-serif text "TRICHE ?", perfectly legible.
-Left center: an iPhone held in a hand, screen facing camera, showing image 3, sharp. Next to it, a white bold view counter with an eye icon "23,5 M".
-Right side: me, close-up from mid-chest up, about 45% of the frame height, frowning slightly with a look of "I just figured out the trick", looking at the camera, dark t-shirt.
-Background: a real blurred office, dark wood desk, warm lamp, plants, soft bokeh, like image 4. No flat or gradient background, no purple.
-Lighting: soft key light on my face, subtle warm rim light, realistic shadows, slight vignette.
-Keep 60 px safe margins. No other text, no logos.
-Negative: distorted face, changed identity, extra fingers, warped phone, unreadable text, cluttered layout, cartoon style.`,
+        text: "comme de la triche",
+        layout: "C : « comme de la triche », carte Unrot « VUES, 0 € DE PUB » 4 200 000. Fichier : ~/Movies/Rushs/2026-12-triche/miniatures/C.jpg.",
+        prompt: "Composition réelle, voir THUMB-C.",
       },
     ],
   },
@@ -430,15 +397,19 @@ Trois personnes qui ne se connaissent pas ont filmé la même app de révisions 
 👉 Dis-moi en commentaire où tu en es : l'idée, la construction ou le marketing ?
 
 0:00 Introduction
-2:00 Une app pour le marketing, pas l'inverse
-2:25 Une idée qui se vend
-5:15 La fonctionnalité virale
-7:30 Le marketing : qui tu vises
-8:35 Copier ce qui a déjà marché
-11:20 Où mettre le nom de ton app
-12:30 Combien de comptes et de vidéos
-14:05 Combien de temps jusqu'à la première vente
-15:05 Récap
+0:48 Qui je suis
+2:37 Le plan
+3:23 Partie 1 : une idée qui se vend
+7:02 Comment se former au marketing
+9:09 Partie 2 : la fonctionnalité virale
+11:17 Le marketing seul suffit-il ?
+11:54 Partie 3 : qui viser
+14:19 Copier ce qui a déjà marché (et repérer les vues achetées)
+16:42 Le prompt gratuit
+17:23 Où mettre le nom de ton app
+19:07 Combien de comptes et de vidéos
+21:01 Partie 4 : combien de temps jusqu'à la première vente
+22:04 Récap
 
 #applicationmobile #marketingapp #tiktokmarketing #créeruneapp #appmobile #idéedapplication #entrepreneur`,
   shorts: [
