@@ -23,11 +23,12 @@ import {
   type Payment,
   type Student,
 } from "./shared";
+import { OnboardingView, TodoView, onboardingStudents, todosOf } from "./TodoViews";
 
 // Liste des élèves : une ligne par élève, résumé en colonnes. Un clic ouvre
 // la fiche (/admin/eleves/[id]) où tout se modifie.
 
-type View = "active" | "late" | "archived";
+type View = "todo" | "onboarding" | "active" | "late" | "archived";
 
 const EMPTY_FORM = { name: "", email: "", phone: "", app: "", start_date: "", payment_label: "" };
 
@@ -89,7 +90,7 @@ export default function ElevesPage() {
   const [students, setStudents] = useState<Student[]>([]);
   const [loading, setLoading] = useState(true);
   const [flash, setFlash] = useState<string | null>(null);
-  const [view, setView] = useState<View>("active");
+  const [view, setView] = useState<View>("todo");
   const [query, setQuery] = useState("");
   const [formOpen, setFormOpen] = useState(false);
   const [form, setForm] = useState(EMPTY_FORM);
@@ -161,6 +162,8 @@ export default function ElevesPage() {
 
   const counts = useMemo(
     () => ({
+      todo: students.filter((s) => !s.archived && todosOf(s).length > 0).length,
+      onboarding: onboardingStudents(students).length,
       active: students.filter((s) => !s.archived).length,
       late: students.filter((s) => !s.archived && paymentsOf(s).some(isLate)).length,
       archived: students.filter((s) => s.archived).length,
@@ -180,7 +183,20 @@ export default function ElevesPage() {
 
   if (!authorized) return null;
 
+  // « C'est fait, contacté » depuis l'onglet À faire.
+  async function markContacted(id: string) {
+    setStudents((l) => l.map((s) => (s.id === id ? { ...s, last_contact_at: new Date().toISOString() } : s)));
+    await fetch("/api/admin/eleves", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id, last_contact_at: "now" }),
+    });
+  }
+
+  const focus = view === "todo" || view === "onboarding";
   const tabs: [View, string][] = [
+    ["todo", `À faire (${counts.todo})`],
+    ["onboarding", `Démarrage (${counts.onboarding})`],
     ["active", `En cours (${counts.active})`],
     ["late", `Paiement en retard (${counts.late})`],
     ["archived", `Archivés (${counts.archived})`],
@@ -270,26 +286,31 @@ export default function ElevesPage() {
         )}
 
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-          <div className="mac-seg">
+          <div className="mac-seg max-w-full overflow-x-auto">
             {tabs.map(([v, label]) => (
-              <button key={v} className={view === v ? "on" : ""} onClick={() => setView(v)}>
+              <button key={v} className={`whitespace-nowrap ${view === v ? "on" : ""}`} onClick={() => setView(v)}>
                 {label}
               </button>
             ))}
           </div>
-          <input
-            className="mac-field !w-64 !py-2"
-            placeholder="Rechercher un élève ou une app"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            aria-label="Rechercher"
-          />
+          {!focus && (
+            <input
+              className="mac-field !w-64 !py-2"
+              placeholder="Rechercher un élève ou une app"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              aria-label="Rechercher"
+            />
+          )}
         </div>
 
-        {loading && <p className="mt-6 text-sm font-semibold text-[var(--fg2)]">Chargement...</p>}
-        {!loading && visible.length === 0 && <p className="mt-6 text-sm font-semibold text-[var(--fg2)]">Aucun élève ici.</p>}
+        {!loading && view === "todo" && <TodoView students={students} onContacted={markContacted} />}
+        {!loading && view === "onboarding" && <OnboardingView students={students} />}
 
-        {visible.length > 0 && (
+        {loading && <p className="mt-6 text-sm font-semibold text-[var(--fg2)]">Chargement...</p>}
+        {!loading && !focus && visible.length === 0 && <p className="mt-6 text-sm font-semibold text-[var(--fg2)]">Aucun élève ici.</p>}
+
+        {!focus && visible.length > 0 && (
           <div className="mac-group mt-4">
             {/* En-têtes (écran large) */}
             <div className="hidden grid-cols-[minmax(0,2.2fr)_minmax(0,1.6fr)_minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)_20px] gap-4 border-b border-[var(--sep)] px-4 py-2.5 text-xs font-bold text-[var(--fg2)] md:grid">
