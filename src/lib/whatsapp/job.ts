@@ -81,19 +81,44 @@ export async function syncMessages(env: JobEnv, opts: { full?: boolean; media?: 
   return { nouveaux: saved, completes: completed, contacts: [...contacts] };
 }
 
-// Dates des fils, puis rattachement à un élève par son numéro (sans jamais
-// défaire un rattachement fait à la main).
+// Prénom comparable : premier mot, sans accents ni casse.
+export function firstNameKey(raw: string | null | undefined): string | null {
+  const w = (raw ?? "").trim().split(/\s+/)[0]?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z]/g, "");
+  return w && w.length > 2 ? w : null;
+}
+
+// Dates des fils, puis rattachement à un élève (sans jamais défaire un
+// rattachement fait à la main) : par le numéro d'abord ; sinon par le prénom,
+// seulement si un seul élève encore sans fil porte ce prénom (ex. Youssef,
+// fiche avec son numéro marocain, WhatsApp avec son numéro français, 03/12/2026).
 async function refreshThreads(db: SupabaseClient, contacts: string[]) {
   const { error } = await db.rpc("whatsapp_refresh_threads", { contacts });
   if (error) throw new Error(error.message);
-  const [{ data: threads }, { data: students }] = await Promise.all([
-    db.from("whatsapp_threads").select("contact").in("contact", contacts).is("student_id", null),
-    db.from("students").select("id, phone").not("phone", "is", null),
+  const [{ data: threads }, { data: students }, { data: linked }] = await Promise.all([
+    db.from("whatsapp_threads").select("contact, contact_name").in("contact", contacts).is("student_id", null),
+    db.from("students").select("id, name, phone"),
+    db.from("whatsapp_threads").select("student_id").not("student_id", "is", null),
   ]);
-  const byPhone = new Map((students ?? []).map((s) => [phoneDigits(s.phone as string), s.id as string]));
+  const byPhone = new Map(
+    (students ?? []).filter((s) => s.phone).map((s) => [phoneDigits(s.phone as string), s.id as string]),
+  );
+  const taken = new Set((linked ?? []).map((l) => l.student_id as string));
+  const byName = new Map<string, string[]>();
+  for (const s of students ?? []) {
+    const key = firstNameKey(s.name as string | null);
+    if (!key || taken.has(s.id as string)) continue;
+    byName.set(key, [...(byName.get(key) ?? []), s.id as string]);
+  }
   for (const t of threads ?? []) {
-    const id = byPhone.get(t.contact as string);
-    if (id) await db.from("whatsapp_threads").update({ student_id: id }).eq("contact", t.contact);
+    let id = byPhone.get(t.contact as string);
+    if (!id) {
+      const key = firstNameKey(t.contact_name as string | null);
+      const matches = key ? byName.get(key) : undefined;
+      if (matches?.length === 1 && !taken.has(matches[0])) id = matches[0];
+    }
+    if (!id) continue;
+    await db.from("whatsapp_threads").update({ student_id: id }).eq("contact", t.contact);
+    taken.add(id);
   }
 }
 
