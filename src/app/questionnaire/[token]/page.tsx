@@ -3,7 +3,7 @@
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import ThemeToggle from "@/components/ThemeToggle";
-import { ACCESS_ANSWER_ID, ACCESS_ASC, ACCESS_EMAIL, ACCESS_TODO, type Question } from "@/lib/questionnaire-questions";
+import { ACCESS_ANSWER_ID, ACCESS_ASC, ACCESS_EMAIL, ACCESS_LESSON_URL, ACCESS_TODO, type Question } from "@/lib/questionnaire-questions";
 
 // Questionnaire de démarrage d'un nouvel élève (« Kick-start App Mastery »).
 // Le lien envoyé par email contient son jeton unique : pas besoin de compte.
@@ -202,6 +202,15 @@ export default function QuestionnairePage() {
                 ))}
               </ul>
               <p className="mt-3 rounded-[12px] border border-[var(--accent)] px-4 py-3 text-[14.5px] font-bold">{ACCESS_ASC}</p>
+              <a
+                href={ACCESS_LESSON_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-3 flex items-center justify-between gap-3 rounded-[12px] bg-[var(--field)] px-4 py-3 text-[14.5px] font-bold text-[var(--accent)]"
+              >
+                <span>Pas à pas en vidéo : la leçon Skool « Comment m&apos;envoyer tes accès »</span>
+                <span aria-hidden>→</span>
+              </a>
               <label className="mt-4 flex cursor-pointer items-center gap-3 rounded-[12px] bg-[var(--field)] px-4 py-3">
                 <input
                   type="checkbox"

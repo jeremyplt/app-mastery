@@ -110,6 +110,9 @@ export const ACCESS_TODO = [
 ];
 export const ACCESS_ASC =
   "App Store Connect : invite-moi avec deux rôles, « Développeur » (« Developer ») et « Ventes » (« Sales »), pas en lecture seule. Développeur me donne accès à TestFlight pour tester ton app, Ventes me donne accès aux analytics.";
+// Leçon Skool « Comment m'envoyer tes accès » (module « Commence ici »).
+export const ACCESS_LESSON_URL =
+  "https://www.skool.com/app-secrets-mobile-web-4073/classroom/c5b1074b?md=f5a7829c58ba4f92ace7370e84b437a8";
 // Réponse « accès envoyés » (case à cocher en fin de questionnaire).
 export const ACCESS_ANSWER_ID = "access_sent";
 
