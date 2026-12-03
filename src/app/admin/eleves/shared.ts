@@ -38,6 +38,7 @@ export type SalePayment = { id: string; position: number; amount: number; due_da
 
 export const MILESTONES = [
   ["kickoff", "Kick-off"],
+  ["audit_done", "Audit fait"],
   ["app_published", "App publiée"],
   ["first_sale", "Première vente"],
   ["bilan_done", "Bilan"],

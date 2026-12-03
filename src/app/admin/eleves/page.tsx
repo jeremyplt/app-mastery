@@ -28,11 +28,11 @@ import { OnboardingView, TodoView, onboardingStudents, todosOf } from "./TodoVie
 // Liste des élèves : une ligne par élève, résumé en colonnes. Un clic ouvre
 // la fiche (/admin/eleves/[id]) où tout se modifie.
 
-type View = "todo" | "onboarding" | "active" | "late" | "archived";
+type View = "todo" | "onboarding" | "active" | "audits" | "late" | "archived";
 
 const EMPTY_FORM = { name: "", email: "", phone: "", app: "", start_date: "", payment_label: "" };
 
-// Avancement : les 6 étapes du parcours en petites pastilles.
+// Avancement : les 7 étapes du parcours en petites pastilles.
 function Progress({ s }: { s: Student }) {
   const done = MILESTONES.filter(([k]) => s[k]).length;
   return (
@@ -165,6 +165,7 @@ export default function ElevesPage() {
       todo: students.filter((s) => !s.archived && todosOf(s).length > 0).length,
       onboarding: onboardingStudents(students).length,
       active: students.filter((s) => !s.archived).length,
+      audits: students.filter((s) => !s.archived && !s.audit_done).length,
       late: students.filter((s) => !s.archived && paymentsOf(s).some(isLate)).length,
       archived: students.filter((s) => s.archived).length,
     }),
@@ -176,6 +177,7 @@ export default function ElevesPage() {
     return students.filter((s) => {
       if (view === "archived" ? !s.archived : s.archived) return false;
       if (view === "late" && !paymentsOf(s).some(isLate)) return false;
+      if (view === "audits" && s.audit_done) return false;
       if (!q) return true;
       return [s.name, s.app, s.email].some((v) => v?.toLowerCase().includes(q));
     });
@@ -198,6 +200,7 @@ export default function ElevesPage() {
     ["todo", `À faire (${counts.todo})`],
     ["onboarding", `Démarrage (${counts.onboarding})`],
     ["active", `En cours (${counts.active})`],
+    ["audits", `Audits à faire (${counts.audits})`],
     ["late", `Paiement en retard (${counts.late})`],
     ["archived", `Archivés (${counts.archived})`],
   ];

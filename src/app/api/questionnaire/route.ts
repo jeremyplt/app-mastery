@@ -64,9 +64,12 @@ export async function POST(req: NextRequest) {
       const key = `${q.id}.${f.id}`;
       const v = answers[key];
       if (!f.url || !v) continue;
-      const url = /^https?:\/\//.test(v) ? v : /^[\w-]+(\.[\w-]+)+/.test(v) ? `https://${v}` : null;
       const list = q.id === "socials" ? socials : links;
-      if (url && !list.some((l) => l.url === url)) list.push({ label: linkLabels[key] ?? f.label, url });
+      // Un champ peut contenir plusieurs liens (« lien1 , lien2 ») : un compte par lien.
+      for (const part of v.split(/[\s,;]+/).filter(Boolean)) {
+        const url = /^https?:\/\//.test(part) ? part : /^[\w-]+(\.[\w-]+)+/.test(part) ? `https://${part}` : null;
+        if (url && !list.some((l) => l.url === url)) list.push({ label: linkLabels[key] ?? f.label, url });
+      }
     }
   }
   if (links.length !== (s.links ?? []).length) update.links = links;
