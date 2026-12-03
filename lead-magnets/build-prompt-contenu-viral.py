@@ -189,7 +189,7 @@ PAGE = """<!doctype html>
 
   <div class="step"><div class="n">1</div><div><div class="t">Prends une IA qui peut travailler sur un ordinateur</div><div class="d">Elle doit pouvoir télécharger un post, monter une vidéo et créer des images, pas seulement écrire du texte. Claude Code fait tout ça, et tu peux lui parler depuis ton téléphone.</div></div></div>
   <div class="step"><div class="n">2</div><div><div class="t">Remplis la partie « Mon contexte »</div><div class="d">Tout ce qui est surligné en bleu dans le prompt : le nom de ton app, ce qu'elle fait, ce qu'il faut montrer, ton public, tes plateformes et leur langue.</div></div></div>
-  <div class="step"><div class="n">3</div><div><div class="t">Colle le prompt en entier</div><div class="d">De la première à la dernière ligne, dans une nouvelle conversation. L'IA commence par te demander ce qui lui manque. Tu passes par Telegram et le message est trop long ? Utilise la version découpée en __TG_COUNT__ messages, juste après le prompt.</div></div></div>
+  <div class="step"><div class="n">3</div><div><div class="t">Colle le prompt en entier</div><div class="d">De la première à la dernière ligne, dans une nouvelle conversation. L'IA commence par te demander ce qui lui manque.</div></div></div>
   <div class="step"><div class="n">4</div><div><div class="t">Envoie ta première inspiration</div><div class="d">Le lien d'un post de ta niche qui a fait beaucoup de vues, avec des vidéos et des captures de ton app. L'IA te montre d'abord son analyse, puis elle crée le post.</div></div></div>
 
   <div class="callout"><b>Pourquoi copier au lieu d'inventer ?</b> Un post qui a fait des millions de vues a déjà prouvé qu'il marche. Tu changes le contenu (ton app, tes textes, ta réaction), pas la recette. Chaque idée « originale » est un pari, une inspiration éprouvée ne l'est pas.</div>
@@ -208,13 +208,6 @@ PAGE = """<!doctype html>
 __PROMPT__
 </div>
 
-<div class="tg-head">
-  <div class="kicker">Version Telegram</div>
-  <h2>Le même prompt en __TG_COUNT__ messages</h2>
-  <p>Telegram refuse les messages trop longs. Envoie ces __TG_COUNT__ messages dans l'ordre, chacun en entier. L'IA répond « ok » à chaque message, et le dernier lui dit de commencer.</p>
-  <p>Remplis les parties en bleu dans le message 1, comme dans le prompt complet.</p>
-</div>
-__TELEGRAM__
 
 <section class="page cta">
   <div class="kicker">Et maintenant ?</div>
@@ -234,9 +227,6 @@ __TELEGRAM__
 def main() -> None:
     page = PAGE.replace("__PROMPT__", render_prompt(SRC.read_text(encoding="utf-8"))).replace("__CALL__", CALL_URL)
     raw = SRC.read_text(encoding="utf-8")
-    page = page.replace("__TELEGRAM__", render_telegram(raw)).replace("__TG_COUNT__", str(len(split_for_telegram(raw))))
-    for i, m in enumerate(split_for_telegram(raw), 1):
-        print(f"Message Telegram {i} : {len(m)} caractères")
     OUT_HTML.write_text(page, encoding="utf-8")
     subprocess.run(
         [CHROME, "--headless=new", "--disable-gpu", "--no-pdf-header-footer",
