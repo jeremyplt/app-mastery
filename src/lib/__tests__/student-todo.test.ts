@@ -60,6 +60,12 @@ test("WhatsApp : message de l'élève plus récent que la réponse", () => {
   assert.equal(unansweredSince([{ last_inbound_at: "2026-12-01T20:00:00Z", last_outbound_at: "2026-12-01T21:11:00Z" }]), null);
   assert.equal(unansweredSince([{ last_inbound_at: "2026-12-01T20:00:00Z", last_outbound_at: null }]), "2026-12-01T20:00:00Z");
   assert.equal(unansweredSince([]), null);
+  // Marqué « Traité » après le message : rien à faire.
+  assert.equal(unansweredSince([{ last_inbound_at: "2026-12-01T20:00:00Z", last_outbound_at: null, handled_at: "2026-12-01T21:00:00Z" }]), null);
+  // L'IA a jugé qu'un pouce n'appelle pas de réponse.
+  assert.equal(unansweredSince([{ last_inbound_at: "2026-12-01T20:00:00Z", last_outbound_at: null, needs_reply: false, summarized_through: "2026-12-01T20:00:00Z" }]), null);
+  // Nouveau message après ce résumé : à nouveau en attente.
+  assert.equal(unansweredSince([{ last_inbound_at: "2026-12-01T22:00:00Z", last_outbound_at: null, needs_reply: false, summarized_through: "2026-12-01T20:00:00Z" }]), "2026-12-01T22:00:00Z");
   const t = studentTodos({ ...base, whatsapp_threads: [{ last_inbound_at: "2026-12-01T22:14:00Z", last_outbound_at: null }] }, {}, now);
   assert.equal(t.find((x) => x.key === "reply")?.label, "A écrit sur WhatsApp hier, sans réponse");
   assert.ok(!t.some((x) => x.key === "never_contacted"));

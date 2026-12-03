@@ -4,7 +4,15 @@
 
 export const SILENT_DAYS = 7;
 
-export type ThreadDates = { last_inbound_at: string | null; last_outbound_at?: string | null };
+export type ThreadDates = {
+  last_inbound_at: string | null;
+  last_outbound_at?: string | null;
+  // Clic sur « Traité » dans l'onglet WhatsApp.
+  handled_at?: string | null;
+  // Avis de l'IA sur les messages résumés jusqu'à summarized_through.
+  needs_reply?: boolean | null;
+  summarized_through?: string | null;
+};
 
 const latest = (dates: (string | null | undefined)[]): string | null =>
   dates.filter((d): d is string => Boolean(d)).sort((a, b) => Date.parse(a) - Date.parse(b)).at(-1) ?? null;

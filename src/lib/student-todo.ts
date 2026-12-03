@@ -44,11 +44,22 @@ export function isOnboarding(s: TodoStudent, now = new Date()): boolean {
   return dayGap(s.start_date, parisDay(now)) <= ONBOARDING_DAYS;
 }
 
-// Message de l'élève plus récent que la dernière réponse de Jeremy (tous fils confondus).
+// Message de l'élève plus récent que la dernière réponse de Jeremy (tous fils
+// confondus), comme « À répondre » dans l'onglet WhatsApp : un fil marqué
+// « Traité » depuis, ou dont l'IA a jugé que le dernier message n'appelait
+// pas de réponse (un pouce, un merci, « ok c'est noté »), ne compte pas.
 export function unansweredSince(threads: ThreadDates[] | null | undefined): string | null {
+  const ms = (x: string | null | undefined) => (x ? Date.parse(x) : -Infinity);
   const max = (xs: (string | null | undefined)[]) =>
     xs.filter((x): x is string => Boolean(x)).sort((a, b) => Date.parse(a) - Date.parse(b)).at(-1) ?? null;
-  const inbound = max((threads ?? []).map((t) => t.last_inbound_at));
+  const pending = (threads ?? []).filter((t) => {
+    if (!t.last_inbound_at) return false;
+    const inbound = Date.parse(t.last_inbound_at);
+    if (inbound <= ms(t.handled_at)) return false;
+    if (t.needs_reply === false && inbound <= ms(t.summarized_through)) return false;
+    return true;
+  });
+  const inbound = max(pending.map((t) => t.last_inbound_at));
   const outbound = max((threads ?? []).map((t) => t.last_outbound_at));
   if (!inbound) return null;
   return !outbound || Date.parse(inbound) > Date.parse(outbound) ? inbound : null;
