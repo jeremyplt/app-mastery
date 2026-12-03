@@ -300,7 +300,7 @@ function ThreadCard({ t, students, onChange }: { t: Thread; students: StudentOpt
             </h2>
             {/* Où en est l'accompagnement : pour savoir tout de suite qui écrit */}
             <span className={`shrink-0 rounded-full px-2 py-0.5 text-[12px] font-bold ${TONE_CLASSES[program?.tone ?? "gray"]}`}>
-              {program?.label ?? "Sans fiche élève"}
+              {program?.label ?? "Pas relié à une fiche"}
             </span>
           </div>
           <p className={`truncate ${SMALL}`}>

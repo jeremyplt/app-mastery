@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireOwner } from "@/lib/admin";
 import { getAdminClient, withRetry } from "@/lib/supabase";
 import { MILESTONES, type StudentPayment } from "@/lib/students";
+import { phoneDigits } from "@/lib/whatsapp/messages";
 
 function fail(err: unknown) {
   const message = err instanceof Error ? err.message : "Erreur";
@@ -10,6 +11,15 @@ function fail(err: unknown) {
 }
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+// Numéro saisi sur la fiche : le fil WhatsApp de ce numéro, s'il existe déjà
+// et n'est relié à personne, est rattaché tout de suite (sinon il restait
+// « non relié » jusqu'au prochain message de l'élève). Jamais bloquant.
+async function linkWhatsApp(studentId: string, phone: unknown) {
+  const contact = typeof phone === "string" ? phoneDigits(phone) : null;
+  if (!contact) return;
+  await getAdminClient().from("whatsapp_threads").update({ student_id: studentId }).eq("contact", contact).is("student_id", null);
+}
 const TEXT_FIELDS = ["name", "email", "phone", "app", "payment_label", "notes", "consignes_ia"] as const;
 
 function cleanPayments(raw: unknown): StudentPayment[] {
@@ -74,6 +84,7 @@ export async function POST(req: NextRequest) {
     }
     const { data, error } = await getAdminClient().from("students").insert(row).select("*").single();
     if (error) throw new Error(error.message);
+    await linkWhatsApp(data.id, data.phone).catch(() => undefined);
     return NextResponse.json({ student: { ...data, sales: null } });
   } catch (err) {
     return fail(err);
@@ -115,6 +126,7 @@ export async function PATCH(req: NextRequest) {
     if (Object.keys(update).length === 0) return NextResponse.json({ error: "Aucun champ à mettre à jour" }, { status: 400 });
     const { error } = await getAdminClient().from("students").update(update).eq("id", b.id);
     if (error) throw new Error(error.message);
+    if (update.phone) await linkWhatsApp(b.id, update.phone).catch(() => undefined);
     return NextResponse.json({ ok: true });
   } catch (err) {
     return fail(err);
