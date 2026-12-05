@@ -76,7 +76,7 @@ export async function GET() {
       sales,
       bank,
       contracts: contractsConfigured(),
-      contractTemplates: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].filter(hasTemplate),
+      contractTemplates: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].filter((n) => hasTemplate(n)),
       isOwner: role === "owner",
     });
   } catch (err) {

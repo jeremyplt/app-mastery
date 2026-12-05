@@ -964,6 +964,11 @@ body {
   .admin-app input:not([type="checkbox"]):not([type="radio"]),
   .admin-app select,
   .admin-app textarea { font-size: 16px !important; }
+  /* iOS donne aux champs date une largeur minimale qui déborde du cadre. */
+  .admin-app input[type="date"],
+  .admin-app input[type="time"],
+  .admin-app input[type="datetime-local"] { -webkit-appearance: none; appearance: none; min-width: 0; max-width: 100%; display: block; }
+  .admin-app input::-webkit-date-and-time-value { text-align: left; }
   /* Rien ne doit élargir l'écran : les tableaux défilent dans leur cadre. */
   .admin-app { overflow-x: clip; }
 }

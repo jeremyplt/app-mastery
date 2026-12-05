@@ -224,6 +224,7 @@ export default function AdminNav({ current, isOwner }: { current: AdminSection; 
 function MobileTabBar({ groups, current }: { groups: Group[]; current: AdminSection }) {
   const [openGroup, setOpenGroup] = useState<string | null>(null);
   const sheetGroup = groups.find((g) => g.label === openGroup);
+  const typing = useTyping();
 
   useEffect(() => {
     if (!openGroup) return;
@@ -269,7 +270,11 @@ function MobileTabBar({ groups, current }: { groups: Group[]; current: AdminSect
         </>
       )}
 
-      <nav aria-label="Rubriques" className="admin-tabbar fixed inset-x-0 bottom-0 z-[62] grid border-t-[0.5px] border-[var(--glass-brd)]" style={{ gridTemplateColumns: `repeat(${groups.length}, 1fr)` }}>
+      <nav
+        aria-label="Rubriques"
+        className={`admin-tabbar fixed inset-x-0 bottom-0 z-[62] border-t-[0.5px] border-[var(--glass-brd)] ${typing ? "hidden" : "grid"}`}
+        style={{ gridTemplateColumns: `repeat(${groups.length}, 1fr)` }}
+      >
         {groups.map((g) => {
           const Icon = g.icon;
           const active = g.items.some((it) => it.id === current);
@@ -306,4 +311,57 @@ function MobileTabBar({ groups, current }: { groups: Group[]; current: AdminSect
       </nav>
     </div>
   );
+}
+
+// Vrai pendant la saisie dans un champ (clavier ou sélecteur de date ouvert).
+// La barre se cache alors, comme dans une app : sinon iOS la colle au-dessus
+// du clavier et, une fois le clavier fermé, la laisse parfois coincée au
+// milieu de l'écran. À la fermeture, on force iOS à recaler l'écran.
+function useTyping(): boolean {
+  const [typing, setTyping] = useState(false);
+
+  useEffect(() => {
+    const isField = (el: Element | null) =>
+      el instanceof HTMLElement &&
+      (el.isContentEditable ||
+        el instanceof HTMLTextAreaElement ||
+        el instanceof HTMLSelectElement ||
+        (el instanceof HTMLInputElement && !["checkbox", "radio", "button", "submit", "reset", "range", "color", "file"].includes(el.type)));
+
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const realign = () => window.scrollTo(window.scrollX, window.scrollY);
+
+    const onFocusIn = (e: FocusEvent) => {
+      if (!isField(e.target as Element)) return;
+      clearTimeout(timer);
+      setTyping(true);
+    };
+    const onFocusOut = () => {
+      clearTimeout(timer);
+      // Le focus passe parfois d'un champ à l'autre : on attend de voir où il atterrit.
+      timer = setTimeout(() => {
+        if (isField(document.activeElement)) return;
+        setTyping(false);
+        realign();
+        requestAnimationFrame(realign);
+      }, 120);
+    };
+    // Clavier refermé sans perte du focus (bouton « OK » du sélecteur de date).
+    const vv = window.visualViewport;
+    const onResize = () => {
+      if (vv && vv.height >= window.innerHeight - 80) realign();
+    };
+
+    document.addEventListener("focusin", onFocusIn);
+    document.addEventListener("focusout", onFocusOut);
+    vv?.addEventListener("resize", onResize);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("focusin", onFocusIn);
+      document.removeEventListener("focusout", onFocusOut);
+      vv?.removeEventListener("resize", onResize);
+    };
+  }, []);
+
+  return typing;
 }
