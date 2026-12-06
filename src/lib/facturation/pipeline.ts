@@ -1,5 +1,6 @@
 import { EUR, INCOME_ACCOUNT, PRODUCT, SALES_JOURNAL, TAX, checkInvoiceText, decideTax, htFromTtc, installmentNote, validVatFormat, type TaxDecision } from "./rules";
 import { classifyLine, findScheduleEntry, matchStudents, type BankLine, type Student } from "./match";
+import { countryZone, isEuVatNumber } from "@/lib/residence-rules";
 
 // Le coeur de l'automatisation : un virement devient une facture, en étapes
 // enregistrées une à une. Si le job s'arrête n'importe où, la relance reprend à
@@ -67,7 +68,7 @@ export interface OdooPort {
   findInvoices(q: { partnerId: number; dateFrom: string; dateTo: string }): Promise<OdooInvoice[]>;
   findInvoiceByNumber(number: string): Promise<OdooInvoice | null>;
   findPartnerByVat(vat: string): Promise<number | null>;
-  createPartner(vals: { name: string; street: string; zip: string; city: string; countryName: string; email: string | null }): Promise<number>;
+  createPartner(vals: PartnerVals): Promise<number>;
   createInvoice(plan: Plan): Promise<number>;
   getInvoice(id: number): Promise<OdooInvoice>;
   deleteDraft(id: number): Promise<void>;
@@ -122,6 +123,38 @@ const dayShift = (iso: string, days: number) => new Date(Date.parse(`${iso}T12:0
 const money = (n: number) => `${n.toFixed(2).replace(".", ",")} €`;
 
 export const DUPLICATE_WINDOW_DAYS = 10;
+
+export type PartnerVals = { name: string; street: string; zip: string; city: string; countryName: string; email: string | null; isCompany?: boolean; vat?: string | null };
+
+// Fiche Odoo à partir du contrat signé, particulier ou société. Le taux vient
+// ensuite de decideTax sur cette fiche :
+// - particulier : fiche individuelle (17 % dans l'UE, justificatif hors UE) ;
+// - société de l'UE hors Luxembourg avec un vrai numéro de TVA : société avec
+//   son numéro (autoliquidation) ;
+// - société de l'UE sans vrai numéro (micro-entrepreneur en franchise, règle du
+//   01/12/2026) : facturée comme un particulier de l'UE, fiche individuelle ;
+// - société luxembourgeoise ou hors UE : société, numéro de TVA s'il y en a un.
+// Adresse incomplète, statut ou pays inconnu : null, Jeremy s'en occupe.
+export function partnerFromContract(name: string, email: string | null, b: Record<string, string | undefined>): PartnerVals | null {
+  const street = b["Adresse postale"]?.trim();
+  const zip = b["Code postal"]?.trim();
+  const city = b["Ville"]?.trim();
+  const country = b["Pays"]?.trim();
+  if (!street || !zip || !city || !country) return null;
+  const base = { name, street, zip, city, countryName: country, email };
+  if (b["Statut"] === "Particulier") return base;
+  if (b["Statut"] !== "Société") return null;
+  const zone = countryZone(country);
+  if (zone === "unknown") return null;
+  const company = b["Dénomination sociale"]?.trim() || name;
+  const rawVat = (b["N° de TVA"] ?? "").toUpperCase().replace(/[\s.\-]/g, "");
+  const isLu = /^(luxembourg|lu)$/i.test(country);
+  if (zone === "eu" && !isLu) {
+    return isEuVatNumber(rawVat) ? { ...base, name: company, isCompany: true, vat: rawVat } : base;
+  }
+  const vat = /^[A-Z]{2}[0-9A-Z]{8,12}$/.test(rawVat) ? rawVat : null;
+  return { ...base, name: company, isCompany: true, vat };
+}
 
 async function facts(deps: Deps, partnerId: number): Promise<{ partner: PartnerFacts; tax: TaxDecision }> {
   const partner = await deps.odoo.partnerFacts(partnerId);
@@ -185,11 +218,9 @@ async function planForStudent(line: BankLine, student: Student, deps: Deps): Pro
 
   let partnerId = student.partnerId;
   if (!partnerId) {
-    const b = student.billing;
-    if (b["Statut"] !== "Particulier" || !b["Adresse postale"] || !b["Code postal"] || !b["Ville"] || !b["Pays"]) {
-      return { handoff: `${student.name} : pas de fiche Odoo, et les infos du contrat ne suffisent pas à en créer une` };
-    }
-    partnerId = await deps.odoo.createPartner({ name: student.name, street: b["Adresse postale"], zip: b["Code postal"], city: b["Ville"], countryName: b["Pays"], email: student.email });
+    const vals = partnerFromContract(student.name, student.email, student.billing);
+    if (!vals) return { handoff: `${student.name} : pas de fiche Odoo, et les infos du contrat ne suffisent pas à en créer une` };
+    partnerId = await deps.odoo.createPartner(vals);
     await deps.store.linkStudentPartner(student.id, partnerId);
   }
 

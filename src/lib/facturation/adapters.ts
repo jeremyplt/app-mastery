@@ -122,7 +122,7 @@ export function odooClient() {
       }
       const countries = await kw<number[]>("res.country", "search", [[["name", "=ilike", v.countryName]]], { limit: 2, context: { lang: "fr_FR" } });
       if (countries.length !== 1) throw new Error(`Pays inconnu dans Odoo : ${v.countryName}`);
-      return kw<number>("res.partner", "create", [{ name: v.name, street: v.street, zip: v.zip, city: v.city, country_id: countries[0], email: v.email || false, lang: "fr_FR", is_company: false, customer_rank: 1 }]);
+      return kw<number>("res.partner", "create", [{ name: v.name, street: v.street, zip: v.zip, city: v.city, country_id: countries[0], email: v.email || false, lang: "fr_FR", is_company: v.isCompany === true, vat: v.vat || false, customer_rank: 1 }]);
     },
     async createInvoice(plan: Plan) {
       const line: Record<string, unknown> = { quantity: 1, price_unit: plan.line.priceUnit, tax_ids: [[6, 0, [plan.line.taxId]]] };
