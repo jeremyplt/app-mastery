@@ -108,7 +108,7 @@ export const SCRIPT_F: VideoScript = {
       time: "6:00",
       title: "Partie 3 : les étapes, dans l'ordre",
       beats: [
-        { show: "Une feuille de route en 5 étapes, chacune se coche quand elle est dite.", say: `Et maintenant, les étapes. Pas de calendrier en semaines : le but, c'est d'aller vite.` },
+        { show: "Une feuille de route en 5 étapes, chacune se coche quand elle est dite.", say: `Et maintenant, les étapes, pour aller le plus vite possible de l'idée à la première vente.` },
         { say: `Étape un : l'idée, en quelques heures. Je regarde les classements, je repère trois apps qui règlent le même problème, je lis les avis négatifs de la première, et je garde l'idée dont je vois déjà la vidéo dans ma tête.` },
         { say: `Étape deux : l'app, en quelques jours. Je la construis avec l'IA. Une seule fonctionnalité, l'onboarding, et le paywall. Rien d'autre.` },
         { say: `Étape trois : j'envoie l'app à Apple. Et pendant qu'Apple la vérifie, je ne reste pas à attendre : j'ouvre un compte TikTok et un compte Instagram pour la niche, et je prépare mes premières vidéos à l'avance.` },
