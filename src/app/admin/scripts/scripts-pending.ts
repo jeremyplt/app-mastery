@@ -68,7 +68,7 @@ export const SCRIPT_F: VideoScript = {
         { show: "Face caméra, plan poitrine, lumière chaude." },
         { say: `Si je devais créer une app qui rapporte en partant de zéro en 2027, je ne ferais pas du tout comme il y a deux ans. Aujourd'hui, avec l'IA, n'importe qui peut créer une app en quelques heures. C'est une super nouvelle, mais ça veut aussi dire qu'il y a beaucoup plus d'apps qu'avant. Et ce qui fait gagner de l'argent a changé.` },
         { say: `Moi, c'est Jeremy, j'ai créé Shinobi, une app pour apprendre le japonais. Dans cette vidéo, je te donne le plan exact que je suivrais en 2027 : ce qui a changé, l'ordre dans lequel je prendrais mes décisions, et les douze semaines qui vont de l'idée à la première vente. Et je te dirai aussi les trois erreurs que je ne referais jamais.` },
-        { say: `C'est pour toi si tu veux te lancer cette année sans être développeur. Pas besoin de savoir coder, ni de montrer ton visage.` },
+        { say: `C'est pour toi si tu veux te lancer cette année sans être développeur. Pas besoin de savoir coder, ni d'avoir un budget pour la publicité.` },
       ],
     },
     {
