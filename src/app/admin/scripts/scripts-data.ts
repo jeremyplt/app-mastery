@@ -1,4 +1,5 @@
 import type { ScriptSection, VideoScript } from "./types";
+import { SCRIPT_30K, SCRIPT_F } from "./scripts-pending";
 
 // Fichier lu seulement par page.tsx (composant serveur) : ne jamais l'importer
 // dans un composant client, sinon les scripts partent dans le bundle public.
@@ -24,7 +25,7 @@ const UTM_A = "utm_source=youtube&utm_medium=video&utm_campaign=premieres-ventes
 const SCRIPT_A: VideoScript = {
   slug: "premieres-ventes-triche",
   label: "Vidéo A · Triche",
-  status: "Tourné et monté",
+  status: "Publié",
   updatedAt: "2 déc. 2026",
   title: "Comment faire tes premières ventes sur ton app si vite que ça ressemble à de la triche",
   why: `Le marketing est le blocage n°1 de ceux qui ont une app. Mais ta conviction, c'est qu'il se joue avant la première vidéo : il faut faire une app pour le marketing, pas l'inverse. Version du 1er déc. : trois parties, dans cet ordre. 1. L'idée : de la demande, un vrai problème, et une app qu'on peut imaginer en vidéo. 2. La fonctionnalité virale, celle que tu montres dans toutes tes vidéos. 3. Le marketing, en quatre étapes. Puis combien de temps ça prend vraiment : quelques heures pour l'app avec l'IA, la validation des stores, et la première vente. Le fil rouge : FocusFlight, un minuteur de révisions pensé pour être filmé, que trois inconnus ont refait en vidéo (7,1 M, 2,1 M et 12,2 M de vues). Pure valeur, aucun élève, aucune capture de revenus, aucun exemple déjà vu dans la vidéo B.`,
@@ -462,7 +463,7 @@ const partCard = (label: string) => ({ show: `Carte de chapitre : « ${label} »
 const SCRIPT_B: VideoScript = {
   slug: "analyse-1633-videos",
   label: "Vidéo B · 1 633 vidéos",
-  status: "Prêt à tourner",
+  status: "Publié",
   updatedAt: "18 nov. 2026",
   title: "J'ai analysé 1 633 vidéos qui font télécharger des apps et j'ai appris ça (32 leçons)",
   why: `Même format que « J'ai analysé 300 apps », ta vidéo qui a fait le plus de leads (49). Version du 18 nov. : de la pure valeur, grand public. Ce qui marche, ce qui floppe et ce qui fait la différence, montré avec de vraies vidéos qui ont percé et d'autres qui ont floppé, souvent sur le même compte d'app. Aucun élève, aucune preuve en dollars, rien qui ressemble à une page de vente.`,
@@ -1111,7 +1112,7 @@ const UTM_C = "utm_source=youtube&utm_medium=video&utm_campaign=onboarding-shino
 const SCRIPT_C: VideoScript = {
   slug: "onboarding-shinobi",
   label: "Vidéo C · Onboarding",
-  status: "Prêt à tourner",
+  status: "Refusé",
   updatedAt: "23 nov. 2026",
   title: "400 000 $ par an : l'onboarding de mon app, écran par écran (je te montre tout)",
   why: `Rien à voir avec les deux dernières vidéos, qui parlaient de faire connaître ton app. Celle-ci parle de ce qui se passe après le téléchargement : comment une personne qui vient d'installer l'app finit par payer. Ton public a des téléchargements mais peu de ventes, et personne n'en parle en français. Tu montres ton propre onboarding, écran par écran, avec les tests que tu as gagnés et ceux que tu as perdus.`,
@@ -1472,7 +1473,7 @@ const UTM_D = "utm_source=youtube&utm_medium=video&utm_campaign=apps-ennuyeuses"
 const SCRIPT_D: VideoScript = {
   slug: "apps-ennuyeuses",
   label: "Vidéo D · Apps ennuyeuses",
-  status: "Prêt à tourner",
+  status: "Publié",
   updatedAt: "23 nov. 2026",
   title: "Ces apps ennuyeuses rapportent des millions (et personne n'en parle)",
   why: `Une piste en plus, pas à la place des autres : les apps dont tout le monde parle peuvent très bien rapporter (c'est le cas de Shinobi et de la plupart des apps que tu accompagnes), mais il y a aussi des niches auxquelles personne ne pense. Le format « ce truc ennuyeux rapporte des millions » fait jusqu'à 984 000 vues pour les sites et les SaaS, et presque personne ne l'a fait pour les apps, encore moins en français. Toutes les preuves viennent du classement d'Apple des apps qui rapportent le plus aux États-Unis, relevé le 23 novembre. La vidéo montre aussi ce qui floppe : dans chaque niche, des dizaines d'apps n'ont presque aucun avis.`,
@@ -1897,5 +1898,6 @@ Sources : classement des apps qui rapportent le plus sur l'App Store américain,
   ],
 };
 
-// D en premier : la vidéo de jeudi 26 nov. 2026.
-export const SCRIPTS: VideoScript[] = [SCRIPT_D, SCRIPT_C, SCRIPT_A, SCRIPT_B];
+// Les scripts publiés ou refusés restent ici (l'email de sortie d'une vidéo les
+// cherche dans SCRIPTS) mais ne s'affichent plus dans /admin/scripts (voir page.tsx).
+export const SCRIPTS: VideoScript[] = [SCRIPT_F, SCRIPT_30K, SCRIPT_D, SCRIPT_C, SCRIPT_A, SCRIPT_B];

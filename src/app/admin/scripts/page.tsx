@@ -5,6 +5,8 @@ import { SCRIPT_SKOOL_CHIFFRES } from "./skool-chiffres";
 import { SCRIPT_SKOOL_USAGE } from "./skool-usage";
 import ScriptsView from "./ScriptsView";
 
+const DONE = ["Publié", "Refusé"];
+
 export const metadata = { title: "Scripts vidéo" };
 export const dynamic = "force-dynamic";
 
@@ -22,5 +24,9 @@ export default async function ScriptsPage() {
 
   // Les leçons Skool restent hors de SCRIPTS : l'email de sortie d'une vidéo
   // YouTube (src/lib/video-email) cherche son script dans SCRIPTS.
-  return <ScriptsView scripts={[SCRIPT_SKOOL_USAGE, SCRIPT_SKOOL_CHIFFRES, ...SCRIPTS]} />;
+  // Seuls les scripts en attente s'affichent : publiés et refusés sont masqués.
+  const pending = [...SCRIPTS, SCRIPT_SKOOL_USAGE, SCRIPT_SKOOL_CHIFFRES].filter(
+    (s) => !DONE.includes(s.status),
+  );
+  return <ScriptsView scripts={pending} />;
 }

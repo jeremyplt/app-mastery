@@ -12,7 +12,7 @@ export const SCRIPT_SKOOL_CHIFFRES: VideoScript = {
   slug: "skool-chiffres",
   kind: "skool",
   label: "Skool · Chiffres",
-  status: "Prêt à tourner",
+  status: "Publié",
   updatedAt: "25 nov. 2026",
   title: "Lire tes chiffres : trouver où ça casse, et savoir quand juger",
   why: `Dix élèves t'ont posé 24 fois la même question : qu'est-ce qui bloque dans mes chiffres, et quand est-ce que je peux juger. Les vidéos PostHog, Tenjin et Metabase montrent les outils, pas comment lire les chiffres. Celle-ci commence par ta règle : rien à lire avant 1 000 téléchargements en deux semaines, et avant ça, c'est le contenu qu'il faut travailler.`,
