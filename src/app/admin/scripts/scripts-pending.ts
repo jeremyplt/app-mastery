@@ -24,7 +24,7 @@ export const SCRIPT_F: VideoScript = {
   status: "Prêt à tourner (cadeau à créer)",
   updatedAt: "9 déc. 2026",
   title: "Si je devais créer une app qui rapporte en 2027, je ferais exactement ça",
-  why: `Le format « Si je faisais X en [année], je ferais exactement ça » (raccourci d'expert). L'année crée l'urgence et tombe pile au moment où ton public prend ses résolutions : publication entre le 28/12 et le 2/01. Différent de la vidéo triche (de l'idée à la première vente) : ici l'année entière, ce qui a changé en 2026, l'ordre des décisions et un plan de 12 semaines. Ne pas reprendre les exemples FocusFlight, Haven, Unrot.`,
+  why: `Le format « Si je faisais X en [année], je ferais exactement ça » (raccourci d'expert). L'année crée l'urgence et tombe pile au moment où ton public prend ses résolutions : publication entre le 28/12 et le 2/01. Différent de la vidéo triche (de l'idée à la première vente) : ici l'année entière, ce qui a changé en 2026, l'ordre des décisions et les étapes pour aller vite de l'idée à la première vente (pas de calendrier en semaines, demande de Jeremy le 9/12). Ne pas reprendre les exemples FocusFlight, Haven, Unrot.`,
   facts: [
     { label: "Durée", value: "10 à 12 min (environ 1 700 mots)" },
     { label: "Montage", value: "Face caméra scripté mot à mot pour l'ouverture, le cadeau et la fin (format « thèse »), le reste en voix sur écrans. Une feuille de route qui se remplit tout au long de la vidéo" },
@@ -48,14 +48,14 @@ export const SCRIPT_F: VideoScript = {
     "Fin : la feuille de route rappelée, l'appel en une phrase, commentaire et abonnement en tout dernier.",
   ],
   gift: {
-    name: "La feuille de route 2027 : 12 semaines, de l'idée à la première vente",
+    name: "La feuille de route 2027 : les étapes, de l'idée à la première vente",
     url: `https://www.jeremypitault.com/guide/feuille-de-route-2027?${UTM_F}`,
-    note: "Page à créer avant de publier : les 12 semaines de la partie 3 en cases à cocher, sur le modèle de /guide/niches-ennuyeuses. Option sans rien créer : le prompt contenu viral (existant), moins lié au sujet.",
+    note: "Page à créer avant de publier : les 5 étapes de la partie 3 en cases à cocher, sur le modèle de /guide/niches-ennuyeuses. Option sans rien créer : le prompt contenu viral (existant), moins lié au sujet.",
   },
   plan: [
     "Le spectateur sait ce qui a changé en 2026 : créer une app prend quelques heures avec l'IA, donc il y a beaucoup plus d'apps, et ce qui fait la différence, c'est l'idée et la façon de la faire connaître.",
     "Il connaît l'ordre des décisions : qui paie, ce qu'on montre, l'app, le prix.",
-    "Il a un plan de 12 semaines concret.",
+    "Il a les étapes, dans l'ordre, pour aller vite de l'idée à la première vente.",
     "Il connaît les 3 erreurs à ne pas faire en 2027.",
     "Il sait quels chiffres suivre pour savoir si ça marche.",
   ],
@@ -67,7 +67,7 @@ export const SCRIPT_F: VideoScript = {
       beats: [
         { show: "Face caméra, plan poitrine, lumière chaude." },
         { say: `Si je devais créer une app qui rapporte en partant de zéro en 2027, je ne ferais pas du tout comme il y a deux ans. Aujourd'hui, avec l'IA, n'importe qui peut créer une app en quelques heures. C'est une super nouvelle, mais ça veut aussi dire qu'il y a beaucoup plus d'apps qu'avant. Et ce qui fait gagner de l'argent a changé.` },
-        { say: `Moi, c'est Jeremy, j'ai créé Shinobi, une app pour apprendre le japonais. Dans cette vidéo, je te donne le plan exact que je suivrais en 2027 : ce qui a changé, l'ordre dans lequel je prendrais mes décisions, et les douze semaines qui vont de l'idée à la première vente. Et je te dirai aussi les trois erreurs que je ne referais jamais.` },
+        { say: `Moi, c'est Jeremy, j'ai créé Shinobi, une app pour apprendre le japonais. Dans cette vidéo, je te donne le plan exact que je suivrais en 2027 : ce qui a changé, l'ordre dans lequel je prendrais mes décisions, et les étapes pour aller le plus vite possible de l'idée à la première vente. Et je te dirai aussi les trois erreurs que je ne referais jamais.` },
         { say: `C'est pour toi si tu veux te lancer cette année sans être développeur. Pas besoin de savoir coder, ni d'avoir un budget pour la publicité.` },
       ],
     },
@@ -100,21 +100,21 @@ export const SCRIPT_F: VideoScript = {
       title: "Face caméra : le cadeau et l'accompagnement",
       mode: "visage",
       beats: [
-        { say: `J'ai mis tout ce plan dans une feuille de route de douze semaines, avec chaque étape à cocher. Elle est gratuite, le lien est en premier dans la description.`, show: "À côté de toi, la couverture de la feuille de route et « lien en description », 4 secondes." },
+        { say: `J'ai mis tout ce plan dans une feuille de route, avec chaque étape à cocher. Elle est gratuite, le lien est en premier dans la description.`, show: "À côté de toi, la couverture de la feuille de route et « lien en description », 4 secondes." },
         { say: APPEL_MILIEU, show: "La vraie page de réservation (jeremypitault.com/rdv) glisse à côté de toi, 4 secondes." },
       ],
     },
     {
       time: "6:00",
-      title: "Partie 3 : les 12 semaines",
+      title: "Partie 3 : les étapes, dans l'ordre",
       beats: [
-        { show: "Une frise de 12 semaines se remplit par blocs.", say: `Voilà comment je découperais ça.` },
-        { say: `Semaines 1 et 2 : l'idée. Je regarde les classements, je choisis trois niches, je lis les avis négatifs des premières apps, et je garde celle où je vois la vidéo dans ma tête.` },
-        { say: `Semaine 3 : avant même l'app, j'ouvre un compte TikTok et un compte Instagram pour la niche, et je publie des vidéos sur le problème. Ça me dit si le sujet intéresse, gratuitement.` },
-        { say: `Semaines 4 et 5 : je construis l'app avec l'IA. Une fonctionnalité, l'onboarding, le paywall.` },
-        { say: `Semaine 6 : j'envoie l'app à Apple. Pendant la validation, je prépare trente vidéos à l'avance.` },
-        { say: `Semaines 7 à 12 : je publie tous les jours, je copie les formats qui ont déjà marché dans ma niche, et chaque semaine je regarde mes chiffres. Si une vidéo marche, j'en fais dix variantes.` },
-        { show: "Objectif à droite de la frise : « 1re vente », puis « 1 000 € / mois ».", say: `L'objectif réaliste, ce n'est pas d'être riche à la fin des douze semaines. C'est d'avoir tes premières ventes, et de savoir exactement ce qui les a déclenchées.` },
+        { show: "Une feuille de route en 5 étapes, chacune se coche quand elle est dite.", say: `Et maintenant, les étapes. Pas de calendrier en semaines : le but, c'est d'aller vite.` },
+        { say: `Étape un : l'idée, en quelques heures. Je regarde les classements, je repère trois apps qui règlent le même problème, je lis les avis négatifs de la première, et je garde l'idée dont je vois déjà la vidéo dans ma tête.` },
+        { say: `Étape deux : l'app, en quelques jours. Je la construis avec l'IA. Une seule fonctionnalité, l'onboarding, et le paywall. Rien d'autre.` },
+        { say: `Étape trois : j'envoie l'app à Apple. Et pendant qu'Apple la vérifie, je ne reste pas à attendre : j'ouvre un compte TikTok et un compte Instagram pour la niche, et je prépare mes premières vidéos à l'avance.` },
+        { say: `Étape quatre : dès que l'app est en ligne, je publie tous les jours. Je copie les formats qui ont déjà marché dans ma niche, et quand une vidéo marche, j'en fais dix variantes.` },
+        { say: `Étape cinq : chaque semaine, je regarde mes chiffres, et je corrige ce qui bloque.` },
+        { show: "Au bout de la feuille de route : « 1re vente », puis « 1 000 € / mois ».", say: `L'objectif, ce n'est pas d'être riche tout de suite. C'est d'avoir tes premières ventes le plus vite possible, et de savoir exactement ce qui les a déclenchées.` },
       ],
     },
     {
@@ -144,14 +144,14 @@ export const SCRIPT_F: VideoScript = {
       ],
     },
   ]),
-  description: `🎁 GRATUIT : la feuille de route 2027, 12 semaines de l'idée à la première vente : https://www.jeremypitault.com/guide/feuille-de-route-2027?${UTM_F}
+  description: `🎁 GRATUIT : la feuille de route 2027, les étapes de l'idée à la première vente : https://www.jeremypitault.com/guide/feuille-de-route-2027?${UTM_F}
 
 🎯 Mon Plan d'Action gratuit pour créer une app mobile qui génère 30K$/mois : https://www.jeremypitault.com/plan-action?${UTM_F}
 
 📞 BESOIN D'UN ACCOMPAGNEMENT ?
 Réserve ton appel stratégique personnalisé de 30 mins avec un expert APP MASTERY : https://www.jeremypitault.com/rdv?${UTM_F}
 
-Créer une app n'a jamais été aussi facile, et c'est justement pour ça que les règles ont changé. Dans cette vidéo, je te donne le plan exact que je suivrais pour créer une app qui rapporte en 2027 : ce qui a changé en 2026, l'ordre des décisions, les 12 semaines de l'idée à la première vente, les 3 erreurs à éviter et les 4 chiffres à suivre.
+Créer une app n'a jamais été aussi facile, et c'est justement pour ça que les règles ont changé. Dans cette vidéo, je te donne le plan exact que je suivrais pour créer une app qui rapporte en 2027 : ce qui a changé en 2026, l'ordre des décisions, les étapes pour aller vite de l'idée à la première vente, les 3 erreurs à éviter et les 4 chiffres à suivre.
 
 👉 Dis-moi en commentaire quelle app tu veux créer en 2027.
 
