@@ -64,9 +64,9 @@ export default function PlanningPage() {
     fetch("/api/admin/check")
       .then((r) => r.json())
       .then((d) => {
-        if (d.role === "owner") {
+        if (d.role === "owner" || d.role === "coach") {
           setAuthorized(true);
-          setIsOwner(true);
+          setIsOwner(d.role === "owner");
         } else window.location.href = d.admin ? "/admin/crm" : "/membres";
       })
       .catch(() => {

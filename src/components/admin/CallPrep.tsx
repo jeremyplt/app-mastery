@@ -294,6 +294,7 @@ function PrepItem({
   milestones,
   defaultOpen,
   journal,
+  canJournal,
   onRequest,
   onToggle,
   onMilestone,
@@ -307,6 +308,7 @@ function PrepItem({
   milestones: Milestones | undefined;
   defaultOpen: boolean;
   journal: JournalEntry[];
+  canJournal: boolean;
   onRequest: () => void;
   onToggle: (prep: CallPrep, index: number, done: boolean) => void;
   onMilestone: (studentId: string, jalon: string) => void;
@@ -340,7 +342,7 @@ function PrepItem({
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {call && (
+          {call && canJournal && (
             <button type="button" onClick={() => setJournalOpen(!journalOpen)} aria-expanded={journalOpen} className="mac-btn mac-btn-def mac-btn-sm">
               {journalOpen ? "Masquer le ressenti" : "Ressenti"}
             </button>
@@ -366,7 +368,7 @@ function PrepItem({
           )}
         </div>
       </div>
-      {call && (
+      {call && canJournal && (
         <CallJournalBlock
           callAt={call.starts_at}
           entry={entry}
@@ -398,6 +400,8 @@ export default function CallPrepPanel({ studentId, studentName, onMilestone }: {
   const [preps, setPreps] = useState<CallPrep[]>([]);
   const [milestones, setMilestones] = useState<Milestones[]>([]);
   const [journal, setJournal] = useState<JournalEntry[]>([]);
+  // Les ressentis sont au propriétaire : l'API renvoie journal: null au coach.
+  const [canJournal, setCanJournal] = useState(true);
   const [calendly, setCalendly] = useState<string>("ok");
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -410,6 +414,7 @@ export default function CallPrepPanel({ studentId, studentName, onMilestone }: {
       setPreps(d.preps ?? []);
       setMilestones(d.milestones ?? []);
       setJournal(d.journal ?? []);
+      setCanJournal(Array.isArray(d.journal));
       setCalendly(d.calendly ?? "ok");
       setError(null);
     } catch (e) {
@@ -510,6 +515,7 @@ export default function CallPrepPanel({ studentId, studentName, onMilestone }: {
             milestones={msOf(c.student_id)}
             defaultOpen={parisDay(c.starts_at) === today || Boolean(studentId)}
             journal={journal}
+            canJournal={canJournal}
             onRequest={() => request(c.student_id, c)}
             onToggle={toggle}
             onMilestone={markMilestone}
@@ -526,6 +532,7 @@ export default function CallPrepPanel({ studentId, studentName, onMilestone }: {
             milestones={msOf(studentId)}
             defaultOpen={calls.length === 0}
             journal={journal}
+            canJournal={canJournal}
             onRequest={() => request(studentId, null)}
             onToggle={toggle}
             onMilestone={markMilestone}

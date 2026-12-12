@@ -308,6 +308,7 @@ export default function QuestionsBoard({ mode }: { mode: BoardMode }) {
   const [all, setQuestions] = useState<StudentQuestion[]>([]);
   const questions = useMemo(() => all.filter((q) => isVideo(q) === (mode === "videos")), [all, mode]);
   const [loading, setLoading] = useState(true);
+  const [isOwner, setIsOwner] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [tab, setTab] = useState<QuestionStatut>("a_faire");
 
@@ -315,10 +316,11 @@ export default function QuestionsBoard({ mode }: { mode: BoardMode }) {
     fetch("/api/admin/check")
       .then((r) => r.json())
       .then(async (d) => {
-        if (d.role !== "owner") {
+        if (d.role !== "owner" && d.role !== "coach") {
           window.location.href = d.admin ? "/admin/crm" : "/membres";
           return;
         }
+        setIsOwner(d.role === "owner");
         const res = await fetch("/api/admin/questions", { cache: "no-store" });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error ?? "Chargement impossible");
@@ -338,7 +340,7 @@ export default function QuestionsBoard({ mode }: { mode: BoardMode }) {
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--fg)] antialiased">
       <div className="mx-auto max-w-3xl px-5 py-6 sm:py-8">
-        <AdminNav current={mode === "videos" ? "videos-skool" : "questions"} isOwner />
+        <AdminNav current={mode === "videos" ? "videos-skool" : "questions"} isOwner={isOwner} />
 
         <header>
           <h1 className="text-[28px] font-bold tracking-tight">{copy.title}</h1>

@@ -30,7 +30,7 @@ alter table public.students enable row level security;
 -- 2026-10-09, migration "closers_commissions_student_links" : rôle closer,
 -- commissions sur les ventes, versements, liens et dernier échange des élèves.
 alter table public.admin_users drop constraint if exists admin_users_role_check;
-alter table public.admin_users add constraint admin_users_role_check check (role in ('owner','member','closer'));
+alter table public.admin_users add constraint admin_users_role_check check (role in ('owner','member','closer','coach'));
 alter table public.admin_users add column if not exists name text;
 alter table public.sales
   add column closer_email text,

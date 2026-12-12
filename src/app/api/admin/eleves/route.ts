@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { requireOwner } from "@/lib/admin";
+import { requireCoach, requireOwner } from "@/lib/admin";
 import { getAdminClient, withRetry } from "@/lib/supabase";
 import { MILESTONES, type StudentPayment } from "@/lib/students";
 import { phoneDigits } from "@/lib/whatsapp/messages";
@@ -42,7 +42,7 @@ const SELECT = "*, sales(id, contract_status, contract_signed_at, contract_submi
 // ?id=... : un seul élève (fiche).
 export async function GET(req: NextRequest) {
   try {
-    await requireOwner();
+    await requireCoach();
     const id = req.nextUrl.searchParams.get("id");
     if (id) {
       const { data, error } = await getAdminClient().from("students").select(SELECT).eq("id", id).maybeSingle();
@@ -62,7 +62,7 @@ export async function GET(req: NextRequest) {
 // Ajouter un élève à la main (sans passer par la page Ventes).
 export async function POST(req: NextRequest) {
   try {
-    await requireOwner();
+    await requireCoach();
     const b = await req.json();
     const name = String(b.name ?? "").trim();
     if (!name) return NextResponse.json({ error: "Nom manquant" }, { status: 400 });
@@ -93,7 +93,7 @@ export async function POST(req: NextRequest) {
 
 export async function PATCH(req: NextRequest) {
   try {
-    await requireOwner();
+    await requireCoach();
     const b = await req.json();
     if (typeof b.id !== "string") return NextResponse.json({ error: "id manquant" }, { status: 400 });
     const update: Record<string, unknown> = {};

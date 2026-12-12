@@ -7,7 +7,7 @@ type AdminUser = {
   id: string;
   email: string;
   name: string | null;
-  role: "owner" | "member" | "closer";
+  role: "owner" | "member" | "closer" | "coach";
   invited_by: string | null;
   created_at: string;
 };
@@ -31,7 +31,7 @@ export default function EquipeAdmin() {
   const [error, setError] = useState<string | null>(null);
   const [inviteEmail, setInviteEmail] = useState("");
   const [inviteName, setInviteName] = useState("");
-  const [inviteRole, setInviteRole] = useState<"member" | "closer">("member");
+  const [inviteRole, setInviteRole] = useState<"member" | "closer" | "coach">("member");
   const [inviting, setInviting] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -145,10 +145,12 @@ export default function EquipeAdmin() {
         <AdminNav current="equipe" isOwner />
         <h1 className="text-[28px] font-bold tracking-tight">Équipe</h1>
         <p className="mt-2 text-[var(--fg2)]">
-          Les membres ont accès au CRM, aux candidatures, aux ventes et aux élèves.
-          Un closer a les mêmes accès, déclare ses ventes et voit ses commissions
-          (20 % du HT par défaut). Seul le propriétaire gère l&apos;équipe et
-          les versements de commission.
+          Les membres ont accès au CRM, aux candidatures et aux ventes. Un closer
+          a les mêmes accès, déclare ses ventes et voit ses commissions (20 % du
+          HT par défaut). Un coach est un closer qui suit aussi les élèves :
+          fiches, planning, questions et WhatsApp en lecture seule. Factures,
+          compta, chiffre d&apos;affaires et ressentis restent au propriétaire,
+          qui seul gère l&apos;équipe et les versements de commission.
         </p>
 
         <form onSubmit={invite} className="mt-8 flex flex-wrap gap-3">
@@ -167,12 +169,13 @@ export default function EquipeAdmin() {
           />
           <select
             value={inviteRole}
-            onChange={(e) => setInviteRole(e.target.value as "member" | "closer")}
+            onChange={(e) => setInviteRole(e.target.value as "member" | "closer" | "coach")}
             className="rounded-lg border border-[var(--sep)] bg-[var(--group)] px-3 py-2.5 font-semibold text-[var(--fg)]"
             aria-label="Rôle"
           >
             <option value="member">Membre</option>
             <option value="closer">Closer</option>
+            <option value="coach">Coach</option>
           </select>
           <button
             type="submit"
@@ -221,7 +224,7 @@ export default function EquipeAdmin() {
                   <div className="text-[var(--fg2)]">
                     {u.role === "owner"
                       ? "Propriétaire"
-                      : `${u.role === "closer" ? "Closer" : "Membre"}, invité le ${formatDate(u.created_at)}`}
+                      : `${u.role === "coach" ? "Coach" : u.role === "closer" ? "Closer" : "Membre"}, invité le ${formatDate(u.created_at)}`}
                   </div>
                 </div>
                 {u.role !== "owner" && (
@@ -234,6 +237,7 @@ export default function EquipeAdmin() {
                     >
                       <option value="member">Membre</option>
                       <option value="closer">Closer</option>
+                      <option value="coach">Coach</option>
                     </select>
                   <button
                     onClick={() => remove(u)}

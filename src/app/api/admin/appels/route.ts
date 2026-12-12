@@ -1,13 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
-import { requireOwner } from "@/lib/admin";
+import { requireCoach } from "@/lib/admin";
 import { getAdminClient, withRetry } from "@/lib/supabase";
 import { upcomingStudentCalls } from "@/lib/appels/calls";
 import { JOURNAL_COLUMNS } from "@/lib/appels/journal";
 
 // Préparation d'appel (fiche élève et /admin/calendrier). Les fiches sont
 // écrites par le job « App Mastery · appels » sur Harness Maxxing (toutes les
-// 5 minutes) : le bouton du CRM ne fait que les demander. Propriétaire
-// seulement : la fiche reprend les conversations WhatsApp des élèves.
+// 5 minutes) : le bouton du CRM ne fait que les demander. Propriétaire et
+// coach : la fiche reprend les conversations WhatsApp des élèves. Les ressentis
+// (journal) restent au propriétaire : null pour le coach.
 
 function fail(err: unknown) {
   const message = err instanceof Error ? err.message : "Erreur";
@@ -24,7 +25,7 @@ const MILESTONE_COLUMNS = "id, kickoff, app_published, first_sale, bilan_done, t
 // d'après l'appel. journal : les ressentis des élèves concernés.
 export async function GET(req: NextRequest) {
   try {
-    await requireOwner();
+    const role = await requireCoach();
     const db = getAdminClient();
     const studentId = req.nextUrl.searchParams.get("student_id");
     const now = Date.now();
@@ -47,7 +48,7 @@ export async function GET(req: NextRequest) {
           withRetry(() => db.from("call_journal").select(JOURNAL_COLUMNS).in("student_id", ids).order("call_at", { ascending: false }).limit(200)),
         ])
       : [[], []];
-    return NextResponse.json({ calls, preps: preps ?? [], milestones: milestones ?? [], journal: journal ?? [], calendly });
+    return NextResponse.json({ calls, preps: preps ?? [], milestones: milestones ?? [], journal: role === "owner" ? journal ?? [] : null, calendly });
   } catch (err) {
     return fail(err);
   }
@@ -59,7 +60,7 @@ export async function GET(req: NextRequest) {
 // { action: "cocher", id, index, done } : coche une action de clôture.
 export async function POST(req: NextRequest) {
   try {
-    await requireOwner();
+    await requireCoach();
     const b = await req.json();
     const db = getAdminClient();
     if (b.action === "preparer") {

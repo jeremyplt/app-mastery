@@ -101,10 +101,10 @@ export default function ElevesPage() {
     fetch("/api/admin/check")
       .then((r) => r.json())
       .then((d) => {
-        // Élèves, paiements et conversations : propriétaire seulement.
-        if (d.role === "owner") {
+        // Élèves, paiements et conversations : propriétaire et coach.
+        if (d.role === "owner" || d.role === "coach") {
           setAuthorized(true);
-          setIsOwner(true);
+          setIsOwner(d.role === "owner");
         } else window.location.href = d.admin ? "/admin/crm" : "/membres";
       })
       .catch(() => {

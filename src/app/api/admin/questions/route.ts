@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { requireOwner } from "@/lib/admin";
+import { requireCoach } from "@/lib/admin";
 import { getAdminClient, withRetry } from "@/lib/supabase";
 import { MAX_NOTE, STATUTS, cleanLien, type QuestionStatut } from "@/lib/student-questions";
 
@@ -14,7 +14,7 @@ function fail(err: unknown) {
 
 export async function GET() {
   try {
-    await requireOwner();
+    await requireCoach();
     const rows = await withRetry(() => getAdminClient().from("student_questions").select("*").order("nb_eleves", { ascending: false }).order("nb_fois", { ascending: false }));
     return NextResponse.json({ questions: rows ?? [] });
   } catch (err) {
@@ -26,7 +26,7 @@ export async function GET() {
 // (avec ce qui a été fait et son lien), « archive », ou retour « a_faire ».
 export async function PATCH(req: NextRequest) {
   try {
-    await requireOwner();
+    await requireCoach();
     const b = await req.json();
     if (typeof b.id !== "string") return NextResponse.json({ error: "id manquant" }, { status: 400 });
     const now = new Date().toISOString();
@@ -56,7 +56,7 @@ export async function PATCH(req: NextRequest) {
 
 export async function DELETE(req: NextRequest) {
   try {
-    await requireOwner();
+    await requireCoach();
     const id = req.nextUrl.searchParams.get("id");
     if (!id) return NextResponse.json({ error: "id manquant" }, { status: 400 });
     const { error } = await getAdminClient().from("student_questions").delete().eq("id", id);

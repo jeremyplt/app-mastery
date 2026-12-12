@@ -186,7 +186,8 @@ function Preparation({ steps, lien }: { steps: Step[]; lien?: string | null }) {
 
 // Une conversation, présentée comme dans WhatsApp : les derniers messages en
 // haut, la réponse à envoyer en bas, déjà remplie avec le brouillon de l'IA.
-function ThreadCard({ t, students, onChange }: { t: Thread; students: StudentOption[]; onChange: () => Promise<void> }) {
+// readOnly : le coach lit les conversations, seul le propriétaire répond, réagit ou classe.
+function ThreadCard({ t, students, onChange, readOnly }: { t: Thread; students: StudentOption[]; onChange: () => Promise<void>; readOnly: boolean }) {
   const waiting = awaitingReply(t);
   const fresh = Boolean(t.summarized_through && t.last_inbound_at && Date.parse(t.summarized_through) >= Date.parse(t.last_inbound_at));
   const [draft, setDraft] = useState(t.draft ?? "");
@@ -330,9 +331,11 @@ function ThreadCard({ t, students, onChange }: { t: Thread; students: StudentOpt
           {waiting && t.error && fresh && (
             <div className="flex flex-wrap items-center gap-3 rounded-lg bg-[color-mix(in_srgb,var(--red)_12%,transparent)] px-3 py-2">
               <p className="text-[13px] font-semibold text-[var(--red)]">Le résumé a échoué : {t.error}</p>
-              <button className="mac-btn mac-btn-def mac-btn-sm" disabled={busy !== null} onClick={() => act("resumer")}>
-                Réessayer
-              </button>
+              {!readOnly && (
+                <button className="mac-btn mac-btn-def mac-btn-sm" disabled={busy !== null} onClick={() => act("resumer")}>
+                  Réessayer
+                </button>
+              )}
             </div>
           )}
           {t.summary && (
@@ -404,6 +407,7 @@ function ThreadCard({ t, students, onChange }: { t: Thread; students: StudentOpt
       )}
 
       {/* La réponse, comme la barre d'écriture de WhatsApp */}
+      {!readOnly && (
       <footer className="border-t-[0.5px] border-[var(--sep)] bg-[var(--wa-bar)] px-3 py-3">
         {sent && <p className="mb-2 text-[13px] font-bold text-[var(--green)]">Envoyé. Il apparaît aussi dans ton WhatsApp.</p>}
         <label htmlFor={`draft-${t.contact}`} className="sr-only">
@@ -501,6 +505,7 @@ function ThreadCard({ t, students, onChange }: { t: Thread; students: StudentOpt
           </p>
         )}
       </footer>
+      )}
     </article>
   );
 }
@@ -662,6 +667,7 @@ export default function WhatsAppPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>("todo");
+  const [isOwner, setIsOwner] = useState(false);
 
   const load = useCallback(async () => {
     const res = await fetch("/api/admin/whatsapp");
@@ -675,10 +681,11 @@ export default function WhatsAppPage() {
     fetch("/api/admin/check")
       .then((r) => r.json())
       .then((d) => {
-        if (d.role !== "owner") {
+        if (d.role !== "owner" && d.role !== "coach") {
           window.location.href = d.admin ? "/admin/crm" : "/membres";
           return;
         }
+        setIsOwner(d.role === "owner");
         return load();
       })
       .catch((e) => setError(e instanceof Error ? e.message : "Erreur réseau"))
@@ -701,12 +708,14 @@ export default function WhatsAppPage() {
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--fg)] antialiased">
       <div className="mx-auto max-w-3xl px-5 py-6 sm:py-8">
-        <AdminNav current="whatsapp" isOwner />
+        <AdminNav current="whatsapp" isOwner={isOwner} />
 
         <header>
           <h1 className="text-[28px] font-bold tracking-tight">WhatsApp</h1>
           <p className="mt-1 text-[14px] font-medium text-[var(--fg2)]">
-            L&apos;IA lit ton WhatsApp pro toutes les 5 minutes, transcrit les vocaux et prépare un résumé et un brouillon. Rien ne part sans toi : tu relis, puis tu cliques sur « Envoyer ».
+            {isOwner
+              ? "L'IA lit ton WhatsApp pro toutes les 5 minutes, transcrit les vocaux et prépare un résumé et un brouillon. Rien ne part sans toi : tu relis, puis tu cliques sur « Envoyer »."
+              : "Les conversations du WhatsApp pro de Jeremy, avec un résumé et les vocaux transcrits, mis à jour toutes les 5 minutes. Lecture seule : c'est Jeremy qui répond depuis ce numéro."}
           </p>
         </header>
 
@@ -718,10 +727,12 @@ export default function WhatsAppPage() {
             <span className="sm:hidden">30 jours</span>
             <span className="hidden sm:inline">30 derniers jours</span> ({all.length})
           </button>
-          <button className={tab === "conseils" ? "on" : ""} onClick={() => setTab("conseils")}>
-            <span className="sm:hidden">Conseils</span>
-            <span className="hidden sm:inline">Base de conseils</span>
-          </button>
+          {isOwner && (
+            <button className={tab === "conseils" ? "on" : ""} onClick={() => setTab("conseils")}>
+              <span className="sm:hidden">Conseils</span>
+              <span className="hidden sm:inline">Base de conseils</span>
+            </button>
+          )}
         </div>
 
         {error && (
@@ -741,7 +752,7 @@ export default function WhatsAppPage() {
               <p className={`mt-1 ${SMALL}`}>Les nouveaux messages apparaissent ici quelques minutes après leur arrivée.</p>
             </div>
           ) : (
-            visible.map((t) => <ThreadCard key={t.contact} t={t} students={students} onChange={load} />)
+            visible.map((t) => <ThreadCard key={t.contact} t={t} students={students} onChange={load} readOnly={!isOwner} />)
           )}
         </div>
       </div>

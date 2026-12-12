@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { requireOwner } from "@/lib/admin";
+import { requireCoach, requireOwner } from "@/lib/admin";
 import { getAdminClient, withRetry } from "@/lib/supabase";
 import { canSendFreeForm, cleanOutgoing, markRead, sendReaction, sendText } from "@/lib/whatsapp/send";
 
@@ -17,7 +17,7 @@ function fail(err: unknown) {
 // (pour relier un numéro). ?contact=... : les messages d'un fil.
 export async function GET(req: NextRequest) {
   try {
-    await requireOwner();
+    await requireCoach();
     const db = getAdminClient();
     const contact = req.nextUrl.searchParams.get("contact");
     if (contact) {

@@ -27,8 +27,9 @@ export async function POST(req: NextRequest) {
 
   try {
     const { email, role: wanted, name } = await req.json();
-    // Membre (CRM, ventes) ou closer (pareil + ses commissions).
-    const role = wanted === "closer" ? "closer" : "member";
+    // Membre (CRM, ventes), closer (pareil + ses commissions) ou coach (closer
+    // + suivi des élèves).
+    const role = wanted === "closer" || wanted === "coach" ? wanted : "member";
     if (!email || !email.includes("@")) {
       return NextResponse.json({ error: "Email invalide" }, { status: 400 });
     }
@@ -154,7 +155,7 @@ export async function DELETE(req: NextRequest) {
   }
 }
 
-// Changer le rôle (membre / closer) ou le nom d'un membre de l'équipe.
+// Changer le rôle (membre / closer / coach) ou le nom d'un membre de l'équipe.
 export async function PATCH(req: NextRequest) {
   try {
     await requireOwner();
@@ -167,7 +168,7 @@ export async function PATCH(req: NextRequest) {
   const { data: target } = await supabase.from("admin_users").select("role").eq("id", id).maybeSingle();
   if (!target) return NextResponse.json({ error: "Utilisateur introuvable" }, { status: 404 });
   const update: Record<string, unknown> = {};
-  if ((role === "member" || role === "closer") && target.role !== "owner") update.role = role;
+  if ((role === "member" || role === "closer" || role === "coach") && target.role !== "owner") update.role = role;
   if (typeof name === "string") update.name = name.trim() || null;
   if (Object.keys(update).length === 0) return NextResponse.json({ error: "Rien à modifier" }, { status: 400 });
   const { data, error } = await supabase

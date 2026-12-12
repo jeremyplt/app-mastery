@@ -4,7 +4,16 @@ import { getAdminClient } from "@/lib/supabase";
 export const ADMIN_EMAIL = "jeremypltpro@gmail.com";
 
 // closer : comme un membre, avec en plus ses ventes et ses commissions.
-export type AdminRole = "owner" | "member" | "closer";
+// coach : un closer qui suit aussi les élèves (fiches, planning, WhatsApp en
+// lecture, questions). L'argent (factures, compta, chiffre d'affaires,
+// commissions des autres) et les ressentis restent au propriétaire.
+export type AdminRole = "owner" | "member" | "closer" | "coach";
+const ROLES: AdminRole[] = ["owner", "member", "closer", "coach"];
+
+// Ses propres ventes et commissions : closer et coach.
+export const hasOwnSales = (role: AdminRole | null) => role === "closer" || role === "coach";
+// Fiches élèves, planning, WhatsApp, questions : propriétaire et coach.
+export const canCoach = (role: AdminRole | null) => role === "owner" || role === "coach";
 
 // Vérifie si un email fait partie de l'équipe admin (table admin_users).
 export async function getRoleForEmail(
@@ -22,7 +31,7 @@ export async function getRoleForEmail(
       .select("role")
       .eq("email", normalized)
       .maybeSingle();
-    if (data?.role === "owner" || data?.role === "member" || data?.role === "closer") return data.role;
+    if (ROLES.includes(data?.role)) return data!.role as AdminRole;
     return null;
   } catch {
     return null;
@@ -46,6 +55,12 @@ export async function requireAdmin(): Promise<void> {
 export async function requireOwner(): Promise<void> {
   const role = await getAdminRole();
   if (role !== "owner") throw new Error("Accès non autorisé");
+}
+
+export async function requireCoach(): Promise<AdminRole> {
+  const role = await getAdminRole();
+  if (!canCoach(role)) throw new Error("Accès non autorisé");
+  return role!;
 }
 
 // Une vente : le propriétaire a accès à toutes, le reste de l'équipe (closers)

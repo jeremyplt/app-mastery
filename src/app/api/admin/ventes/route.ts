@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getAdminRole, requireSaleAccess } from "@/lib/admin";
+import { getAdminRole, hasOwnSales, requireSaleAccess } from "@/lib/admin";
 import { getSessionEmail } from "@/lib/auth";
 import { getAdminClient, withRetry } from "@/lib/supabase";
 import { archiveContract, contractsConfigured, hasTemplate } from "@/lib/docuseal";
@@ -69,7 +69,7 @@ export async function GET() {
       sales.filter((s) => !s.archived && contractPending(s)).map((s) => syncContract(s).catch(() => null)),
     );
     const bank = await getBankDetails();
-    const { data: closers } = await getAdminClient().from("admin_users").select("email, name").eq("role", "closer").order("email");
+    const { data: closers } = await getAdminClient().from("admin_users").select("email, name").in("role", ["closer", "coach"]).order("email");
     return NextResponse.json({
       me: { email: await getSessionEmail(), role },
       closers: closers ?? [],
@@ -95,9 +95,9 @@ export async function POST(req: NextRequest) {
     // Vendu par : un closer touche une commission. Un closer connecté ne peut
     // déclarer que ses propres ventes.
     const me = (await getSessionEmail())?.trim().toLowerCase() ?? null;
-    let closerEmail: string | null = role === "closer" ? me : String(b.closer_email ?? "").trim().toLowerCase() || null;
+    let closerEmail: string | null = hasOwnSales(role) ? me : String(b.closer_email ?? "").trim().toLowerCase() || null;
     if (closerEmail) {
-      const { data: c } = await getAdminClient().from("admin_users").select("email").eq("email", closerEmail).eq("role", "closer").maybeSingle();
+      const { data: c } = await getAdminClient().from("admin_users").select("email").eq("email", closerEmail).in("role", ["closer", "coach"]).maybeSingle();
       if (!c) closerEmail = null;
     }
     const commissionRate = Number(b.commission_rate) >= 0 && Number(b.commission_rate) <= 100 ? Number(b.commission_rate) : DEFAULT_COMMISSION_RATE;

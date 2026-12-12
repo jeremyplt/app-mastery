@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getAdminRole, requireOwner } from "@/lib/admin";
+import { getAdminRole, hasOwnSales, requireOwner } from "@/lib/admin";
 import { getSessionEmail } from "@/lib/auth";
 import { getAdminClient } from "@/lib/supabase";
 import { closerSummaries } from "@/lib/commissions";
@@ -10,12 +10,12 @@ function fail(err: unknown) {
   return NextResponse.json({ error: message }, { status: 500 });
 }
 
-// Propriétaire : tous les closers. Closer : seulement lui-même.
+// Propriétaire : tous les closers. Closer ou coach : seulement lui-même.
 export async function GET() {
   try {
     const role = await getAdminRole();
     if (role === "owner") return NextResponse.json({ role, closers: await closerSummaries() });
-    if (role === "closer") {
+    if (hasOwnSales(role)) {
       const email = (await getSessionEmail())!.trim().toLowerCase();
       return NextResponse.json({ role, closers: await closerSummaries(email) });
     }

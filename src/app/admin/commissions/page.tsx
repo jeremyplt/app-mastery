@@ -150,7 +150,7 @@ export default function CommissionsPage() {
     fetch("/api/admin/check")
       .then((r) => r.json())
       .then((d) => {
-        if (d.role === "owner" || d.role === "closer") fetchData().then(apply);
+        if (d.role === "owner" || d.role === "closer" || d.role === "coach") fetchData().then(apply);
         else if (d.admin) window.location.href = "/admin/crm";
         else window.location.href = "/membres";
       })

@@ -126,7 +126,7 @@ type ManualRow = {
 // Résumé par closer. Avec `only`, limité à ce closer (vue du closer lui-même).
 export async function closerSummaries(only?: string): Promise<CloserSummary[]> {
   const supabase = getAdminClient();
-  let closersQuery = supabase.from("admin_users").select("email, name").eq("role", "closer");
+  let closersQuery = supabase.from("admin_users").select("email, name").in("role", ["closer", "coach"]);
   let salesQuery = supabase
     .from("sales")
     .select(

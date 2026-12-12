@@ -559,7 +559,7 @@ export default function VentesPage() {
             </div>
 
             <p className="mac-grouplabel mt-5">Vendu par</p>
-            {me.role === "closer" ? (
+            {me.role === "closer" || me.role === "coach" ? (
               <p className="text-sm font-semibold text-[var(--fg)]">
                 Toi ({me.email}) · {money(scheduleTotal)} TTC − TVA luxembourgeoise 17 % = {money(Math.round((scheduleTotal / 1.17) * 100) / 100)} HT × {DEFAULT_COMMISSION_RATE} %, soit{" "}
                 <b className="text-[var(--accent2)]">{money(commissionFor(scheduleTotal, DEFAULT_COMMISSION_RATE))}</b>

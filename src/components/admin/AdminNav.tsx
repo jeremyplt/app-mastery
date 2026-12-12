@@ -26,8 +26,9 @@ export type AdminSection =
   | "scripts"
   | "equipe";
 
-// ownerOnly : propriétaire seulement ; closerToo : aussi visible des closers.
-type Item = { id: AdminSection; label: string; href: string; ownerOnly?: boolean; closerToo?: boolean };
+// ownerOnly : propriétaire seulement ; closerToo : aussi visible des closers et
+// du coach ; coachToo : aussi visible du coach (suivi des élèves).
+type Item = { id: AdminSection; label: string; href: string; ownerOnly?: boolean; closerToo?: boolean; coachToo?: boolean };
 type Group = { label: string; icon: LucideIcon; items: Item[] };
 
 // Les pages regroupées par thème : un groupe d'une seule page est un lien
@@ -58,11 +59,11 @@ const GROUPS: Group[] = [
     label: "Élèves",
     icon: GraduationCap,
     items: [
-      { id: "eleves", label: "Élèves", href: "/admin/eleves", ownerOnly: true },
-      { id: "planning", label: "Planning des élèves", href: "/admin/eleves/planning", ownerOnly: true },
-      { id: "whatsapp", label: "WhatsApp", href: "/admin/whatsapp", ownerOnly: true },
-      { id: "questions", label: "Questions des élèves", href: "/admin/questions", ownerOnly: true },
-      { id: "videos-skool", label: "Vidéos Skool à tourner", href: "/admin/videos-skool", ownerOnly: true },
+      { id: "eleves", label: "Élèves", href: "/admin/eleves", ownerOnly: true, coachToo: true },
+      { id: "planning", label: "Planning des élèves", href: "/admin/eleves/planning", ownerOnly: true, coachToo: true },
+      { id: "whatsapp", label: "WhatsApp", href: "/admin/whatsapp", ownerOnly: true, coachToo: true },
+      { id: "questions", label: "Questions des élèves", href: "/admin/questions", ownerOnly: true, coachToo: true },
+      { id: "videos-skool", label: "Vidéos Skool à tourner", href: "/admin/videos-skool", ownerOnly: true, coachToo: true },
     ],
   },
   {
@@ -152,17 +153,19 @@ function GroupMenu({ group, current }: { group: Group; current: AdminSection }) 
 // page restent dans l'en-tête de cette page, pas ici.
 export default function AdminNav({ current, isOwner }: { current: AdminSection; isOwner: boolean }) {
   // Les pages ne transmettent que isOwner : on récupère le rôle pour savoir
-  // s'il faut montrer « Commissions » à un closer.
-  const [isCloser, setIsCloser] = useState(false);
+  // s'il faut montrer « Commissions » à un closer et les élèves au coach.
+  const [role, setRole] = useState<string | null>(null);
   useEffect(() => {
     if (isOwner) return;
     fetch("/api/admin/check")
       .then((r) => r.json())
-      .then((d) => setIsCloser(d.role === "closer"))
+      .then((d) => setRole(d.role ?? null))
       .catch(() => {});
   }, [isOwner]);
+  const isCloser = role === "closer" || role === "coach";
+  const isCoach = role === "coach";
 
-  const visible = (it: Item) => !it.ownerOnly || isOwner || (it.closerToo && isCloser);
+  const visible = (it: Item) => !it.ownerOnly || isOwner || (it.closerToo && isCloser) || (it.coachToo && isCoach);
   const groups = GROUPS.map((g) => ({ ...g, items: g.items.filter(visible) })).filter((g) => g.items.length > 0);
 
   const currentLabel =
