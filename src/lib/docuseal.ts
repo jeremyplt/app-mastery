@@ -1,28 +1,17 @@
 // Envoi des contrats "Pack Incubateur App Mastery" via l'API DocuSeal.
 //
-// Trois modèles (paiement 1x, 2x, 3x), créés depuis les DOCX du Drive avec des
-// balises {{...}}. Un seul signataire, le rôle "Client". Le site pré-remplit
+// Le contrat est généré pour chaque vente (src/lib/contrat.ts) : prix,
+// nombre d'échéances, montants et dates suivent exactement l'échéancier de la
+// vente. Plus de modèle figé par prix : n'importe quel montant ou échéancier
+// part tout seul. Un seul signataire, le rôle "Client". Le site pré-remplit
 // le nom, l'email, le téléphone et la date de début. Le client remplit
 // lui-même ses infos de facturation (adresse, particulier ou société, infos
 // société), que le site relit une fois le contrat signé.
 // DocuSeal envoie lui-même l'email de signature au client.
 
+import { contractHtml, type ContractPayment } from "@/lib/contrat";
+
 const ROLE = "Client";
-
-// Identifiants des modèles, différents entre le mode test et la production.
-// Les modèles DOCUSEAL_TEMPLATE_<n>X portent le prix normal (3 000 €). Un prix
-// promo a son propre modèle, DOCUSEAL_TEMPLATE_<n>X_<montant> (ex. 1X_2500 pour
-// l'offre Black Friday de nov. 2026) : sans lui, on refuse d'envoyer plutôt que
-// de faire signer un contrat au mauvais prix.
-const PRIX_NORMAL = 3000;
-
-function templateId(installments: number, amount: number = PRIX_NORMAL): number | null {
-  const raw =
-    amount === PRIX_NORMAL
-      ? process.env[`DOCUSEAL_TEMPLATE_${installments}X`]
-      : process.env[`DOCUSEAL_TEMPLATE_${installments}X_${Math.round(amount)}`];
-  return raw ? Number(raw) : null;
-}
 
 // Champs du contrat remplis par le client pour la facture, dans l'ordre du
 // contrat. Les noms sont ceux des balises des modèles DocuSeal.
@@ -43,20 +32,16 @@ export const BILLING_FIELDS = [
 export type Billing = Partial<Record<(typeof BILLING_FIELDS)[number], string>>;
 
 export type ContractInput = {
-  installments: number;
-  amount: number; // prix total TTC de la vente, doit être celui écrit dans le contrat
+  payments: ContractPayment[]; // échéancier de la vente, dans l'ordre
   email: string;
   fullName: string;
   phone: string;
   startDate?: string | null; // "2026-10-09"
+  today: string; // jour d'envoi, heure de Paris
 };
 
 export function contractsConfigured(): boolean {
   return Boolean(process.env.DOCUSEAL_API_KEY);
-}
-
-export function hasTemplate(installments: number, amount?: number): boolean {
-  return templateId(installments, amount) !== null;
 }
 
 async function api<T>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
@@ -89,12 +74,12 @@ function frDate(iso: string): string {
 // Crée la demande de signature et l'envoie au client. Retourne l'identifiant
 // de la soumission DocuSeal et le lien de signature (pour les relances).
 export async function sendContract(input: ContractInput): Promise<{ id: string; link: string }> {
-  const id = templateId(input.installments, input.amount);
-  if (!id) {
-    throw new Error(
-      `Pas de modèle de contrat pour un paiement en ${input.installments} fois à ${input.amount} €`,
-    );
-  }
+  const doc = contractHtml({
+    fullName: input.fullName,
+    payments: input.payments,
+    startDate: input.startDate,
+    today: input.today,
+  });
 
   const values: Record<string, string> = {
     "Nom et prénom": input.fullName,
@@ -103,10 +88,12 @@ export async function sendContract(input: ContractInput): Promise<{ id: string; 
   };
   if (input.startDate) values["Date de début"] = frDate(input.startDate);
 
-  const submitters = await api<{ submission_id: number; slug: string }[]>("/submissions", {
+  // Réponse : la soumission créée, avec son signataire (slug du lien de signature).
+  const submission = await api<{ id: number; submitters: { slug: string }[] }>("/submissions/html", {
     method: "POST",
     body: {
-      template_id: id,
+      name: `${doc.title} – ${input.fullName}`,
+      documents: [{ name: doc.title, html: doc.html, size: "A4" }],
       send_email: true,
       message: {
         subject: "App Mastery : ton contrat à signer",
@@ -117,7 +104,7 @@ export async function sendContract(input: ContractInput): Promise<{ id: string; 
     },
   });
   const app = (process.env.DOCUSEAL_API_URL || "https://api.docuseal.com").replace("://api.", "://");
-  return { id: String(submitters[0].submission_id), link: `${app}/s/${submitters[0].slug}` };
+  return { id: String(submission.id), link: `${app}/s/${submission.submitters[0].slug}` };
 }
 
 export type ContractStatus = "sent" | "delivered" | "completed" | "declined" | "voided";

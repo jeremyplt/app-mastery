@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getAdminRole, hasOwnSales, requireSaleAccess } from "@/lib/admin";
 import { getSessionEmail } from "@/lib/auth";
 import { getAdminClient, withRetry } from "@/lib/supabase";
-import { archiveContract, contractsConfigured, hasTemplate } from "@/lib/docuseal";
+import { archiveContract, contractsConfigured } from "@/lib/docuseal";
 import { createStudentFromSale } from "@/lib/students";
 import { DEFAULT_COMMISSION_RATE, commissionFor } from "@/lib/commissions";
 import { paidMoved, scheduleOrder, type ScheduleRow } from "@/lib/echeancier";
@@ -76,7 +76,6 @@ export async function GET() {
       sales,
       bank,
       contracts: contractsConfigured(),
-      contractTemplates: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].filter((n) => hasTemplate(n)),
       isOwner: role === "owner",
     });
   } catch (err) {

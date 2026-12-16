@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireSaleAccess } from "@/lib/admin";
 import { getAdminClient } from "@/lib/supabase";
-import { sendContract, signedDocumentUrl } from "@/lib/docuseal";
+import { archiveContract, sendContract, signedDocumentUrl } from "@/lib/docuseal";
 import { getSale } from "@/lib/ventes";
+import { parisDay } from "@/lib/call-reminders";
 
 export const maxDuration = 60;
 
@@ -40,13 +41,14 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Le téléphone est obligatoire dans le contrat" }, { status: 400 });
     }
 
+    // Le contrat reprend l'échéancier exact de la vente (montants et dates).
     const contract = await sendContract({
-      installments: sale.installments,
-      amount: Number(sale.total_amount),
+      payments: sale.sale_payments.map((p) => ({ amount: Number(p.amount), due_date: p.due_date })),
       email: sale.email,
       fullName: [sale.first_name, sale.last_name].filter(Boolean).join(" "),
       phone: sale.phone,
       startDate: sale.start_date,
+      today: parisDay(new Date()),
     });
 
     await getAdminClient()
@@ -60,6 +62,14 @@ export async function POST(req: NextRequest) {
         contract_signed_at: null,
       })
       .eq("id", id);
+
+    // Renvoi (ex. échéancier modifié) : l'ancien contrat ne doit plus pouvoir
+    // être signé, il porterait d'anciennes modalités de paiement.
+    if (sale.contract_submission_id && sale.contract_submission_id !== contract.id) {
+      await archiveContract(sale.contract_submission_id).catch((err) =>
+        console.error(`Ancien contrat ${sale.contract_submission_id} non annulé chez DocuSeal :`, err),
+      );
+    }
 
     return NextResponse.json({ sale: await getSale(id) });
   } catch (err) {

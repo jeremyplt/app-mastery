@@ -207,7 +207,6 @@ export default function VentesPage() {
   const [sales, setSales] = useState<Sale[]>([]);
   const [bank, setBank] = useState<Bank>({ holder: "", address: "", iban: "", bic: "", intermediaryBic: "", bank: "" });
   const [contracts, setContracts] = useState(false);
-  const [contractTemplates, setContractTemplates] = useState<number[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [flash, setFlash] = useState<string | null>(null);
@@ -268,7 +267,6 @@ export default function VentesPage() {
       setContracts(d.contracts);
       setClosers(d.closers ?? []);
       if (d.me) setMe(d.me);
-      setContractTemplates(d.contractTemplates ?? []);
       setError(null);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Impossible de charger les ventes");
@@ -322,7 +320,7 @@ export default function VentesPage() {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    const willSend = form.sendContract && contracts && contractTemplates.includes(form.count);
+    const willSend = form.sendContract && contracts;
     if (contracts && !willSend && !confirm("Aucun contrat ne partira avec cette vente. Enregistrer quand même ?")) return;
     setSaving(true);
     setFlash(null);
@@ -350,7 +348,7 @@ export default function VentesPage() {
       setForm(newForm());
       setFormOpen(false);
       setFlash(`Vente de ${res.sale.first_name} enregistrée.`);
-      if (form.sendContract && contracts && contractTemplates.includes(res.sale.installments)) {
+      if (form.sendContract && contracts) {
         await call(`contract-${res.sale.id}`, "/api/admin/ventes/contrat", { method: "POST", body: JSON.stringify({ id: res.sale.id }) }, `Vente enregistrée et contrat envoyé à ${res.sale.email}.`);
       }
     } catch (err) {
@@ -514,11 +512,6 @@ export default function VentesPage() {
                 <input className="mac-field" type="date" value={form.start_date} onChange={(e) => setForm({ ...form, start_date: e.target.value })} />
               </label>
             </div>
-            {contracts && !contractTemplates.includes(form.count) && (
-              <p className="mt-2 text-sm font-semibold text-[var(--orange)]">
-                Pas de modèle de contrat en {form.count} fois (modèles {contractTemplates.map((n) => `${n}x`).join(", ")}) : il faudra l&apos;envoyer à la main.
-              </p>
-            )}
 
             {schedule.length > 0 && (
               <div className="mt-4 overflow-hidden rounded-xl border border-[var(--sep)]">
@@ -604,9 +597,9 @@ export default function VentesPage() {
 
             <div className="mt-5 flex flex-wrap items-center gap-3">
               <button type="submit" disabled={saving || schedule.length === 0} className="mac-btn mac-btn-primary mac-btn-sm disabled:opacity-50">
-                {saving ? "Enregistrement..." : form.sendContract && contracts && contractTemplates.includes(form.count) ? "Enregistrer et envoyer le contrat" : "Enregistrer la vente"}
+                {saving ? "Enregistrement..." : form.sendContract && contracts ? "Enregistrer et envoyer le contrat" : "Enregistrer la vente"}
               </button>
-              {contracts && contractTemplates.includes(form.count) && (
+              {contracts && (
                 <label className="flex items-center gap-2 text-sm font-semibold">
                   <input type="checkbox" checked={form.sendContract} onChange={(e) => setForm({ ...form, sendContract: e.target.checked })} />
                   Envoyer le contrat tout de suite
@@ -672,7 +665,7 @@ export default function VentesPage() {
             const contract = CONTRACT_LABELS[sale.contract_status];
             const first = sale.sale_payments.find((p) => p.position === 1);
             const signed = sale.contract_status === "completed";
-            const canSend = contracts && contractTemplates.includes(sale.installments);
+            const canSend = contracts;
             return (
               <div key={sale.id} className="mac-group">
                 {/* Client */}
