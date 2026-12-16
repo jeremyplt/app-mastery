@@ -147,16 +147,25 @@ function addMonths(iso: string, months: number): string {
   return target.toISOString().slice(0, 10);
 }
 
-// Échéancier régulier : montants égaux (le reste des centimes sur le 1er),
-// un paiement par mois à partir de la date du 1er.
+// Échéancier proposé, un paiement par mois à partir de la date du 1er (les
+// montants restent modifiables à la main) :
+// - parts égales quand elles tombent rond (3 000 € en 3 fois : 3 x 1 000) ;
+// - sinon un 1er paiement arrondi aux 500 € du dessus, puis le reste en parts
+//   égales (4 000 € en 3 fois : 1 500 + 1 250 + 1 250), pour un contrat et des
+//   virements sans centimes ;
+// - en dernier recours, parts égales au centime, le reste sur le 1er.
 function buildSchedule(total: number, count: number, first: string): { amount: string; due_date: string }[] {
   if (!(total > 0) || count < 1) return [];
   const cents = Math.round(total * 100);
+  const out = (amounts: number[]) => amounts.map((c, i) => ({ amount: String(c / 100), due_date: addMonths(first, i) }));
+  if (cents % (count * 5000) === 0) return out(Array(count).fill(cents / count));
+  if (count > 1 && cents % 100 === 0) {
+    const firstCents = Math.ceil(cents / count / 50000) * 50000;
+    const rest = cents - firstCents;
+    if (rest > 0 && rest % ((count - 1) * 100) === 0) return out([firstCents, ...Array(count - 1).fill(rest / (count - 1))]);
+  }
   const base = Math.floor(cents / count);
-  return Array.from({ length: count }, (_, i) => ({
-    amount: String((i === 0 ? base + (cents - base * count) : base) / 100),
-    due_date: addMonths(first, i),
-  }));
+  return out(Array.from({ length: count }, (_, i) => (i === 0 ? base + (cents - base * count) : base)));
 }
 
 function paymentState(p: Payment): { label: string; tone: Tone } {
