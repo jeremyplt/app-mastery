@@ -42,8 +42,9 @@ export async function POST(req: NextRequest) {
     }
 
     // Le contrat reprend l'échéancier exact de la vente (montants et dates).
+    const payments = sale.sale_payments.map((p) => ({ amount: Number(p.amount), due_date: p.due_date }));
     const contract = await sendContract({
-      payments: sale.sale_payments.map((p) => ({ amount: Number(p.amount), due_date: p.due_date })),
+      payments,
       email: sale.email,
       fullName: [sale.first_name, sale.last_name].filter(Boolean).join(" "),
       phone: sale.phone,
@@ -60,6 +61,7 @@ export async function POST(req: NextRequest) {
         contract_status: "sent",
         contract_sent_at: new Date().toISOString(),
         contract_signed_at: null,
+        contract_schedule: payments,
       })
       .eq("id", id);
 

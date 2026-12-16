@@ -39,6 +39,7 @@ type Sale = {
   contract_signed_at: string | null;
   skool_invited_at: string | null;
   contract_reminders: Record<string, string>;
+  contract_schedule: { amount: number; due_date: string }[] | null;
   meta_purchase_sent_at: string | null;
   origin: string | null;
   utm: Record<string, string>;
@@ -56,6 +57,17 @@ const ORIGIN_LABELS: Record<string, string> = {
 
 function originLabel(origin: string | null) {
   return origin ? (ORIGIN_LABELS[origin] ?? origin) : "Origine inconnue";
+}
+
+// L'échéancier de la vente n'est plus celui écrit dans le dernier contrat
+// envoyé (montant, date ou nombre d'échéances changé depuis).
+function scheduleChanged(sale: Sale): boolean {
+  const sent = sale.contract_schedule;
+  if (!sent) return false;
+  if (sent.length !== sale.sale_payments.length) return true;
+  return sale.sale_payments.some(
+    (p, i) => Math.round(Number(p.amount) * 100) !== Math.round(Number(sent[i].amount) * 100) || p.due_date !== sent[i].due_date,
+  );
 }
 
 type Bank = { holder: string; address: string; iban: string; bic: string; intermediaryBic: string; bank: string };
@@ -228,6 +240,8 @@ export default function VentesPage() {
   const [me, setMe] = useState<{ email: string | null; role: string | null }>({ email: null, role: null });
   const [schedule, setSchedule] = useState<{ amount: string; due_date: string }[]>([]);
   const [saving, setSaving] = useState(false);
+  // Échéance à ajouter sur une vente déjà enregistrée (par vente).
+  const [adding, setAdding] = useState<Record<string, { amount: string; due_date: string }>>({});
 
   const [bankOpen, setBankOpen] = useState(false);
   const [bankDraft, setBankDraft] = useState<Bank>(bank);
@@ -262,10 +276,16 @@ export default function VentesPage() {
     }
   }, [authorized]);
 
-  // Échéancier recalculé quand le montant, le nombre ou la 1re date change.
+  // Échéancier recalculé quand le montant ou le nombre de paiements change.
   useEffect(() => {
     setSchedule(buildSchedule(Number(form.total.replace(",", ".")), form.count, form.first_due || today()));
-  }, [form.total, form.count, form.first_due]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [form.total, form.count]);
+  // La date du 1er paiement ne fait que décaler les dates : les montants
+  // modifiés à la main par le closer sont gardés.
+  useEffect(() => {
+    setSchedule((s) => s.map((p, i) => ({ ...p, due_date: addMonths(form.first_due || today(), i) })));
+  }, [form.first_due]);
 
   async function load() {
     try {
@@ -311,6 +331,30 @@ export default function VentesPage() {
   const patchPayment = (p: Payment, fields: Record<string, unknown>) =>
     call(`pay-${p.id}`, "/api/admin/ventes", { method: "PATCH", body: JSON.stringify({ payment_id: p.id, ...fields }) });
 
+  // Formulaire vierge, échéancier recalculé (sans garder les montants
+  // modifiés à la main pour la vente précédente).
+  function resetForm() {
+    const f = newForm();
+    setForm(f);
+    setSchedule(buildSchedule(Number(f.total), f.count, f.first_due));
+  }
+
+  async function addPayment(sale: Sale) {
+    const a = adding[sale.id];
+    const amount = Number((a?.amount ?? "").replace(",", "."));
+    if (!(amount > 0) || !a?.due_date) {
+      setFlash("Erreur : indique le montant et la date de la nouvelle échéance");
+      return;
+    }
+    const d = await call(`add-${sale.id}`, "/api/admin/ventes", { method: "PATCH", body: JSON.stringify({ add_payment_sale_id: sale.id, amount, due_date: a.due_date }) });
+    if (d) setAdding((x) => ({ ...x, [sale.id]: { amount: "", due_date: "" } }));
+  }
+
+  async function deletePayment(sale: Sale, p: Payment) {
+    if (!confirm(`Supprimer l'échéance ${p.position}/${sale.installments} (${money(p.amount, sale.currency)}) ?`)) return;
+    await call(`pay-${p.id}`, "/api/admin/ventes", { method: "PATCH", body: JSON.stringify({ delete_payment_id: p.id }) });
+  }
+
   async function sendContractFor(sale: Sale) {
     if (sale.contract_status !== "none" && !confirm(`Renvoyer un nouveau contrat à ${sale.email} ?`)) return;
     await call(`contract-${sale.id}`, "/api/admin/ventes/contrat", { method: "POST", body: JSON.stringify({ id: sale.id }) }, `Contrat envoyé à ${sale.email}`);
@@ -354,7 +398,7 @@ export default function VentesPage() {
       }).then((r) => r.json());
       if (res.error) throw new Error(res.error);
       setSales((list) => [res.sale, ...list]);
-      setForm(newForm());
+      resetForm();
       setFormOpen(false);
       setFlash(`Vente de ${res.sale.first_name} enregistrée.`);
       if (form.sendContract && contracts) {
@@ -434,7 +478,7 @@ export default function VentesPage() {
             )}
             <button
               onClick={() => {
-                if (!formOpen) setForm(newForm());
+                if (!formOpen) resetForm();
                 setFormOpen((o) => !o);
               }}
               className="mac-btn mac-btn-primary mac-btn-sm"
@@ -544,7 +588,15 @@ export default function VentesPage() {
                     {i === 0 && <span className="text-sm font-semibold text-[var(--fg2)]">Preuve de paiement à cocher à réception</span>}
                   </div>
                 ))}
-                <div className="bg-[var(--field)] px-3 py-2 text-sm font-bold">Total : {money(scheduleTotal)}</div>
+                <div className="bg-[var(--field)] px-3 py-2 text-sm font-bold">
+                  Total : {money(scheduleTotal)}
+                  <span className="ml-2 font-semibold text-[var(--fg2)]">Montants et dates modifiables : le contrat reprend exactement cet échéancier.</span>
+                  {Math.round(scheduleTotal * 100) !== Math.round((Number(form.total.replace(",", ".")) || 0) * 100) && (
+                    <span className="mt-1 block text-[var(--orange)]">
+                      Différent du montant total saisi ({money(Number(form.total.replace(",", ".")) || 0)}) : la vente et le contrat retiendront {money(scheduleTotal)}.
+                    </span>
+                  )}
+                </div>
               </div>
             )}
 
@@ -743,6 +795,13 @@ export default function VentesPage() {
                         </span>
                       )}
                     </div>
+                    {scheduleChanged(sale) && (
+                      <p className={`mt-1.5 text-xs font-bold ${signed ? "text-[var(--fg2)]" : "text-[var(--orange)]"}`}>
+                        {signed
+                          ? "Échéancier modifié depuis la signature : le contrat signé prévoit d'autres échéances."
+                          : "Échéancier modifié depuis l'envoi : renvoie le contrat pour qu'il suive (l'ancien sera annulé)."}
+                      </p>
+                    )}
                     <div className="mt-2 flex flex-wrap gap-1.5">
                       {canSend && !signed && (
                         <button
@@ -750,7 +809,13 @@ export default function VentesPage() {
                           disabled={busy === `contract-${sale.id}`}
                           className="mac-btn mac-btn-primary mac-btn-sm !px-3 !py-1.5 disabled:opacity-50"
                         >
-                          {busy === `contract-${sale.id}` ? "Envoi..." : sale.contract_status === "none" ? "Envoyer le contrat" : "Renvoyer"}
+                          {busy === `contract-${sale.id}`
+                            ? "Envoi..."
+                            : sale.contract_status === "none"
+                              ? "Envoyer le contrat"
+                              : scheduleChanged(sale)
+                                ? "Renvoyer avec le nouvel échéancier"
+                                : "Renvoyer"}
                         </button>
                       )}
                       <Toggle on={signed} label="Contrat signé" disabled={busy === `sale-${sale.id}`} onChange={(v) => patchSale(sale.id, { contract_signed: v })} />
@@ -798,7 +863,22 @@ export default function VentesPage() {
                         <span className="w-24 text-sm font-bold">
                           {p.position}/{sale.installments}
                         </span>
-                        <span className="w-24 text-sm font-bold">{money(p.amount, sale.currency)}</span>
+                        {!signed && !p.paid ? (
+                          <input
+                            key={`${p.id}:${p.amount}`}
+                            inputMode="decimal"
+                            defaultValue={String(p.amount)}
+                            aria-label={`Montant de l'échéance ${p.position}`}
+                            onBlur={(e) => {
+                              const v = Number(e.target.value.replace(",", "."));
+                              if (v > 0 && Math.round(v * 100) !== Math.round(p.amount * 100)) patchPayment(p, { amount: v });
+                              else e.target.value = String(p.amount);
+                            }}
+                            className="w-24 rounded-md border border-[var(--sep)] bg-[var(--field)] px-2 py-1 text-sm font-bold"
+                          />
+                        ) : (
+                          <span className="w-24 text-sm font-bold">{money(p.amount, sale.currency)}</span>
+                        )}
                         <input
                           type="date"
                           defaultValue={p.due_date}
@@ -830,10 +910,46 @@ export default function VentesPage() {
                         >
                           Voir la relance
                         </a>
+                        {!signed && !p.paid && sale.installments > 1 && (
+                          <button
+                            onClick={() => deletePayment(sale, p)}
+                            disabled={busy === `pay-${p.id}`}
+                            className="rounded-md px-2 py-1 text-xs font-bold text-[var(--fg2)] hover:bg-[color-mix(in_srgb,var(--red)_14%,transparent)] hover:text-[var(--red)] disabled:opacity-50"
+                          >
+                            Retirer
+                          </button>
+                        )}
                         <Toggle on={p.paid} label="Payé" disabled={busy === `pay-${p.id}`} onChange={(v) => patchPayment(p, { paid: v })} />
                       </div>
                     );
                   })}
+                  {!signed && (
+                    <div className="flex flex-wrap items-center gap-2 px-4 py-2.5">
+                      <span className="w-24 text-sm font-bold text-[var(--fg2)]">Ajouter</span>
+                      <input
+                        inputMode="decimal"
+                        placeholder="Montant"
+                        value={adding[sale.id]?.amount ?? ""}
+                        aria-label="Montant de la nouvelle échéance"
+                        onChange={(e) => setAdding((x) => ({ ...x, [sale.id]: { amount: e.target.value, due_date: x[sale.id]?.due_date ?? "" } }))}
+                        className="w-24 rounded-md border border-[var(--sep)] bg-[var(--field)] px-2 py-1 text-sm font-semibold"
+                      />
+                      <input
+                        type="date"
+                        value={adding[sale.id]?.due_date ?? ""}
+                        aria-label="Date de la nouvelle échéance"
+                        onChange={(e) => setAdding((x) => ({ ...x, [sale.id]: { amount: x[sale.id]?.amount ?? "", due_date: e.target.value } }))}
+                        className="rounded-md border border-[var(--sep)] bg-[var(--field)] px-2 py-1 text-sm font-semibold"
+                      />
+                      <button
+                        onClick={() => addPayment(sale)}
+                        disabled={busy === `add-${sale.id}`}
+                        className="rounded-md px-2 py-1 text-xs font-bold text-[var(--accent2)] hover:bg-[var(--field)] disabled:opacity-50"
+                      >
+                        + Ajouter une échéance
+                      </button>
+                    </div>
+                  )}
                 </div>
 
                 {/* Rappels + notes */}

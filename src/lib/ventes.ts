@@ -82,6 +82,8 @@ export type Sale = {
   commission_amount?: number | string | null;
   commission_cancelled_at?: string | null;
   contract_link: string | null;
+  // Échéancier écrit dans le dernier contrat envoyé (null : envoyé avant le 16/12/2026).
+  contract_schedule: { amount: number; due_date: string }[] | null;
   contract_reminders: Record<string, string>;
   meta_purchase_sent_at: string | null;
   origin: string | null;

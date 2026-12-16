@@ -63,3 +63,8 @@ alter table public.crm_leads
 
 -- 30/11/2026 : invitation Skool automatique ou à la main (acompte de réservation).
 alter table public.sales add column if not exists skool_auto boolean not null default true;
+
+-- 16/12/2026, migration "sales_contract_schedule" : échéancier écrit dans le
+-- dernier contrat envoyé (contrat généré par vente), pour signaler un contrat
+-- à renvoyer quand le closer change les échéances.
+alter table public.sales add column if not exists contract_schedule jsonb;
