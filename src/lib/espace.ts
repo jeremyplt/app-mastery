@@ -22,6 +22,7 @@ export type EspaceResume = {
   tasksTotal: number;
   iaQuestions: number;
   iaPending?: number;
+  iaActions?: { id: string; text: string; done: boolean; at: string | null }[];
   iaLast: {
     content: string; created_at: string; id?: string | null; answer?: string | null;
     feedback?: "utile" | "bloque" | null; coachReply?: string | null; reviewedAt?: string | null;
