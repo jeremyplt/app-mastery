@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import AdminNav from "@/components/admin/AdminNav";
 import CallPrepPanel from "@/components/admin/CallPrep";
+import EspaceEleve from "@/components/admin/EspaceEleve";
 import {
   LINK_PRESETS,
   MILESTONES,
@@ -488,6 +489,9 @@ export default function StudentPage() {
               </div>
               <div className="flex items-center gap-2">
                 {saved && <span className="text-sm font-bold text-[var(--green)]">✓ {saved}</span>}
+                <a href={`/api/admin/eleves/espace/ouvrir?id=${s.id}`} target="_blank" rel="noreferrer" className="mac-btn mac-btn-def mac-btn-sm">
+                  Voir son espace
+                </a>
                 <button onClick={() => patch({ archived: !s.archived }, s.archived ? "Élève désarchivé" : "Élève archivé")} className="mac-btn mac-btn-def mac-btn-sm">
                   {s.archived ? "Désarchiver" : "Archiver"}
                 </button>
@@ -554,6 +558,9 @@ export default function StudentPage() {
                     ))}
                   </ul>
                 </Card>
+
+                {/* Ce que l'élève fait dans son espace (site appmastery) */}
+                <EspaceEleve studentId={s.id} />
 
                 {/* Paiements */}
                 <Card

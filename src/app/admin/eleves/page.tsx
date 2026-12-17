@@ -4,6 +4,8 @@ import Link from "next/link";
 import { lastExchange, silentDays } from "@/lib/student-silence";
 import { useEffect, useMemo, useState } from "react";
 import AdminNav from "@/components/admin/AdminNav";
+import { seenLabel } from "@/components/admin/EspaceEleve";
+import type { EspaceResume } from "@/lib/espace";
 import {
   MILESTONES,
   TONE_CLASSES,
@@ -32,10 +34,12 @@ type View = "todo" | "onboarding" | "active" | "audits" | "late" | "archived";
 
 const EMPTY_FORM = { name: "", email: "", phone: "", app: "", start_date: "", payment_label: "" };
 
-// Avancement : les 7 étapes du parcours en petites pastilles.
-function Progress({ s }: { s: Student }) {
+// Avancement : les 7 étapes du parcours en petites pastilles, et dessous ce
+// que l'élève fait dans son espace (étape en cours, dernière visite).
+function Progress({ s, espace }: { s: Student; espace?: EspaceResume }) {
   const done = MILESTONES.filter(([k]) => s[k]).length;
   return (
+    <div>
     <div className="flex items-center gap-2">
       <div className="flex gap-1" aria-hidden>
         {MILESTONES.map(([k, label]) => (
@@ -45,6 +49,13 @@ function Progress({ s }: { s: Student }) {
       <span className="text-[13px] font-semibold text-[var(--fg2)]">
         {done}/{MILESTONES.length}
       </span>
+    </div>
+    {espace && (
+      <p className="mt-1 text-[12px] font-medium text-[var(--fg3)]">
+        Espace : {espace.step ? `étape ${espace.step.n}` : "parcours fini"} · {seenLabel(espace.lastSeen)}
+        {espace.checkins[0]?.revenue != null && <> · {espace.checkins[0].revenue.toLocaleString("fr-FR")} € la dernière semaine notée</>}
+      </p>
+    )}
     </div>
   );
 }
@@ -96,6 +107,8 @@ export default function ElevesPage() {
   const [form, setForm] = useState(EMPTY_FORM);
   const [formPayments, setFormPayments] = useState<Payment[]>([]);
   const [creating, setCreating] = useState(false);
+  // Résumé de l'espace élève (site appmastery), une seule fois au chargement.
+  const [espace, setEspace] = useState<Map<string, EspaceResume>>(new Map());
 
   useEffect(() => {
     fetch("/api/admin/check")
@@ -111,6 +124,14 @@ export default function ElevesPage() {
         window.location.href = "/membres";
       });
   }, []);
+
+  useEffect(() => {
+    if (!authorized) return;
+    fetch("/api/admin/eleves/espace", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d: { resumes?: EspaceResume[] }) => setEspace(new Map((d.resumes ?? []).map((x) => [x.id, x]))))
+      .catch(() => undefined);
+  }, [authorized]);
 
   useEffect(() => {
     if (!authorized) return;
@@ -358,7 +379,7 @@ export default function ElevesPage() {
                       </p>
                     </div>
                   </div>
-                  <Progress s={s} />
+                  <Progress s={s} espace={espace.get(s.id)} />
                   <PaymentsSummary s={s} />
                   <DateCell iso={endDate(s)} />
                   <DateCell iso={bilanDate(s)} muted={s.bilan_done} />
