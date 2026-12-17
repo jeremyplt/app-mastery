@@ -18,8 +18,10 @@ export type EspaceCheckin = {
 export type EspaceResume = {
   id: string;
   step: { n: number; title: string } | null;
-  lessonsDone: number;
-  lessonsTotal: number;
+  tasksDone: number;
+  tasksTotal: number;
+  iaQuestions: number;
+  iaLast: { content: string; created_at: string }[];
   lastSeen: string | null;
   checkins: EspaceCheckin[];
 };
