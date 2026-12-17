@@ -100,6 +100,23 @@ export default function EspaceEleve({ studentId }: { studentId: string }) {
             </>
           )}
 
+          {!!r.iaActions?.length && (
+            <div className="mt-5">
+              <p className="mb-1.5 text-xs font-bold text-[var(--fg2)]">Actions choisies par l’élève avec l’assistant</p>
+              <ul className="divide-y divide-[var(--sep)] text-[13.5px] font-medium">
+                {r.iaActions.map((a) => (
+                  <li key={a.id} className="flex items-start gap-2 py-2">
+                    <span className={`shrink-0 font-bold ${a.done ? "text-[var(--green)]" : "text-[var(--fg2)]"}`}>{a.done ? "Fait" : "À faire"}</span>
+                    <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{a.text}</span>
+                    {a.at && <time className="shrink-0 text-xs text-[var(--fg3)]" dateTime={a.at}>
+                      {new Date(a.at).toLocaleDateString("fr-FR", { day: "numeric", month: "short", timeZone: "Europe/Paris" })}
+                    </time>}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
           <p className="mt-5 mb-1.5 text-xs font-bold text-[var(--fg2)]">
             Questions à l&apos;assistant IA{r.iaQuestions ? ` (${r.iaQuestions})` : ""}
           </p>
