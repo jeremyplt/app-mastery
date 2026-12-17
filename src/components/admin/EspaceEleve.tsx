@@ -47,7 +47,7 @@ export default function EspaceEleve({ studentId }: { studentId: string }) {
           <dl className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1fr)]">
             {[
               ["Étape en cours", r.step ? `${r.step.n}. ${r.step.title}` : "Parcours terminé"],
-              ["Leçons vues", `${r.lessonsDone}/${r.lessonsTotal}`],
+              ["Actions faites", `${r.tasksDone}/${r.tasksTotal}`],
               ["Dernière visite", seenLabel(r.lastSeen).replace(/^venu /, "").replace(/^jamais venu$/, "jamais")],
             ].map(([k, v]) => (
               <div key={k}>
@@ -98,6 +98,22 @@ export default function EspaceEleve({ studentId }: { studentId: string }) {
                 </ul>
               )}
             </>
+          )}
+
+          <p className="mt-5 mb-1.5 text-xs font-bold text-[var(--fg2)]">
+            Questions à l&apos;assistant IA{r.iaQuestions ? ` (${r.iaQuestions})` : ""}
+          </p>
+          {r.iaLast.length === 0 ? (
+            <p className="text-sm font-semibold text-[var(--fg3)]">Aucune question pour l&apos;instant.</p>
+          ) : (
+            <ul className="space-y-1.5">
+              {r.iaLast.map((q) => (
+                <li key={q.created_at} className="text-[13.5px] font-medium">
+                  <span className="text-xs font-bold text-[var(--fg3)]">{new Date(q.created_at).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })} · </span>
+                  {q.content}
+                </li>
+              ))}
+            </ul>
           )}
         </>
       )}
