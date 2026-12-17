@@ -108,15 +108,62 @@ export default function EspaceEleve({ studentId }: { studentId: string }) {
           ) : (
             <ul className="space-y-1.5">
               {r.iaLast.map((q) => (
-                <li key={q.created_at} className="text-[13.5px] font-medium">
-                  <span className="text-xs font-bold text-[var(--fg3)]">{new Date(q.created_at).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })} · </span>
-                  {q.content}
-                </li>
+                <Question key={q.id ?? q.created_at} question={q} studentId={studentId} />
               ))}
             </ul>
           )}
         </>
       )}
     </section>
+  );
+}
+
+function Question({ question: q, studentId }: { question: EspaceResume["iaLast"][number]; studentId: string }) {
+  const [reply, setReply] = useState("");
+  const [sent, setSent] = useState(q.coachReply);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const pending = !sent && q.feedback === "bloque" && !q.reviewedAt;
+  async function send() {
+    setBusy(true);
+    setError("");
+    try {
+      const res = await fetch("/api/admin/eleves/espace", {
+        method: "PATCH", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ studentId, id: q.id, reply }),
+      });
+      if (!res.ok) {
+        setError((await res.json()).error ?? "Enregistrement impossible.");
+        return;
+      }
+      setSent(reply.trim());
+    } catch {
+      setError("Connexion interrompue. Vérifie la fiche avant de réessayer.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <li className={`rounded-lg px-3 py-2.5 text-[13.5px] font-medium [overflow-wrap:anywhere] ${pending ? "bg-[var(--field)] outline outline-[var(--orange)]" : "bg-[var(--field)]"}`}>
+      <p className="mb-1 text-xs font-bold text-[var(--fg3)]">
+        {new Date(q.created_at).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}
+        {pending && <span className="text-[var(--orange)]"> · L’élève demande de l’aide</span>}
+        {q.feedback === "utile" && <span className="text-[var(--green)]"> · Réponse utile</span>}
+      </p>
+      <p className="whitespace-pre-wrap">{q.content}</p>
+      {q.answer && <details className="mt-2 text-[var(--fg2)]" open={pending}>
+        <summary className="cursor-pointer text-xs font-bold">Réponse de l’assistant</summary>
+        <p className="mt-1 whitespace-pre-wrap">{q.answer}</p>
+      </details>}
+      {sent && <p className="mt-2 whitespace-pre-wrap"><b className="text-[var(--green)]">Réponse de l’équipe · </b>{sent}</p>}
+      {pending && <div className="mt-3">
+        <textarea value={reply} disabled={busy} onChange={(e) => setReply(e.target.value)} rows={3} maxLength={3000}
+          className="mac-field w-full" aria-label="Réponse à l’élève" placeholder="Ta réponse apparaîtra dans le chat de l’élève." />
+        {error && <p role="alert" className="my-1 text-[var(--red)]">{error}</p>}
+        <button type="button" className="mac-btn mac-btn-def mac-btn-sm mt-2" onClick={send} disabled={busy || !reply.trim()}>
+          {busy ? "Enregistrement…" : "Répondre dans le chat"}
+        </button>
+      </div>}
+    </li>
   );
 }

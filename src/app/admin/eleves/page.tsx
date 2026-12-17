@@ -30,7 +30,7 @@ import { OnboardingView, TodoView, onboardingStudents, todosOf } from "./TodoVie
 // Liste des élèves : une ligne par élève, résumé en colonnes. Un clic ouvre
 // la fiche (/admin/eleves/[id]) où tout se modifie.
 
-type View = "todo" | "onboarding" | "active" | "audits" | "late" | "archived";
+type View = "assistant" | "todo" | "onboarding" | "active" | "audits" | "late" | "archived";
 
 const EMPTY_FORM = { name: "", email: "", phone: "", app: "", start_date: "", payment_label: "" };
 
@@ -52,6 +52,7 @@ function Progress({ s, espace }: { s: Student; espace?: EspaceResume }) {
     </div>
     {espace && (
       <p className="mt-1 text-[12px] font-medium text-[var(--fg3)]">
+        {!!espace.iaPending && <span className="block font-bold text-[var(--orange)]">{espace.iaPending} demande{espace.iaPending > 1 ? "s" : ""} d’aide dans le chat</span>}
         Espace : {espace.step ? `étape ${espace.step.n}` : "parcours fini"} · {seenLabel(espace.lastSeen)}
         {espace.checkins[0]?.revenue != null && <> · {espace.checkins[0].revenue.toLocaleString("fr-FR")} € la dernière semaine notée</>}
       </p>
@@ -107,7 +108,7 @@ export default function ElevesPage() {
   const [form, setForm] = useState(EMPTY_FORM);
   const [formPayments, setFormPayments] = useState<Payment[]>([]);
   const [creating, setCreating] = useState(false);
-  // Résumé de l'espace élève (site appmastery), une seule fois au chargement.
+  // Rafraîchi au retour sur la liste pour retirer les demandes traitées.
   const [espace, setEspace] = useState<Map<string, EspaceResume>>(new Map());
 
   useEffect(() => {
@@ -125,12 +126,28 @@ export default function ElevesPage() {
       });
   }, []);
 
+  const [unavailable, setUnavailable] = useState(false);
+  const [loadedSpace, setLoadedSpace] = useState(false);
   useEffect(() => {
     if (!authorized) return;
-    fetch("/api/admin/eleves/espace", { cache: "no-store" })
-      .then((r) => r.json())
-      .then((d: { resumes?: EspaceResume[] }) => setEspace(new Map((d.resumes ?? []).map((x) => [x.id, x]))))
-      .catch(() => undefined);
+    const loadSpace = () => {
+      if (document.visibilityState !== "visible") return;
+      fetch("/api/admin/eleves/espace", { cache: "no-store" })
+        .then((r) => { if (!r.ok) throw new Error(); return r.json(); })
+        .then((d: { resumes: EspaceResume[] }) => {
+          setEspace(new Map(d.resumes.map((x) => [x.id, x])));
+          setUnavailable(false);
+          setLoadedSpace(true);
+        })
+        .catch(() => setUnavailable(true));
+    };
+    loadSpace();
+    document.addEventListener("visibilitychange", loadSpace);
+    window.addEventListener("pageshow", loadSpace);
+    return () => {
+      document.removeEventListener("visibilitychange", loadSpace);
+      window.removeEventListener("pageshow", loadSpace);
+    };
   }, [authorized]);
 
   useEffect(() => {
@@ -183,6 +200,7 @@ export default function ElevesPage() {
 
   const counts = useMemo(
     () => ({
+      assistant: students.filter((s) => !s.archived && espace.get(s.id)?.iaPending).length,
       todo: students.filter((s) => !s.archived && todosOf(s).length > 0).length,
       onboarding: onboardingStudents(students).length,
       active: students.filter((s) => !s.archived).length,
@@ -190,19 +208,20 @@ export default function ElevesPage() {
       late: students.filter((s) => !s.archived && paymentsOf(s).some(isLate)).length,
       archived: students.filter((s) => s.archived).length,
     }),
-    [students],
+    [students, espace],
   );
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
     return students.filter((s) => {
       if (view === "archived" ? !s.archived : s.archived) return false;
+      if (view === "assistant" && !espace.get(s.id)?.iaPending) return false;
       if (view === "late" && !paymentsOf(s).some(isLate)) return false;
       if (view === "audits" && s.audit_done) return false;
       if (!q) return true;
       return [s.name, s.app, s.email].some((v) => v?.toLowerCase().includes(q));
     });
-  }, [students, view, query]);
+  }, [students, view, query, espace]);
 
   if (!authorized) return null;
 
@@ -219,6 +238,7 @@ export default function ElevesPage() {
   const focus = view === "todo" || view === "onboarding";
   const tabs: [View, string][] = [
     ["todo", `À faire (${counts.todo})`],
+    ["assistant", `Aide demandée (${unavailable ? "?" : loadedSpace ? counts.assistant : "…"})`],
     ["onboarding", `Démarrage (${counts.onboarding})`],
     ["active", `En cours (${counts.active})`],
     ["audits", `Audits à faire (${counts.audits})`],
@@ -332,7 +352,8 @@ export default function ElevesPage() {
         {!loading && view === "onboarding" && <OnboardingView students={students} />}
 
         {loading && <p className="mt-6 text-sm font-semibold text-[var(--fg2)]">Chargement...</p>}
-        {!loading && !focus && visible.length === 0 && <p className="mt-6 text-sm font-semibold text-[var(--fg2)]">Aucun élève ici.</p>}
+        {view === "assistant" && (unavailable || !loadedSpace) && <p className="mt-6 text-sm font-semibold text-[var(--fg2)]">{unavailable ? "Demandes indisponibles pour le moment." : "Chargement des demandes…"}</p>}
+        {!loading && !focus && (view !== "assistant" || (!unavailable && loadedSpace)) && visible.length === 0 && <p className="mt-6 text-sm font-semibold text-[var(--fg2)]">Aucun élève ici.</p>}
 
         {!focus && visible.length > 0 && (
           <div className="mac-group mt-4">
