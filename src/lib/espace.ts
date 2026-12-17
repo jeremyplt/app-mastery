@@ -21,7 +21,11 @@ export type EspaceResume = {
   tasksDone: number;
   tasksTotal: number;
   iaQuestions: number;
-  iaLast: { content: string; created_at: string }[];
+  iaPending?: number;
+  iaLast: {
+    content: string; created_at: string; id?: string | null; answer?: string | null;
+    feedback?: "utile" | "bloque" | null; coachReply?: string | null; reviewedAt?: string | null;
+  }[];
   lastSeen: string | null;
   checkins: EspaceCheckin[];
 };
