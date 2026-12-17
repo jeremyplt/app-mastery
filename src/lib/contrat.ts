@@ -10,6 +10,8 @@
 // Les infos de facturation gardent les mêmes noms de champs (BILLING_FIELDS),
 // que le site relit une fois le contrat signé.
 
+import { SIGNATURE_JEREMY } from "./signature-jeremy";
+
 export type ContractPayment = { amount: number; due_date: string }; // "2027-01-05"
 
 export type ContractDocInput = {
@@ -152,6 +154,7 @@ table.ech th { background: #e8e8e8; }
 table.sign { width: 100%; margin-top: 26px; break-inside: avoid; page-break-inside: avoid; }
 table.sign td { width: 50%; vertical-align: top; padding: 0 8px; }
 table.sign p { text-align: left; margin: 0 0 6px; }
+table.sign img.sig { display: block; width: 140px; height: auto; margin: 2px 0 0 10px; }
 `;
 
 export function contractHtml(input: ContractDocInput): { title: string; html: string } {
@@ -467,7 +470,7 @@ ${partie3}
 <div style="break-inside: avoid; page-break-inside: avoid;">
 <p class="line" style="margin-top: 22px;">Fait en deux exemplaires originaux, à Luxembourg (LUXEMBOURG), le <date-field name="Date" role="${ROLE}" readonly="true" default="{{date}}" format="DD/MM/YYYY" style="width: 120px; height: 16px; display: inline-block; vertical-align: bottom;"></date-field></p>
 <table class="sign"><tr>
-<td><p><b>Le Prestataire</b></p><p>SDG STUDIO SARL-S</p><p>Représentée par Jeremy PITAULT, gérant</p><p><i>Signature :</i></p></td>
+<td><p><b>Le Prestataire</b></p><p>SDG STUDIO SARL-S</p><p>Représentée par Jeremy PITAULT, gérant</p><p><i>Signature :</i></p><img class="sig" src="${SIGNATURE_JEREMY}" alt="Signature de Jeremy PITAULT"></td>
 <td><p><b>Le Client</b></p><p>Nom et prénom : ${esc(input.fullName)}</p><p><i>Signature :</i></p><signature-field name="Signature" role="${ROLE}" style="width: 240px; height: 70px; display: inline-block;"></signature-field></td>
 </tr></table>
 </div>

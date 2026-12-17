@@ -98,3 +98,11 @@ test("échéancier vide ou invalide refusé", () => {
   assert.throws(() => contractHtml({ fullName: "A", payments: [], today }));
   assert.throws(() => contractHtml({ fullName: "A", payments: [{ amount: 0, due_date: today }], today }));
 });
+
+test("signature manuscrite de Jeremy dans la case du Prestataire", () => {
+  const { html } = contractHtml({ fullName: "A B", payments: [{ amount: 3000, due_date: today }], today });
+  const prestataire = html.match(/<td><p><b>Le Prestataire<\/b>[\s\S]*?<\/td>/)?.[0] ?? "";
+  assert.match(prestataire, /<img class="sig" src="data:image\/png;base64,[A-Za-z0-9+/=]{1000,}"/);
+  const client = html.match(/<td><p><b>Le Client<\/b>[\s\S]*?<\/td>/)?.[0] ?? "";
+  assert.doesNotMatch(client, /<img/);
+});
