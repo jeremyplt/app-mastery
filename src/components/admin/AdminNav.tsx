@@ -14,6 +14,7 @@ export type AdminSection =
   | "planning"
   | "whatsapp"
   | "questions"
+  | "retours"
   | "videos-skool"
   | "commissions"
   | "chiffre-affaires"
@@ -62,6 +63,7 @@ const GROUPS: Group[] = [
       { id: "eleves", label: "Élèves", href: "/admin/eleves", ownerOnly: true, coachToo: true },
       { id: "planning", label: "Planning des élèves", href: "/admin/eleves/planning", ownerOnly: true, coachToo: true },
       { id: "whatsapp", label: "WhatsApp", href: "/admin/whatsapp", ownerOnly: true, coachToo: true },
+      { id: "retours", label: "Retours et annonces", href: "/admin/retours", ownerOnly: true, coachToo: true },
       { id: "questions", label: "Questions des élèves", href: "/admin/questions", ownerOnly: true, coachToo: true },
       { id: "videos-skool", label: "Vidéos Skool à tourner", href: "/admin/videos-skool", ownerOnly: true, coachToo: true },
     ],

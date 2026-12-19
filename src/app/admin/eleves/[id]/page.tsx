@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import AdminNav from "@/components/admin/AdminNav";
 import CallPrepPanel from "@/components/admin/CallPrep";
+import DocumentsEleve from "@/components/admin/DocumentsEleve";
 import EspaceEleve from "@/components/admin/EspaceEleve";
 import {
   LINK_PRESETS,
@@ -1039,6 +1040,9 @@ export default function StudentPage() {
                     </div>
                   )}
                 </Card>
+
+                {/* Ce que l'élève trouve dans « Mes documents » */}
+                <DocumentsEleve studentId={s.id} liens={s.links} />
 
                 {/* Notes */}
                 <Card
