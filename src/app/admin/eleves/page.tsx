@@ -54,7 +54,6 @@ function Progress({ s, espace }: { s: Student; espace?: EspaceResume }) {
       <p className="mt-1 text-[12px] font-medium text-[var(--fg3)]">
         {!!espace.iaPending && <span className="block font-bold text-[var(--orange)]">{espace.iaPending} demande{espace.iaPending > 1 ? "s" : ""} d’aide dans le chat</span>}
         Espace : {espace.step ? `étape ${espace.step.n}` : "parcours fini"} · {seenLabel(espace.lastSeen)}
-        {espace.checkins[0]?.revenue != null && <> · {espace.checkins[0].revenue.toLocaleString("fr-FR")} € la dernière semaine notée</>}
       </p>
     )}
     </div>
