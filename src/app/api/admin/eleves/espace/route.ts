@@ -3,8 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireCoach } from "@/lib/admin";
 import { fetchEspaceResumes } from "@/lib/espace";
 
-// Résumé de l'espace élève (étape, leçons vues, points de la semaine, dernière
-// visite) : d'un élève (?id=) ou de tous.
+// L’équipe consulte les visites, le parcours et les demandes d’aide d’un élève ou du groupe.
 export async function GET(req: NextRequest) {
   try {
     await requireCoach();

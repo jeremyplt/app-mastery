@@ -5,16 +5,6 @@ import { SignJWT } from "jose";
 // Les deux sites partagent ADMIN_LINK_SECRET.
 export const ESPACE_URL = process.env.ESPACE_URL ?? "https://appmastery.vercel.app";
 
-export type EspaceCheckin = {
-  week_start: string;
-  revenue: number | null;
-  downloads: number | null;
-  contents_posted: number | null;
-  best_views: number | null;
-  win: string | null;
-  blocker: string | null;
-};
-
 export type EspaceResume = {
   id: string;
   step: { n: number; title: string } | null;
@@ -28,7 +18,6 @@ export type EspaceResume = {
     feedback?: "utile" | "bloque" | null; coachReply?: string | null; reviewedAt?: string | null;
   }[];
   lastSeen: string | null;
-  checkins: EspaceCheckin[];
 };
 
 export async function fetchEspaceResumes(id?: string): Promise<EspaceResume[]> {
