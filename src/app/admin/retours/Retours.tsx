@@ -4,29 +4,19 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import AdminNav from "@/components/admin/AdminNav";
 import AjoutDocument from "@/components/admin/AjoutDocument";
-import { bilan } from "@/lib/suivi/bilan";
-import type { Demande, DocumentSuivi, EleveCourt, FormatSuivi } from "@/lib/suivi/types";
+import type { Demande, DocumentSuivi, EleveCourt } from "@/lib/suivi/types";
 import Annonces from "./Annonces";
 
-type Data = { demandes: Demande[]; formats: FormatSuivi[]; eleves: EleveCourt[] };
-type Onglet = "demandes" | "formats" | "annonces";
+type Data = { demandes: Demande[]; eleves: EleveCourt[] };
+type Onglet = "demandes" | "annonces";
 
 const TYPE = { app: "Son app", contenu: "Ses vidéos", question: "Une question" } as const;
 const jour = (iso: string) => new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "long", timeZone: "Europe/Paris" });
-const compact = new Intl.NumberFormat("fr-FR", { notation: "compact", maximumFractionDigits: 1 });
 const LABEL = "text-xs font-bold text-[var(--fg2)]";
 
 async function patch(body: unknown) {
   const res = await fetch("/api/admin/retours", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
   if (!res.ok) throw new Error((await res.json().catch(() => null))?.error ?? "Enregistrement impossible");
-}
-
-const bilanDe = (f: FormatSuivi) => bilan(f.posts.map((p) => ({ id: p.id, vues: p.vues, date: p.publie_le ?? p.created_at })));
-// À décider : 10 posts jugeables et pas encore d'avis, ou un nouveau bilan depuis.
-function aDecider(f: FormatSuivi): boolean {
-  const { etat } = bilanDe(f);
-  if (etat !== "marche" && etat !== "ne_marche_pas") return false;
-  return f.avis_le ? !!f.bilan_le && f.bilan_le > f.avis_le && f.statut !== "arrete" : f.statut !== "arrete";
 }
 
 export default function Retours() {
@@ -58,11 +48,8 @@ export default function Retours() {
   const eleves = useMemo(() => new Map((data?.eleves ?? []).map((e) => [e.id, e])), [data]);
   const ouvertes = (data?.demandes ?? []).filter((d) => d.statut !== "envoyee").reverse();
   const envoyees = (data?.demandes ?? []).filter((d) => d.statut === "envoyee");
-  const decider = (data?.formats ?? []).filter(aDecider);
-  const autres = (data?.formats ?? []).filter((f) => !aDecider(f));
-  const nomFormat = (id: string | null) => data?.formats.find((f) => f.id === id) ?? null;
 
-  const onglets: [Onglet, string][] = [["demandes", `Demandes (${ouvertes.length})`], ["formats", `Formats (${decider.length})`], ...(isOwner ? [["annonces", "Annonces"] as [Onglet, string]] : [])];
+  const onglets: [Onglet, string][] = [["demandes", `Demandes (${ouvertes.length})`], ...(isOwner ? [["annonces", "Annonces"] as [Onglet, string]] : [])];
 
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--fg)] antialiased">
@@ -79,25 +66,12 @@ export default function Retours() {
           <>
             {ouvertes.length === 0 && <p className="mt-6 text-sm font-semibold text-[var(--fg2)]">Aucune demande à traiter.</p>}
             <div className="mt-4 space-y-4">
-              {ouvertes.map((d) => <CarteDemande key={d.id} d={d} eleve={eleves.get(d.student_id)} format={nomFormat(d.format_id)} onDone={charger} />)}
+              {ouvertes.map((d) => <CarteDemande key={d.id} d={d} eleve={eleves.get(d.student_id)} onDone={charger} />)}
             </div>
             {envoyees.length > 0 && (
               <details className="mt-8">
                 <summary className="cursor-pointer text-[14px] font-bold text-[var(--fg2)]">Réponses envoyées ({envoyees.length})</summary>
-                <div className="mt-3 space-y-4">{envoyees.map((d) => <CarteDemande key={d.id} d={d} eleve={eleves.get(d.student_id)} format={nomFormat(d.format_id)} onDone={charger} />)}</div>
-              </details>
-            )}
-          </>
-        )}
-
-        {data && onglet === "formats" && (
-          <>
-            {decider.length === 0 && <p className="mt-6 text-sm font-semibold text-[var(--fg2)]">Aucun format à décider. Ils arrivent ici après 10 posts.</p>}
-            <div className="mt-4 space-y-4">{decider.map((f) => <CarteFormat key={`${f.id}-${f.avis_le}`} f={f} eleve={eleves.get(f.student_id)} onDone={charger} />)}</div>
-            {autres.length > 0 && (
-              <details className="mt-8">
-                <summary className="cursor-pointer text-[14px] font-bold text-[var(--fg2)]">Tous les autres formats ({autres.length})</summary>
-                <div className="mt-3 space-y-4">{autres.map((f) => <CarteFormat key={`${f.id}-${f.avis_le}`} f={f} eleve={eleves.get(f.student_id)} onDone={charger} />)}</div>
+                <div className="mt-3 space-y-4">{envoyees.map((d) => <CarteDemande key={d.id} d={d} eleve={eleves.get(d.student_id)} onDone={charger} />)}</div>
               </details>
             )}
           </>
@@ -118,7 +92,7 @@ function Eleve({ e, suite }: { e?: EleveCourt; suite: string }) {
   );
 }
 
-function CarteDemande({ d, eleve, format, onDone }: { d: Demande; eleve?: EleveCourt; format: FormatSuivi | null; onDone: () => Promise<void> }) {
+function CarteDemande({ d, eleve, onDone }: { d: Demande; eleve?: EleveCourt; onDone: () => Promise<void> }) {
   const envoyee = d.statut === "envoyee";
   const [reponse, setReponse] = useState(d.reponse ?? d.brouillon ?? "");
   const [touche, setTouche] = useState(false);
@@ -161,7 +135,6 @@ function CarteDemande({ d, eleve, format, onDone }: { d: Demande; eleve?: EleveC
           {d.liens.map((l) => <a key={l.url} href={l.url} target="_blank" rel="noreferrer" className="mac-btn mac-btn-def mac-btn-sm">{l.label} ↗</a>)}
         </p>
       )}
-      {format && <p className="mt-3 text-[14px] font-medium"><b>Format :</b> {format.nom}, {format.posts.length} posts</p>}
       {d.chiffres && <div className="mt-3"><p className={LABEL}>Ses chiffres</p><p className="mt-0.5 whitespace-pre-wrap text-[14px] font-medium [overflow-wrap:anywhere]">{d.chiffres}</p></div>}
       {d.acces && <div className="mt-3"><p className={LABEL}>Compte de test, effacé à l&apos;envoi de la réponse</p><p className="mt-0.5 whitespace-pre-wrap text-[14px] font-medium [overflow-wrap:anywhere]">{d.acces}</p></div>}
       {!envoyee && !!d.points?.length && (
@@ -198,61 +171,6 @@ function CarteDemande({ d, eleve, format, onDone }: { d: Demande; eleve?: EleveC
           </div>
         </div>
       )}
-    </article>
-  );
-}
-
-const DECISIONS = [["garde", "Garder"], ["a_changer", "Changer"], ["arrete", "Arrêter"]] as const;
-const ETAT = { en_cours: "", vues_manquantes: "Il manque des vues", trop_tot: "Posts trop récents pour juger", marche: "Au moins un post au-dessus de 10 000 vues", ne_marche_pas: "Aucun post au-dessus de 10 000 vues" } as const;
-
-function CarteFormat({ f, eleve, onDone }: { f: FormatSuivi; eleve?: EleveCourt; onDone: () => Promise<void> }) {
-  const b = bilanDe(f);
-  const [statut, setStatut] = useState<string>(f.avis ? f.statut : "");
-  const [avis, setAvis] = useState(f.avis && !aDecider(f) ? f.avis : f.bilan_brouillon ?? "");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const posts = [...f.posts].sort((x, y) => (y.vues ?? -1) - (x.vues ?? -1));
-  async function envoyer() {
-    setBusy(true);
-    setError("");
-    try {
-      await patch({ action: "avis", id: f.id, statut, avis });
-      await onDone();
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Erreur réseau");
-    } finally {
-      setBusy(false);
-    }
-  }
-  return (
-    <article className="mac-group p-5">
-      <Eleve e={eleve} suite={f.nom} />
-      <p className="mt-1 text-[14px] font-semibold text-[var(--fg2)]">
-        {b.total} posts{b.lus ? `, le meilleur à ${compact.format(posts[0].vues ?? 0)} vues, celui du milieu à ${compact.format(b.mediane ?? 0)}` : ""}{ETAT[b.etat] ? `. ${ETAT[b.etat]}.` : "."}
-      </p>
-      {posts.length > 0 && (
-        <details className="mt-3">
-          <summary className="cursor-pointer text-[13.5px] font-bold">Voir les posts</summary>
-          <ul className="mt-2 divide-y divide-[var(--sep)] text-[14px] font-medium">
-            {posts.map((p) => (
-              <li key={p.id} className="flex gap-3 py-1.5">
-                <a href={p.url} target="_blank" rel="noreferrer" className="min-w-0 flex-1 truncate hover:underline">{p.legende || p.url}</a>
-                <span className="shrink-0 tabular-nums font-bold">{p.vues === null ? "vues inconnues" : compact.format(p.vues)}</span>
-              </li>
-            ))}
-          </ul>
-        </details>
-      )}
-      {f.reference_url && <p className="mt-3"><a href={f.reference_url} target="_blank" rel="noreferrer" className="text-[14px] font-bold hover:underline">Voir l&apos;exemple copié ↗</a></p>}
-      {f.bilan && <div className="mt-4 bg-[var(--field)] p-3"><p className={LABEL}>Analyse préparée</p><p className="mt-1 whitespace-pre-wrap text-[14.5px] font-medium leading-relaxed">{f.bilan}</p></div>}
-      <div className="mt-4">
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Décision">
-          {DECISIONS.map(([k, l]) => <button key={k} type="button" aria-pressed={statut === k} disabled={busy} onClick={() => setStatut(k)} className={`mac-btn mac-btn-sm ${statut === k ? "mac-btn-primary" : "mac-btn-def"}`}>{l}</button>)}
-        </div>
-        <textarea className="mac-field mt-2 w-full" rows={5} maxLength={4000} aria-label="Ton mot à l'élève" placeholder="Ce qu'il doit faire maintenant" value={avis} disabled={busy} onChange={(e) => setAvis(e.target.value)} />
-        {error && <p role="alert" className="mt-1 text-[13px] font-semibold text-[var(--red)]">{error}</p>}
-        <button type="button" className="mac-btn mac-btn-primary mac-btn-sm mt-2" disabled={busy || !statut || !avis.trim()} onClick={envoyer}>{busy ? "Envoi…" : "Envoyer dans son espace"}</button>
-      </div>
     </article>
   );
 }
