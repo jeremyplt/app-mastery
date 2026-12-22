@@ -3,7 +3,7 @@ import { SignJWT } from "jose";
 // Espace des élèves (site appmastery, projet ../appmastery). L'admin lit le
 // résumé de chaque élève et ouvre son espace avec un jeton de 2 minutes.
 // Les deux sites partagent ADMIN_LINK_SECRET.
-export const ESPACE_URL = process.env.ESPACE_URL ?? "https://appmastery.vercel.app";
+export const ESPACE_URL = process.env.ESPACE_URL ?? "https://app-mastery.com";
 
 export type EspaceResume = {
   id: string;
