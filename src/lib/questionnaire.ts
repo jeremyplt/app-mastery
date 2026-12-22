@@ -2,6 +2,7 @@ import { getAdminClient } from "@/lib/supabase";
 import { sendBuiltEmail } from "@/lib/emails/send";
 import { P, button, esc, signature, wrap } from "@/lib/emails/layout";
 import type { BuiltEmail } from "@/lib/emails/transactional";
+import { ESPACE_URL } from "@/lib/espace";
 
 // Questionnaire de démarrage envoyé à chaque nouvel élève (avec l'invitation
 // Skool, ou à la main depuis sa fiche). L'élève répond sur
@@ -28,14 +29,18 @@ export function kickoffUrl(name: string, email: string): string {
   return u.toString();
 }
 
-export function questionnaireEmail(firstName: string, link: string, kickoff: string): BuiltEmail {
+// L'espace élève s'ouvre tout seul quand le contrat est signé et le premier
+// paiement reçu, ou quand cet email est envoyé à la main (acces.ts, ../appmastery).
+export function questionnaireEmail(firstName: string, link: string, kickoff: string, email: string): BuiltEmail {
   const body = `
 <p ${P}>Salut ${esc(firstName)},</p>
-<p ${P}>Bienvenue dans App Mastery ! Pour qu'on démarre du bon pied, il y a deux étapes.</p>
+<p ${P}>Bienvenue dans App Mastery ! Pour qu'on démarre du bon pied, il y a trois étapes.</p>
 <p ${P}><strong>1. Réponds au questionnaire.</strong> Ça prend quelques minutes : tes liens, tes outils, tes régies publicitaires, tes réseaux sociaux, tes concurrents. À la fin, je te demande aussi de m'envoyer quelques accès. Je lis tout avant notre appel de démarrage, pour qu'on aille droit à l'essentiel.</p>
 ${button("Répondre au questionnaire", link)}
 <p ${P}><strong>2. Réserve notre appel de démarrage.</strong> Il dure 30 minutes, le mardi ou le jeudi après-midi. Prends le premier créneau qui te convient.</p>
 ${button("Réserver mon appel de démarrage", kickoff)}
+<p ${P}><strong>3. Entre dans ton espace élève.</strong> Tu y trouves ton parcours étape par étape, la banque de contenus, l'assistant IA et tous mes retours sur ton app. Connecte-toi avec cette adresse : <strong>${esc(email)}</strong>. Tu reçois un lien par email, il n'y a pas de mot de passe.</p>
+${button("Ouvrir mon espace", ESPACE_URL)}
 <p ${P}>Pour la suite, la première leçon sur Skool t'explique comment me joindre et quand on s'appelle.</p>
 <p ${P}>Si tu as la moindre question, réponds simplement à cet email.</p>
 ${signature("À très vite")}`;
@@ -51,7 +56,7 @@ export async function sendQuestionnaire(studentId: string): Promise<{ ok: boolea
   const s = data as StudentRow | null;
   if (!s) return { ok: false, error: "Élève introuvable" };
   if (!s.email) return { ok: false, error: "Ajoute d'abord l'email de l'élève sur sa fiche" };
-  const email = questionnaireEmail(s.name.split(" ")[0], questionnaireUrl(s.questionnaire_token), kickoffUrl(s.name, s.email));
+  const email = questionnaireEmail(s.name.split(" ")[0], questionnaireUrl(s.questionnaire_token), kickoffUrl(s.name, s.email), s.email.trim());
   const r = await sendBuiltEmail({ email: s.email, name: s.name }, email);
   if (!r.ok) return { ok: false, error: r.error ?? "Envoi impossible" };
   await supabase.from("students").update({ questionnaire_sent_at: new Date().toISOString() }).eq("id", s.id);
