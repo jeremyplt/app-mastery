@@ -96,7 +96,8 @@ async function refreshThreads(db: SupabaseClient, contacts: string[]) {
   if (error) throw new Error(error.message);
   const [{ data: threads }, { data: students }, { data: linked }] = await Promise.all([
     db.from("whatsapp_threads").select("contact, contact_name").in("contact", contacts).is("student_id", null),
-    db.from("students").select("id, name, phone"),
+    // Sans les membres du Skool : un simple prénom relierait un prospect à leur fiche.
+    db.from("students").select("id, name, phone").eq("membre_skool", false),
     db.from("whatsapp_threads").select("student_id").not("student_id", "is", null),
   ]);
   const byPhone = new Map(

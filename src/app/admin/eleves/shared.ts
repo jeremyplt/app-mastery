@@ -75,6 +75,8 @@ export type Student = {
   // Jalons cochés d'après WhatsApp (lib/whatsapp/jalons) : la preuve affichée sur la fiche.
   milestones_auto?: Partial<Record<Milestone, { date: string | null; preuve: string; source: string; at: string }>> | null;
   archived: boolean;
+  // Membre du Skool sans accompagnement : fiche archivée, mais accès à l'espace.
+  membre_skool?: boolean;
   sales: {
     id: string;
     contract_status: string;
@@ -171,7 +173,7 @@ export function initials(name: string): string {
 // Statut affiché sur la liste et la fiche, dans l'ordre de priorité.
 export type Tone = "red" | "orange" | "green" | "blue" | "gray";
 export function statusOf(s: Student): { label: string; tone: Tone } {
-  if (s.archived) return { label: "Archivé", tone: "gray" };
+  if (s.archived) return s.membre_skool ? { label: "Membre Skool", tone: "blue" } : { label: "Archivé", tone: "gray" };
   if (paymentsOf(s).some(isLate)) return { label: "Paiement en retard", tone: "red" };
   const end = endDate(s);
   if (end && daysFrom(end) < 0) return { label: "Accompagnement terminé", tone: "gray" };
