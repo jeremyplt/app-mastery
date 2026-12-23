@@ -75,7 +75,7 @@ export type Student = {
   // Jalons cochés d'après WhatsApp (lib/whatsapp/jalons) : la preuve affichée sur la fiche.
   milestones_auto?: Partial<Record<Milestone, { date: string | null; preuve: string; source: string; at: string }>> | null;
   archived: boolean;
-  // Membre du Skool sans accompagnement : fiche archivée, mais accès à l'espace.
+  // Membre du Skool sans accompagnement : fiche archivée, sans accès à l'espace.
   membre_skool?: boolean;
   sales: {
     id: string;
