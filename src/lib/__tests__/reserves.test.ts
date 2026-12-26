@@ -74,6 +74,15 @@ test("point du jour : montants le lundi, rappel le jeudi, rien les autres jours"
   assert.doesNotMatch(section("Mon", { pending: [tva("a")] })?.headline ?? "", /Closers/);
 });
 
+test("point du jour : repère BGL de chaque réserve à virer, et seulement celles-là", () => {
+  for (const d of ["Mon", "Thu"]) {
+    const both = section(d)?.lines.join("\n") ?? "";
+    assert.match(both, /^TVA : .*0000/m);
+    assert.match(both, /^Closers : .*4000/m);
+    assert.doesNotMatch(section(d, { pending: [tva("a")] })?.lines.join("\n") ?? "", /Closers :/);
+  }
+});
+
 test("lecture Odoo absente ou trop vieille : aucun montant annoncé", () => {
   assert.match(section("Mon", { snapshot: null })?.headline ?? "", /non calculés/);
   assert.match(section("Mon", { snapshot: { at: "2026-12-26T08:00:00Z", credits: ZERO } })?.headline ?? "", /non calculés/);

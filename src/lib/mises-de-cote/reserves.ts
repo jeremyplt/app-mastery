@@ -14,6 +14,11 @@ import { euros, type ModeSetting, type SetAsideKind, type TargetAccount } from "
 
 // Codes des journaux Odoo des deux réserves.
 export const RESERVE_JOURNALS: Record<TargetAccount, string> = { tva: "RTVA", closers: "RCLO" };
+// Repères des deux comptes dans l'espace BGL, qui ne permet pas de les renommer.
+const RESERVE_HINTS: Record<TargetAccount, string> = {
+  tva: "TVA : 1re ligne chez BGL, compte qui finit par 0000.",
+  closers: "Closers : 2e ligne chez BGL, compte qui finit par 4000.",
+};
 // Marque des lignes pointées ici (colonne revolut_transfer_id, faite pour l'API Revolut).
 export const BGL_MARK = "bgl-";
 
@@ -72,6 +77,9 @@ export function weeklySection(input: { weekday: string; setting: ModeSetting; sn
   if (!parts.length) return null;
   return {
     headline: monday ? `À virer chez BGL cette semaine : ${parts.join(" et ")}` : `Mises de côté pas encore arrivées chez BGL : ${parts.join(" et ")}`,
-    lines: [monday ? "Depuis ton compte BGL principal. Les virements sont reconnus tout seuls une fois visibles dans Odoo." : "Si tu as viré hier ou aujourd'hui, ignore ce rappel : la banque met un peu de temps à remonter dans Odoo."],
+    lines: [
+      ...(["tva", "closers"] as const).filter((account) => due[account] > 0).map((account) => RESERVE_HINTS[account]),
+      monday ? "Depuis ton compte BGL principal (3e ligne, finit par 5000). Les virements sont reconnus tout seuls une fois visibles dans Odoo." : "Si tu as viré hier ou aujourd'hui, ignore ce rappel : la banque met un peu de temps à remonter dans Odoo.",
+    ],
   };
 }
