@@ -23,6 +23,8 @@ export type LineClass =
   | { kind: "google" }
   | { kind: "client" };
 
+export const OWN_COMPANY = /^(SDG STUDIO|PITAULT MEDIA)(\s+S\.?\s?[àa]\.?\s?r\.?\s?l\.?\s?-?\s?S\.?)?$/i;
+
 export function classifyLine(line: BankLine): LineClass {
   const text = `${line.payment_ref} ${line.partner_name}`;
   const number = text.match(/VEN\/\d{4}\/\d{5}/)?.[0];
@@ -31,6 +33,9 @@ export function classifyLine(line: BankLine): LineClass {
   if (/Auto Top-Up/i.test(text)) return { kind: "ignore", reason: "Recharge automatique" };
   if (/Lib[ée]ration du capital/i.test(text)) return { kind: "ignore", reason: "Libération du capital" };
   // Un paiement en devise n'apparaît qu'au moment du change, sans le nom du payeur.
+  // Notre propre argent, d'une banque à l'autre. Le payeur doit être exactement
+  // la société : un élève peut citer notre nom dans sa référence.
+  if (OWN_COMPANY.test(line.partner_name.trim())) return { kind: "ignore", reason: "Virement entre nos comptes" };
   if (/^Exchanged to EUR/i.test(line.payment_ref)) return { kind: "handoff", reason: "Virement en devise converti : le payeur n'apparaît pas" };
   if (/skool/i.test(text)) return { kind: "skool" };
   if (/google ireland/i.test(text)) return { kind: "google" };

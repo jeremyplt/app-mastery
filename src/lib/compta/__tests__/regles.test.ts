@@ -23,6 +23,8 @@ test("entrées d'argent, virements entre nos comptes, paiements annulés : pas d
   assert.equal(classer(tx({ type: "topup", legs: [{ amount: 1000, currency: "EUR", account_id: "main" }] }), NOS), null);
   assert.equal(classer(tx({ type: "transfer", legs: [{ amount: -92.8, currency: "EUR", account_id: "main", description: "To EUR TVA" }, { amount: 92.8, currency: "EUR", account_id: "tva" }] }), NOS), null);
   assert.equal(classer(tx({ type: "transfer", legs: [{ amount: -388.2, currency: "EUR", account_id: "main", description: "To EUR Impôts" }] }), NOS), null);
+  assert.equal(classer(tx({ type: "transfer", legs: [{ amount: -500, currency: "EUR", account_id: "main", description: "To SDG STUDIO SARL-S" }] }), NOS), null);
+  assert.equal(classer(tx({ type: "transfer", legs: [{ amount: -500, currency: "EUR", account_id: "main", description: "To SDG STUDIO Fournisseur" }] }), NOS)?.categorie, "fournisseur");
   assert.equal(classer(tx({ state: "reverted", legs: [{ amount: -0.87, currency: "EUR", account_id: "main" }] }), NOS), null);
 });
 

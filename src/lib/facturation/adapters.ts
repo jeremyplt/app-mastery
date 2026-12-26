@@ -9,6 +9,7 @@ import type { BankDetails } from "@/lib/emails/ventes";
 import { EUR, INCOME_ACCOUNT, SALES_JOURNAL } from "./rules";
 import { loadStudents, markInstallmentPaid } from "./crm";
 import { pipelineSetAsides } from "@/lib/mises-de-cote/enregistrement";
+import { RESERVE_JOURNALS } from "@/lib/mises-de-cote/reserves";
 import type { BankLine } from "./match";
 import type { AutomationRow, Deps, NotifyPort, OdooInvoice, OdooPort, PartnerFacts, PdfPort, Plan, StorePort } from "./pipeline";
 
@@ -76,8 +77,9 @@ export function odooClient() {
   }
 
   const port: OdooPort = {
+    // Les réserves TVA et Closers ne reçoivent que nos propres virements.
     async listOpenCredits() {
-      const rows = await kw<{ id: number; date: string; amount: number; payment_ref: string | false; partner_name: string | false }[]>("account.bank.statement.line", "search_read", [[["amount", ">", 0], ["is_reconciled", "=", false]]], { fields: ["date", "amount", "payment_ref", "partner_name"], order: "date asc, id asc", limit: 500 });
+      const rows = await kw<{ id: number; date: string; amount: number; payment_ref: string | false; partner_name: string | false }[]>("account.bank.statement.line", "search_read", [[["amount", ">", 0], ["is_reconciled", "=", false], ["journal_id.code", "not in", Object.values(RESERVE_JOURNALS)]]], { fields: ["date", "amount", "payment_ref", "partner_name"], order: "date asc, id asc", limit: 500 });
       return rows.map((r): BankLine => ({ id: r.id, date: r.date, amount: r.amount, payment_ref: r.payment_ref || "", partner_name: r.partner_name || "" }));
     },
     async latestBankDate() {

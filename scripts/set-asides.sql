@@ -65,7 +65,9 @@ create index set_asides_unreported_idx on public.set_asides (created_at) where r
 -- Interrupteur, rangé comme invoices_auto_send : off (rien), simulation (lignes
 -- « simule » et section dans le point du jour, rien ne bouge), auto (lignes
 -- « a_faire », virées par scripts/revolut/mises-de-cote.ts sur le serveur
--- Harness). since : seules les factures du job faites à partir de cette date
+-- Harness), manuel (depuis le passage chez BGL : lignes « a_faire », virées par
+-- Jeremy chaque lundi, voir src/lib/mises-de-cote/reserves.ts ; baseline : stock
+-- repris de Revolut). since : seules les factures du job faites à partir de cette date
 -- sont rattrapées si une mise de côté a manqué (le passé se règle à la main
 -- avec scripts/revolut/bilan-mises-de-cote.ts). halted : arrêt total posé par
 -- le script de virement au moindre écart, à lever à la main.

@@ -17,7 +17,8 @@ for name in NEXT_PUBLIC_SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY; do
   value=$(maxxing keys get "$name")
   export "$name=$value"
 done
-for name in BREVO_API_KEY REVOLUT_TRANSFER_API_KEY REVOLUT_TRANSFER_SIGNING_KEY; do
+export ODOO_URL=https://pitault-media.odoo.com ODOO_DB=pitault-media ODOO_LOGIN=jeremypltpro@gmail.com
+for name in ODOO_API_KEY BREVO_API_KEY REVOLUT_TRANSFER_API_KEY REVOLUT_TRANSFER_SIGNING_KEY; do
   if value=$(maxxing keys get "$name" 2>/dev/null); then export "$name=$value"; fi
 done
 

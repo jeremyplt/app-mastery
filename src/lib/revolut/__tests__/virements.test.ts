@@ -36,7 +36,7 @@ const row = (n: number, over: Partial<TransferRow> = {}): TransferRow => ({
   ...over,
 });
 
-const AUTO: ModeSetting = { mode: "auto", since: null, halted: null };
+const AUTO: ModeSetting = { mode: "auto", since: null, halted: null, baseline: { tva: 0, closers: 0 } };
 
 type World = ReturnType<typeof world>;
 
@@ -137,9 +137,9 @@ const statuses = (w: World) => [...w.rows.values()].map((r) => r.status);
 
 // --- Interrupteur ------------------------------------------------------------------
 
-test("modes off et simulation : aucun appel à Revolut, même en lecture, rien ne bouge", async () => {
-  for (const mode of ["off", "simulation"] as const) {
-    const w = world({ setting: { mode, since: null, halted: null } });
+test("modes off, simulation et manuel : aucun appel à Revolut, même en lecture, rien ne bouge", async () => {
+  for (const mode of ["off", "simulation", "manuel"] as const) {
+    const w = world({ setting: { mode, since: null, halted: null, baseline: { tva: 0, closers: 0 } } });
     const r = await runTransfers(w.deps);
     assert.match(r.skipped ?? "", new RegExp(mode));
     assert.equal(w.apiBuilt(), 0);

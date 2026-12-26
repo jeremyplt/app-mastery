@@ -2,6 +2,8 @@
 // bancaires demandent un justificatif, et quel document va avec quelle dépense.
 // Le code décide seul du rapprochement : Claude ne fait que lire les documents.
 
+import { OWN_COMPANY } from "@/lib/facturation/match";
+
 export type Categorie = "fournisseur" | "frais_bancaires" | "salaire" | "administration";
 
 export type Leg = { amount: number; currency: string; description?: string; account_id?: string; bill_amount?: number; bill_currency?: string; counterparty?: { account_type?: string } };
@@ -49,6 +51,8 @@ export function classer(tx: Transaction, nosComptes: Set<string>): Depense | nul
   if (tx.legs.some((l) => l.amount > 0 && l.account_id && nosComptes.has(l.account_id))) return null;
   const libelle = (sortie.description ?? "").trim();
   if (tx.type === "transfer" && /^to (eur|usd|gbp) /i.test(libelle)) return null;
+  // Vers notre propre compte dans une autre banque (BGL).
+  if (tx.type === "transfer" && OWN_COMPANY.test(libelle.replace(/^to /i, "").trim())) return null;
 
   const base = {
     id: tx.id,

@@ -133,7 +133,7 @@ function memoryStore(setting: Partial<ModeSetting> = {}) {
   const rows = new Map<string, NewSetAside>();
   let inserts = 0;
   const store: SetAsideStore = {
-    mode: async () => ({ mode: "simulation", since: null, halted: null, ...setting }),
+    mode: async () => ({ mode: "simulation", since: null, halted: null, baseline: { tva: 0, closers: 0 }, ...setting }),
     async insert(list) {
       inserts += 1;
       let created = 0;

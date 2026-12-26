@@ -18,7 +18,7 @@ import { commissionFor, sendMonthlyRecap, sendUnlockAlerts } from "@/lib/commiss
 import { billedWithoutVat } from "@/lib/residence-rules";
 import { loadPipeline, pipelineLines } from "@/lib/pipeline";
 import { digestSection, type DigestRow } from "@/lib/mises-de-cote/calcul";
-import { markReported, unreportedSetAsides } from "@/lib/mises-de-cote/enregistrement";
+import { markReported, readMode, reservesSection, unreportedSetAsides } from "@/lib/mises-de-cote/enregistrement";
 
 export { reminderDue };
 
@@ -715,14 +715,23 @@ async function sendDailyDigest(sales: Sale[], now: Date, received: ReceivedMap, 
 
   // Mises de côté TVA et closer pas encore présentées (simulation, à virer ou
   // virées) ; best-effort, la table peut ne pas exister encore.
-  const asideRows = await unreportedSetAsides(supabase).catch((err) => {
+  const asideMode = await readMode(supabase).catch(() => null);
+  const asideRows = await unreportedSetAsides(supabase, asideMode?.mode ?? "auto").catch((err) => {
     console.error("Point du jour : mises de côté non lues", err);
     return [] as DigestRow[];
   });
+  // Réserves chez BGL : montants à virer le lundi, rappel le jeudi.
+  const weekday = new Intl.DateTimeFormat("en-US", { timeZone: "Europe/Paris", weekday: "short" }).format(now);
+  const reserves = asideMode
+    ? await reservesSection(supabase, asideMode, weekday, now).catch((err) => {
+        console.error("Point du jour : réserves BGL non calculées", err);
+        return null;
+      })
+    : null;
   const asides = digestSection(asideRows);
 
   await supabase.from("site_settings").upsert({ key: "ventes_digest", value: { day: today }, updated_at: now.toISOString() });
-  if (!due.length && !late.length && !toTick.length && !unsigned.length && !notSent.length && !students.ends.length && !students.bilans.length && !students.silent.length && !pipeline.length && !asides) return false;
+  if (!due.length && !late.length && !toTick.length && !unsigned.length && !notSent.length && !students.ends.length && !students.bilans.length && !students.silent.length && !pipeline.length && !asides && !reserves) return false;
 
   const list = (items: string[]) => items.map((i) => `• ${i}`).join("<br>");
   const lines: string[] = [];
@@ -735,6 +744,7 @@ async function sendDailyDigest(sales: Sale[], now: Date, received: ReceivedMap, 
   if (students.bilans.length) lines.push(`<b>📋 Bilans (fin de garantie)</b><br>${list(students.bilans)}`);
   if (students.silent.length) lines.push(`<b>🔕 Sans nouvelles depuis une semaine</b> (d'après WhatsApp : un petit message de ta part peut les relancer)<br>${list(students.silent)}`);
   if (pipeline.length) lines.push(`<b>📈 Pipeline de la semaine</b><br>${list(pipeline)}`);
+  if (reserves) lines.push(`<b>🏦 ${esc(reserves.headline)}</b><br>${list(reserves.lines.map(esc))}`);
   if (asides) lines.push(`<b>🏦 ${esc(asides.headline)}</b><br>${list(asides.lines.map(esc))}`);
   const count = due.length + late.length + toTick.length;
   const onlyStudents = !count && !unsigned.length && !notSent.length;
@@ -750,7 +760,9 @@ async function sendDailyDigest(sales: Sale[], now: Date, received: ReceivedMap, 
           ? "📅 Échéances élèves du jour"
           : pipeline.length
             ? "📈 Pipeline de la semaine"
-            : "🏦 Mises de côté du jour",
+            : reserves
+              ? "🏦 Virements TVA et Closers à faire chez BGL"
+              : "🏦 Mises de côté du jour",
     lines,
     "vente-admin-jour",
     onlyStudents

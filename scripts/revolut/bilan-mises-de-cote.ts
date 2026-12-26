@@ -14,6 +14,7 @@ import { createClient } from "@supabase/supabase-js";
 import { matchStudents, type Student } from "@/lib/facturation/match";
 import { computeBilan, type BilanStudent, type OdooInvoiceRow } from "@/lib/mises-de-cote/bilan";
 import { euros, studentCommission, type ManualCommissionFacts, type SaleCommissionFacts } from "@/lib/mises-de-cote/calcul";
+import { RESERVE_JOURNALS } from "@/lib/mises-de-cote/reserves";
 import { revolutGet } from "@/lib/revolut/client";
 import { incomingLeg, toBankLine } from "@/lib/revolut/rapprochement";
 import type { RevolutTransaction } from "@/lib/revolut/types";
@@ -68,6 +69,18 @@ async function main() {
   const byName = (name: string) => accounts.filter((a) => a.currency === "EUR" && a.name === name);
   if (byName("TVA").length !== 1 || byName("Closers").length !== 1) throw new Error("Comptes EUR « TVA » et « Closers » introuvables ou en double chez Revolut");
   const balances = { tva: Number(byName("TVA")[0].balance), closers: Number(byName("Closers")[0].balance) };
+
+  // Réserves chez BGL (mode manuel) : leur solde s'ajoute à celui de Revolut.
+  if (!opt("--odoo")) {
+    const { odooClient } = await import("@/lib/facturation/adapters");
+    const reserves = await odooClient().kw<{ balance: number; journal_ids: number[] }[]>("account.online.account", "search_read", [[["journal_ids.code", "in", Object.values(RESERVE_JOURNALS)]]], { fields: ["balance", "journal_ids"] });
+    const journals = await odooClient().kw<{ id: number; code: string }[]>("account.journal", "search_read", [[["code", "in", Object.values(RESERVE_JOURNALS)]]], { fields: ["code"] });
+    for (const account of ["tva", "closers"] as const) {
+      const id = journals.find((j) => j.code === RESERVE_JOURNALS[account])?.id;
+      const extra = reserves.filter((r) => id !== undefined && r.journal_ids.includes(id)).reduce((s, r) => s + r.balance, 0);
+      balances[account] = Math.round((balances[account] + extra) * 100) / 100;
+    }
+  }
 
   type Row = { id: string; name: string; odoo_partner_id: number | null; payments: { date?: string; amount?: number | null; paid?: boolean }[] | null; sale: SaleJoin | SaleJoin[] | null };
   const manualRows = (manual ?? []) as (ManualCommissionFacts & { student_id: string | null; label: string })[];

@@ -1,11 +1,13 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { AutomationRow, SetAsidesPort } from "@/lib/facturation/pipeline";
+import { BGL_MARK, parseSnapshot, weeklySection, type ReserveRow, type Totals } from "./reserves";
 import { computeSetAsides, installmentKey, parseMode, studentCommission, type DigestRow, type InstallmentFacts, type ManualCommissionFacts, type ModeSetting, type SaleCommissionFacts, type SetAsideDraft, type SetAsideMode } from "./calcul";
 
 // Enregistrement des mises de côté dans la table set_asides. Idempotent : la
 // clé (mensualité, type) refuse un doublon, qui est simplement ignoré. Selon
 // l'interrupteur : off, rien ; simulation, lignes « simule » (jamais virées) ;
-// auto, lignes « a_faire », virées par scripts/revolut/mises-de-cote.ts.
+// auto, lignes « a_faire », virées par scripts/revolut/mises-de-cote.ts ;
+// manuel, lignes « a_faire », virées par Jeremy chez BGL (reserves.ts).
 
 export type NewSetAside = SetAsideDraft & { status: "a_faire" | "simule"; simulated_at: string | null };
 
@@ -22,7 +24,7 @@ export async function recordSetAsides(store: SetAsideStore, facts: InstallmentFa
   if (mode === "off") return { mode, created: 0, drafts: [], notes: [] };
   const { drafts, notes } = computeSetAsides(facts);
   if (!drafts.length) return { mode, created: 0, drafts, notes };
-  const status = mode === "auto" ? "a_faire" : "simule";
+  const status = mode === "simulation" ? "simule" : "a_faire";
   const created = await store.insert(drafts.map((d) => ({ ...d, status, simulated_at: status === "simule" ? now.toISOString() : null })));
   return { mode, created, drafts, notes };
 }
@@ -31,7 +33,7 @@ export function summarize(r: RecordResult | null): string | null {
   if (!r) return null;
   if (r.mode === "off") return "mises de côté désactivées";
   const what = r.drafts.map((d) => `${d.amount.toFixed(2)} € ${d.kind === "tva" ? "TVA" : "Closers"}`).join(", ") || "rien à mettre de côté";
-  return `${r.mode === "auto" ? "à virer" : "simulation"} : ${what}${r.created < r.drafts.length ? ` (${r.drafts.length - r.created} déjà enregistrée${r.drafts.length - r.created > 1 ? "s" : ""})` : ""}${r.notes.length ? `. ${r.notes.join(". ")}` : ""}`;
+  return `${r.mode === "simulation" ? "simulation" : "à virer"} : ${what}${r.created < r.drafts.length ? ` (${r.drafts.length - r.created} déjà enregistrée${r.drafts.length - r.created > 1 ? "s" : ""})` : ""}${r.notes.length ? `. ${r.notes.join(". ")}` : ""}`;
 }
 
 // --- Supabase -----------------------------------------------------------------
@@ -164,11 +166,31 @@ export function pipelineSetAsides(db: SupabaseClient): SetAsidesPort {
   };
 }
 
+// --- Réserves BGL (mode manuel) --------------------------------------------------
+
+// Lignes à virer (les plus anciennes d'abord) et total déjà pointé par réserve.
+export async function reserveRows(db: SupabaseClient): Promise<{ pending: ReserveRow[]; matched: Totals }> {
+  const pending = check(await db.from(TABLE).select("id, kind, target_account, amount").eq("status", "a_faire").is("cancelled_at", null).order("created_at").order("id"));
+  const done = check(await db.from(TABLE).select("target_account, amount").eq("status", "vire").like("revolut_transfer_id", `${BGL_MARK}%`));
+  const matched: Totals = { tva: 0, closers: 0 };
+  for (const r of (done ?? []) as { target_account: keyof Totals; amount: number | string }[]) matched[r.target_account] = Math.round((matched[r.target_account] + Number(r.amount)) * 100) / 100;
+  return { pending: ((pending ?? []) as ReserveRow[]).map((r) => ({ ...r, amount: Number(r.amount) })), matched };
+}
+
+// Section du lundi et du jeudi, null les autres jours et hors mode manuel.
+export async function reservesSection(db: SupabaseClient, setting: ModeSetting, weekday: string, now: Date) {
+  if (setting.mode !== "manuel") return null;
+  const row = check(await db.from("site_settings").select("value").eq("key", "set_asides_reserves").maybeSingle());
+  return weeklySection({ weekday, setting, snapshot: parseSnapshot(row?.value), now, ...(await reserveRows(db)) });
+}
+
 // --- Point du jour --------------------------------------------------------------
 
-export async function unreportedSetAsides(db: SupabaseClient): Promise<DigestRow[]> {
+// En mode manuel, les lignes « a_faire » attendent le total du lundi : elles ne
+// sont présentées qu'une fois l'argent arrivé.
+export async function unreportedSetAsides(db: SupabaseClient, mode: SetAsideMode): Promise<DigestRow[]> {
   const rows = check(await db.from(TABLE).select("id, kind, amount, status, student_name, schedule_position, schedule_count, invoice_number").is("reported_at", null).neq("status", "annule").order("created_at").limit(200));
-  return ((rows ?? []) as DigestRow[]).map((r) => ({ ...r, amount: Number(r.amount) }));
+  return ((rows ?? []) as DigestRow[]).filter((r) => mode !== "manuel" || r.status !== "a_faire").map((r) => ({ ...r, amount: Number(r.amount) }));
 }
 
 export async function markReported(db: SupabaseClient, ids: string[], at = new Date()): Promise<void> {

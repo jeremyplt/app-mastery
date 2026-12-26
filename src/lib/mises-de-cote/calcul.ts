@@ -11,7 +11,9 @@
 export type SetAsideKind = "tva" | "closer";
 export type TargetAccount = "tva" | "closers";
 export type SetAsideStatus = "a_faire" | "simule" | "vire" | "annule";
-export type SetAsideMode = "off" | "simulation" | "auto";
+// auto : virements Revolut par API. manuel : réserves chez BGL, Jeremy vire
+// chaque lundi le montant donné par le point du jour (voir reserves.ts).
+export type SetAsideMode = "off" | "simulation" | "auto" | "manuel";
 
 export const TARGET: Record<SetAsideKind, TargetAccount> = { tva: "tva", closer: "closers" };
 
@@ -25,16 +27,21 @@ export type ModeSetting = {
   since: string | null;
   // Arrêt total posé par le script de virement au moindre écart.
   halted: { at: string; reason: string } | null;
+  // Mode manuel : argent repris des sous-comptes Revolut au départ, attendu sur
+  // chaque réserve en plus des mises de côté.
+  baseline: Record<TargetAccount, number>;
 };
 
 // Absent : simulation (le défaut). Une valeur inconnue ne vaut jamais « auto ».
 export function parseMode(value: unknown): ModeSetting {
   const v = (value && typeof value === "object" ? value : {}) as Record<string, unknown>;
-  const mode: SetAsideMode = v.mode === "off" || v.mode === "auto" ? v.mode : "simulation";
+  const mode: SetAsideMode = v.mode === "off" || v.mode === "auto" || v.mode === "manuel" ? v.mode : "simulation";
   const since = typeof v.since === "string" && !Number.isNaN(Date.parse(v.since)) ? v.since : null;
   const h = v.halted as Record<string, unknown> | null | undefined;
   const halted = h && typeof h === "object" ? { at: String(h.at ?? ""), reason: String(h.reason ?? "arrêt total") } : null;
-  return { mode, since, halted };
+  const b = (v.baseline && typeof v.baseline === "object" ? v.baseline : {}) as Record<string, unknown>;
+  const euro = (x: unknown) => (Number.isFinite(Number(x)) && Number(x) > 0 ? round2(Number(x)) : 0);
+  return { mode, since, halted, baseline: { tva: euro(b.tva), closers: euro(b.closers) } };
 }
 
 // --- Commission ------------------------------------------------------------------
