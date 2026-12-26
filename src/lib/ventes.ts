@@ -11,6 +11,7 @@ import { addMonths, type StudentPayment } from "@/lib/students";
 import { firstTouch } from "@/lib/utm";
 import { silentDays, type ThreadDates } from "@/lib/student-silence";
 import { reminderDue, studentReminderDue, studentReminderKey, type StudentReminderRow } from "@/lib/payment-reminders";
+import { manualPosition, receivedKey, receivedMap, type AlertedTransaction, type ReceivedMap } from "@/lib/paiements-recus";
 import { sendQuestionnaire } from "@/lib/questionnaire";
 import { commissionFor, sendMonthlyRecap, sendUnlockAlerts } from "@/lib/commissions";
 import { billedWithoutVat } from "@/lib/residence-rules";
@@ -25,14 +26,16 @@ export { reminderDue };
 //
 // Règles :
 // - Le client est "confirmé" quand le contrat est signé ET que le 1er
-//   paiement est coché comme reçu (preuve de paiement). À ce moment : invitation
+//   paiement est coché comme reçu (par le webhook Revolut dès que le virement
+//   arrive, sinon à la main). À ce moment : invitation
 //   Skool, événement Purchase envoyé à Meta, alerte à Jeremy.
 // - Contrat envoyé mais pas signé : relance du client à J+1 puis J+3.
 // - Chaque échéance non payée reçoit un rappel par email aux jours choisis
 //   (par défaut J-3, J-1, le jour J, puis J+3 et J+7 en retard), à partir de
 //   9 h, heure de Paris. Les rappels de retard (décalage négatif) annoncent la
 //   coupure de l'accès et ne partent que si le contrat est signé : il faut
-//   donc cocher « Payé » dès qu'un virement arrive. Une échéance due le jour
+//   donc que l'échéance soit cochée « Payé » dès qu'un virement arrive. Un
+//   virement reçu mais pas coché tout seul (doute) suspend les rappels. Une échéance due le jour
 //   même de la vente (l'acompte) n'a pas de rappel avant l'échéance.
 // - Les élèves sans vente (arrivés avant cette page, paiements saisis dans
 //   /admin/eleves) reçoivent les mêmes rappels, retards compris, s'ils ont un
@@ -294,7 +297,7 @@ export function contractReminderDue(sale: Sale, now = new Date()): 1 | 3 | null 
 
 // Rappels d'échéance des élèves sans vente. Un email par rappel dû, noté dans
 // students.payment_reminders pour ne jamais partir deux fois.
-async function runStudentReminders(now: Date, bank: BankDetails, reminders: Record<string, string>, errors: Record<string, string>) {
+async function runStudentReminders(now: Date, bank: BankDetails, received: ReceivedMap, reminders: Record<string, string>, errors: Record<string, string>) {
   const supabase = getAdminClient();
   const rows = await withRetry(() =>
     supabase.from("students").select("id, name, email, archived, payments, payment_reminders").is("sale_id", null).eq("archived", false),
@@ -302,6 +305,7 @@ async function runStudentReminders(now: Date, bank: BankDetails, reminders: Reco
   for (const student of (rows ?? []) as StudentReminderRow[]) {
     const list = [...(student.payments ?? [])].sort((a, b) => a.date.localeCompare(b.date));
     for (const [i, payment] of list.entries()) {
+      if (received.has(receivedKey(student.id, manualPosition(student.payments ?? [], payment)))) continue;
       const offset = studentReminderDue(student, payment, now);
       if (offset === null) continue;
       if (!bankReady(bank)) {
@@ -381,7 +385,7 @@ export async function applyContractStatus(
     await alertJeremy(`✍️ ${fullName(sale)} a signé son contrat`, [
       `<b>${fullName(sale)}</b> vient de signer son contrat (${amountTag(formatMoney(sale.total_amount, sale.currency))} en ${sale.installments} fois).`,
       first
-        ? `Dès que le virement de ${amountTag(formatMoney(first.amount, sale.currency))} arrive, coche « Reçu » : l'invitation Skool partira toute seule.`
+        ? `Dès que le virement de ${amountTag(formatMoney(first.amount, sale.currency))} arrive sur Revolut, l'échéance se coche et l'invitation Skool part toute seule.`
         : "",
       ...billingLines(sale),
     ]);
@@ -434,6 +438,21 @@ export async function syncContract(sale: Sale): Promise<ContractStatus | null> {
   return (await applyContractStatus(sale, status, completedAt, billing)) ? status : null;
 }
 
+// Virements reçus et signalés à Jeremy mais pas cochés tout seuls, et l'élève
+// de chaque vente. Une lecture ratée arrête le passage : mieux vaut un rappel
+// un quart d'heure plus tard qu'une relance à quelqu'un qui a payé.
+async function loadReceived(): Promise<{ received: ReceivedMap; studentBySale: Map<string, string> }> {
+  const supabase = getAdminClient();
+  const txs = await withRetry(() =>
+    supabase.from("revolut_transactions").select("student_id, schedule_position, amount, currency").eq("match_status", "alert").eq("state", "completed").not("student_id", "is", null),
+  );
+  const students = await withRetry(() => supabase.from("students").select("id, sale_id").not("sale_id", "is", null));
+  return {
+    received: receivedMap((txs ?? []) as AlertedTransaction[]),
+    studentBySale: new Map(((students ?? []) as { id: string; sale_id: string }[]).map((s) => [s.sale_id, s.id])),
+  };
+}
+
 // Un passage du cron : met à jour les contrats DocuSeal, invite sur le
 // Skool quand c'est prêt, envoie les rappels d'échéance dus.
 export async function runVentes(now = new Date()) {
@@ -441,6 +460,7 @@ export async function runVentes(now = new Date()) {
   const rows = await withRetry(() => supabase.from("sales").select(SALE_SELECT).eq("archived", false));
   const sales = ((rows ?? []) as Sale[]).map(normalize);
   const bank = await getBankDetails();
+  const { received, studentBySale } = await loadReceived();
 
   const contracts: Record<string, string> = {};
   const skool: Record<string, string> = {};
@@ -501,6 +521,7 @@ export async function runVentes(now = new Date()) {
 
     // 3. Rappels d'échéance.
     for (const payment of sale.sale_payments) {
+      if (received.has(receivedKey(studentBySale.get(sale.id) ?? "", payment.position))) continue;
       const offset = reminderDue(sale, payment, now);
       if (offset === null) continue;
       if (!bankReady(bank)) {
@@ -522,7 +543,7 @@ export async function runVentes(now = new Date()) {
   }
 
   // 4. Rappels d'échéance des élèves sans vente.
-  await runStudentReminders(now, bank, reminders, errors).catch((err) => {
+  await runStudentReminders(now, bank, received, reminders, errors).catch((err) => {
     errors.eleves = err instanceof Error ? err.message : String(err);
   });
 
@@ -540,7 +561,7 @@ export async function runVentes(now = new Date()) {
     return false;
   });
 
-  const digest = await sendDailyDigest(sales, now).catch((err) => {
+  const digest = await sendDailyDigest(sales, now, received, studentBySale).catch((err) => {
     errors.digest = err instanceof Error ? err.message : String(err);
     return false;
   });
@@ -580,7 +601,7 @@ type StudentRow = {
 // les élèves sans vente (les autres sont déjà comptés avec les ventes). Le
 // lundi, aussi les élèves en cours d'accompagnement qui n'ont rien écrit sur
 // WhatsApp depuis au moins SILENT_DAYS jours.
-export async function studentDeadlines(today: string, isMonday: boolean, now = new Date()) {
+export async function studentDeadlines(today: string, isMonday: boolean, now = new Date(), received: ReceivedMap = new Map()) {
   const { data } = await getAdminClient()
     .from("students")
     .select("id, name, email, app, start_date, sale_id, payments, bilan_done, whatsapp_threads(last_inbound_at)")
@@ -590,6 +611,7 @@ export async function studentDeadlines(today: string, isMonday: boolean, now = n
   const bilans: string[] = [];
   const due: string[] = [];
   const late: string[] = [];
+  const toTick: string[] = [];
   for (const s of (data ?? []) as StudentRow[]) {
     const who = `<a href="${SITE}/admin/eleves/${s.id}" style="color:#0a84ff;font-weight:600">${s.name}</a>${s.app ? ` (${s.app})` : ""}`;
     if (s.start_date) {
@@ -612,7 +634,13 @@ export async function studentDeadlines(today: string, isMonday: boolean, now = n
     if (quiet !== null) silent.push(`${who} : aucun message depuis ${quiet} jours.`);
     if (!s.sale_id) {
       for (const p of s.payments) {
-        if (p.paid || p.date > today) continue;
+        if (p.paid) continue;
+        const got = received.get(receivedKey(s.id, manualPosition(s.payments, p)));
+        if (got) {
+          toTick.push(`${who} : ${formatMoney(got.amount, got.currency)} reçus (échéance du ${formatDueDate(p.date)})`);
+          continue;
+        }
+        if (p.date > today) continue;
         const amount = p.amount ? amountTag(formatMoney(p.amount), p.date < today) : "montant non précisé";
         // Sans email ou sans montant, l'élève ne reçoit aucun rappel : à
         // relancer à la main.
@@ -621,14 +649,14 @@ export async function studentDeadlines(today: string, isMonday: boolean, now = n
       }
     }
   }
-  return { ends, bilans, due, late, silent };
+  return { ends, bilans, due, late, toTick, silent };
 }
 
 // Point du jour envoyé à Jeremy à 9 h (heure de Paris) s'il y a quelque chose
 // à vérifier : virements attendus aujourd'hui ou en retard, contrats envoyés
 // depuis plus de 2 jours et toujours pas signés, fins d'accompagnement et
 // bilans des élèves qui approchent. Une fois par jour au plus.
-async function sendDailyDigest(sales: Sale[], now: Date): Promise<boolean> {
+async function sendDailyDigest(sales: Sale[], now: Date, received: ReceivedMap, studentBySale: Map<string, string>): Promise<boolean> {
   if (parisHour(now) < 9) return false;
   const today = parisDay(now);
   const supabase = getAdminClient();
@@ -637,6 +665,7 @@ async function sendDailyDigest(sales: Sale[], now: Date): Promise<boolean> {
 
   const due: string[] = [];
   const late: string[] = [];
+  const toTick: string[] = [];
   const unsigned: string[] = [];
   const notSent: string[] = [];
   for (const sale of sales) {
@@ -645,7 +674,13 @@ async function sendDailyDigest(sales: Sale[], now: Date): Promise<boolean> {
     }
     if (sale.contract_status === "declined" || sale.contract_status === "voided") continue;
     for (const p of sale.sale_payments) {
-      if (p.paid || p.due_date > today) continue;
+      if (p.paid) continue;
+      const got = received.get(receivedKey(studentBySale.get(sale.id) ?? "", p.position));
+      if (got) {
+        toTick.push(`${fullName(sale)} : ${formatMoney(got.amount, got.currency)} reçus (échéance ${p.position}/${sale.installments} de ${formatMoney(p.amount, sale.currency)})`);
+        continue;
+      }
+      if (p.due_date > today) continue;
       const line = `${fullName(sale)} : ${amountTag(formatMoney(p.amount, sale.currency), p.due_date < today)} (échéance ${p.position}/${sale.installments}, ${formatDueDate(p.due_date)})`;
       (p.due_date === today ? due : late).push(line);
     }
@@ -659,9 +694,10 @@ async function sendDailyDigest(sales: Sale[], now: Date): Promise<boolean> {
   }
 
   const isMonday = new Intl.DateTimeFormat("en-US", { timeZone: "Europe/Paris", weekday: "short" }).format(now) === "Mon";
-  const students = await studentDeadlines(today, isMonday, now);
+  const students = await studentDeadlines(today, isMonday, now, received);
   due.push(...students.due);
   late.push(...students.late);
+  toTick.push(...students.toTick);
   // Le lundi, le pipeline de la semaine (leads et RDV) ; best-effort.
   const pipeline = isMonday
     ? await loadPipeline(now).then(pipelineLines).catch((err) => {
@@ -679,12 +715,13 @@ async function sendDailyDigest(sales: Sale[], now: Date): Promise<boolean> {
   const asides = digestSection(asideRows);
 
   await supabase.from("site_settings").upsert({ key: "ventes_digest", value: { day: today }, updated_at: now.toISOString() });
-  if (!due.length && !late.length && !unsigned.length && !notSent.length && !students.ends.length && !students.bilans.length && !students.silent.length && !pipeline.length && !asides) return false;
+  if (!due.length && !late.length && !toTick.length && !unsigned.length && !notSent.length && !students.ends.length && !students.bilans.length && !students.silent.length && !pipeline.length && !asides) return false;
 
   const list = (items: string[]) => items.map((i) => `• ${i}`).join("<br>");
   const lines: string[] = [];
   if (due.length) lines.push(`<b>💶 Virements attendus aujourd'hui</b><br>${list(due)}`);
-  if (late.length) lines.push(`<b>⏰ Virements en retard</b> (vérifie ton compte et coche « Payé » si c'est arrivé : sinon le client reçoit une relance à J+3 et J+7 qui annonce la coupure de son accès)<br>${list(late)}`);
+  if (toTick.length) lines.push(`<b>✅ Virements reçus, à cocher</b> (l'argent est là, mais le montant ou la devise ne colle pas à l'échéance ; le client ne reçoit aucune relance)<br>${list(toTick)}`);
+  if (late.length) lines.push(`<b>⏰ Virements en retard</b> (aucun virement reconnu sur Revolut : s'il est arrivé sous un autre nom, coche « Payé », sinon le client reçoit une relance à J+3 et J+7 qui annonce la coupure de son accès)<br>${list(late)}`);
   if (notSent.length) lines.push(`<b>📭 Contrats jamais envoyés</b> (ouvre /admin/ventes et clique « Envoyer le contrat »)<br>${list(notSent)}`);
   if (unsigned.length) lines.push(`<b>✍️ Contrats pas encore signés</b><br>${list(unsigned)}`);
   if (students.ends.length) lines.push(`<b>🏁 Fins d'accompagnement</b><br>${list(students.ends)}`);
@@ -692,7 +729,7 @@ async function sendDailyDigest(sales: Sale[], now: Date): Promise<boolean> {
   if (students.silent.length) lines.push(`<b>🔕 Sans nouvelles depuis une semaine</b> (d'après WhatsApp : un petit message de ta part peut les relancer)<br>${list(students.silent)}`);
   if (pipeline.length) lines.push(`<b>📈 Pipeline de la semaine</b><br>${list(pipeline)}`);
   if (asides) lines.push(`<b>🏦 ${esc(asides.headline)}</b><br>${list(asides.lines.map(esc))}`);
-  const count = due.length + late.length;
+  const count = due.length + late.length + toTick.length;
   const onlyStudents = !count && !unsigned.length && !notSent.length;
   const studentItems = students.ends.length + students.bilans.length + students.silent.length;
   await alertJeremy(

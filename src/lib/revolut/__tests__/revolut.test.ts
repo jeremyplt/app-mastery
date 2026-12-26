@@ -163,11 +163,11 @@ test("sans référence App Mastery : nom du payeur et montant, comme le job de f
   assert.equal(d.action === "mark" && d.position, 2);
 });
 
-test("1re échéance : jamais cochée, alerte « à cocher » (elle déclenche le Skool)", () => {
+test("1re échéance : cochée comme les autres dès que l'argent est reçu", () => {
   const first = kevin({ schedule: [{ position: 1, amount: 1000, due: "2026-11-16", paid: false }, { position: 2, amount: 1000, due: "2026-12-16", paid: false }, { position: 3, amount: 1000, due: "2027-01-16", paid: false }] });
   const d = decide(tx({ reference: "App Mastery Kevin Martin 1/3" }), [first, alice()]);
-  assert.equal(d.action, "alert");
-  assert.equal(d.action === "alert" && d.kind, "premiere");
+  assert.equal(d.action, "mark");
+  assert.equal(d.action === "mark" && d.position, 1);
 });
 
 test("doutes : rien n'est coché, Jeremy est prévenu", () => {
@@ -340,19 +340,17 @@ test("Revolut relit encore « pending » juste après l'annonce : l'annonce fait
   assert.equal(w.marks.length, 1);
 });
 
-test("1re échéance : une seule alerte, même si l'événement revient", async () => {
+test("1re échéance : cochée une seule fois, sans alerte, même si l'événement revient", async () => {
   const first = kevin({ schedule: [{ position: 1, amount: 1000, due: "2026-11-16", paid: false }, { position: 2, amount: 1000, due: "2026-12-16", paid: false }, { position: 3, amount: 1000, due: "2027-01-16", paid: false }] });
   const t = tx({ reference: "App Mastery Kevin Martin 1/3" });
   const w = world({ students: [first], bank: t });
   await handleEvent(w.created(t), w.deps);
   await handleEvent(w.created(t), w.deps);
   await handleEvent(w.changed("pending", "completed"), w.deps);
-  assert.equal(w.marks.length, 0);
-  assert.equal(w.alerts.length, 1);
-  assert.match(w.alerts[0].title, /1re échéance reçue, à cocher/);
-  assert.equal(w.alerts[0].studentId, "st-kevin");
-  assert.equal(w.rows.get(TX_ID)?.match_status, "alert");
-  assert.ok(w.rows.get(TX_ID)?.alerts.premiere);
+  assert.equal(w.marks.length, 1);
+  assert.equal(w.alerts.length, 0);
+  assert.equal(w.rows.get(TX_ID)?.match_status, "paid");
+  assert.equal(w.rows.get(TX_ID)?.schedule_position, 1);
 });
 
 test("montant faux et dollars : alerte, rien de coché", async () => {
@@ -424,10 +422,8 @@ test("mise de côté en panne : l'échéance est cochée quand même, pas de ren
   assert.equal(w.marks.length, 1);
 });
 
-test("mise de côté : jamais sur une alerte (1re échéance, doute, dollars)", async () => {
-  const first = kevin({ schedule: [{ position: 1, amount: 1000, due: "2026-11-16", paid: false }, { position: 2, amount: 1000, due: "2026-12-16", paid: false }, { position: 3, amount: 1000, due: "2027-01-16", paid: false }] });
+test("mise de côté : jamais sur une alerte (doute, dollars)", async () => {
   const cases = [
-    world({ students: [first, alice()], bank: tx({ reference: "App Mastery Kevin Martin 1/3" }) }),
     world({ bank: tx({}, { amount: 999 }) }),
     world({ bank: tx({}, { account_id: "compte-usd", currency: "USD" }) }),
   ];

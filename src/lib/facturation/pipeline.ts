@@ -450,8 +450,8 @@ export async function advance(key: string, deps: Deps, report: Report): Promise<
     if (open.length) await deps.odoo.reconcile(open, row.odoo_invoice_id as number);
     const after = await deps.odoo.getInvoice(row.odoo_invoice_id as number);
     if (after.amountResidual !== 0) return handoff(row, `${row.number} : il reste ${money(after.amountResidual)} à rapprocher après le virement`, deps, report);
-    // La 1re mensualité reste cochée par Jeremy : elle déclenche l'accès au Skool.
-    if (plan.studentId && plan.schedulePosition && plan.schedulePosition > 1) await deps.store.markPaid(plan.studentId, plan.schedulePosition, plan.paidOn ?? plan.date);
+    // La 1re comprise : le cron des ventes ouvre alors le Skool si le contrat est signé.
+    if (plan.studentId && plan.schedulePosition) await deps.store.markPaid(plan.studentId, plan.schedulePosition, plan.paidOn ?? plan.date);
     // Argent encaissé et facture validée : TVA et part du closer mises de côté,
     // avant de passer l'étape (un arrêt ici est repris au passage suivant).
     await putAside(row, deps, report);

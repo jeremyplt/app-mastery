@@ -168,10 +168,10 @@ test("cas normal : une facture, un mail, un rapprochement", async () => {
   assert.equal([...w.crm.values()][0].status, "sent");
 });
 
-test("mensualité suivante cochée, mais pas la 1re qui déclenche le Skool", async () => {
+test("mensualité cochée à la réception, la 1re comprise", async () => {
   const first = world();
   await run(first.deps);
-  assert.equal(first.paid.size, 0);
+  assert.deepEqual([...first.paid], [1]);
   const second = world({ lines: [{ id: 11, date: "2026-12-01", amount: 1000, payment_ref: "", partner_name: "ALICE MARTINEZ" }] });
   await run(second.deps);
   assert.deepEqual([...second.paid], [2]);
@@ -280,12 +280,12 @@ test("virement qui cite le numéro de la facture : l'échéance de l'élève est
   assert.deepEqual([...w.paid], [2]);
 });
 
-test("facture faite avant la 1re mensualité : rapprochée, mais la 1re reste à cocher par Jeremy", async () => {
+test("facture faite avant la 1re mensualité : rapprochée et la 1re est cochée", async () => {
   const w = world({ invoices: [{ id: 50, name: "VEN/2026/00026", state: "posted", partnerId: 7, date: "2026-11-01", amountTotal: 1000, amountTax: 145.3, amountResidual: 1000, paymentState: "not_paid", positionId: 3 }] });
   await run(w.deps);
   assert.equal(w.invoices.get(50)?.paymentState, "paid");
   assert.equal([...w.rows.values()][0].plan.schedulePosition, 1);
-  assert.equal(w.paid.size, 0);
+  assert.deepEqual([...w.paid], [1]);
 });
 
 test("facture payée récente de même montant : doublon possible, on s'arrête", async () => {

@@ -10,9 +10,8 @@ export const MAIN_EUR_ACCOUNT_ID = "820e8d4c-a0b4-459a-9f13-53b8f45d91c1";
 
 export type Decision =
   | { action: "ignore"; reason: string }
-  // premiere : 1re échéance, cochée par Jeremy (elle déclenche le Skool).
   // devise : paiement d'élève hors du compte Main EUR. doute : tout le reste.
-  | { action: "alert"; kind: "premiere" | "doute" | "devise"; reason: string; student: Student | null; position: number | null }
+  | { action: "alert"; kind: "doute" | "devise"; reason: string; student: Student | null; position: number | null }
   | { action: "mark"; student: Student; position: number; date: string; reason: string };
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
@@ -67,7 +66,6 @@ function checkEntry(student: Student, entry: ScheduleEntry, line: BankLine, how:
   if (student.contractBlocked) return doubt(`Contrat refusé ou expiré pour ${student.name}.`, student, entry.position);
   if (round2(entry.amount) !== line.amount) return doubt(`${student.name} : ${money(line.amount)} reçus, mais l'échéance ${label} est de ${money(entry.amount)}.`, student, entry.position);
   if (entry.paid) return doubt(`${student.name} : l'échéance ${label} est déjà cochée. Doublon possible, ou paiement d'une autre échéance.`, student, entry.position);
-  if (entry.position === 1) return { action: "alert", kind: "premiere", reason: `${student.name} : 1re échéance reçue (${money(line.amount)}). À cocher toi-même, c'est elle qui déclenche le Skool.`, student, position: 1 };
   return { action: "mark", student, position: entry.position, date: line.date, reason: `${student.name} ${label} (${how})` };
 }
 

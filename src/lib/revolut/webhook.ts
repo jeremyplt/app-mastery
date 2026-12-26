@@ -69,8 +69,7 @@ function alertFor(decision: Extract<Decision, { action: "alert" }>, tx: RevolutT
   const amount = leg ? money(Number(leg.amount), leg.currency) : "";
   const who = decision.student?.name;
   const title =
-    decision.kind === "premiere" ? `💶 ${who} : 1re échéance reçue, à cocher`
-    : decision.kind === "devise" ? `💵 Paiement d'élève ${leg?.currency === "EUR" ? "hors du compte Main EUR" : `en ${leg?.currency ?? "devise"}`} : à cocher à la main`
+    decision.kind === "devise" ? `💵 Paiement d'élève ${leg?.currency === "EUR" ? "hors du compte Main EUR" : `en ${leg?.currency ?? "devise"}`} : à cocher à la main`
     : `⚠️ Virement à vérifier : ${amount}${who ? `, ${who}` : ""}`;
   return { title, lines: [decision.reason, ...facts(tx), "Rien n'a été coché automatiquement."], studentId: decision.student?.id ?? null };
 }

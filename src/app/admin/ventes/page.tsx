@@ -585,7 +585,7 @@ export default function VentesPage() {
                       aria-label={`Date du paiement ${i + 1}`}
                       onChange={(e) => setSchedule((s) => s.map((x, j) => (j === i ? { ...x, due_date: e.target.value } : x)))}
                     />
-                    {i === 0 && <span className="text-sm font-semibold text-[var(--fg2)]">Preuve de paiement à cocher à réception</span>}
+                    {i === 0 && <span className="text-sm font-semibold text-[var(--fg2)]">Cochée toute seule à la réception du virement</span>}
                   </div>
                 ))}
                 <div className="bg-[var(--field)] px-3 py-2 text-sm font-bold">
