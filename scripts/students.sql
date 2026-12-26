@@ -92,3 +92,8 @@ alter table public.students add column payment_reminders jsonb not null default 
 -- ten_k), valeur = { date, preuve, source, at }. Un jalon présent ici n'est
 -- plus jamais recoché tout seul, même si Jeremy l'a décoché.
 alter table public.students add column milestones_auto jsonb not null default '{}'::jsonb;
+
+-- 2026-12-26, migration "students_access_mail_alert_at" : dernière alerte à
+-- Jeremy parce que le mail « Avant de démarrer » (accès à l'espace) n'est pas
+-- arrivé. Une seule alerte par envoi (comparée à questionnaire_sent_at).
+alter table public.students add column access_mail_alert_at timestamptz;

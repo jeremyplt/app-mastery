@@ -171,47 +171,45 @@ async function markAlert(sale: Sale, key: string) {
 
 // Le mail « Avant de démarrer » (questionnaire, appel de démarrage, accès à
 // l'espace) n'arrive pas : Jeremy est prévenu une fois par envoi, avec de quoi
-// joindre l'élève sur WhatsApp.
-async function alertAccessMail(sale: Sale, reason: string) {
-  const { data: s } = await getAdminClient().from("students").select("id, name, email, questionnaire_token, questionnaire_sent_at").eq("sale_id", sale.id).maybeSingle();
-  const last = sale.alerts_sent.access_mail;
-  if (last && (!s?.questionnaire_sent_at || new Date(last) >= new Date(s.questionnaire_sent_at))) return;
-  const email = s?.email ?? sale.email;
+// joindre l'élève sur WhatsApp. Vaut pour tous les élèves, avec ou sans vente.
+// Retourne false s'il n'y a pas de fiche élève.
+async function alertAccessMail(where: { id: string } | { sale_id: string }, reason: string): Promise<boolean> {
+  const db = getAdminClient();
+  const { data: s } = await db.from("students").select("id, name, email, questionnaire_token, questionnaire_sent_at, access_mail_alert_at").match(where).maybeSingle();
+  if (!s) return false;
+  if (s.access_mail_alert_at && (!s.questionnaire_sent_at || new Date(s.access_mail_alert_at) >= new Date(s.questionnaire_sent_at))) return true;
+  const email = s.email ?? "";
   await alertJeremy(
-    `⚠️ Mail d'accès pas arrivé : ${fullName(sale)}`,
+    `⚠️ Mail d'accès pas arrivé : ${s.name}`,
     [
-      `<b>${fullName(sale)}</b> est client, mais son mail « Avant de démarrer » (questionnaire, appel de démarrage, accès à son espace) n'est pas arrivé à ${esc(email)}.`,
+      `Le mail « Avant de démarrer » de <b>${esc(s.name)}</b> (questionnaire, appel de démarrage, accès à son espace) n'est pas arrivé${email ? ` à ${esc(email)}` : ""}.`,
       `Raison : ${esc(reason)}`,
-      ...(s
-        ? [
-            `<b>Message à lui envoyer sur WhatsApp :</b><br>Salut ${esc(sale.first_name)}, mon mail de bienvenue n'arrive pas à ton adresse ${esc(email)}. Tu peux m'en donner une autre ? En attendant, voici ton questionnaire de démarrage : ${esc(questionnaireUrl(s.questionnaire_token))} et le lien pour réserver notre premier appel : ${esc(kickoffUrl(s.name, email))}`,
-            "Ensuite, change l'adresse sur sa fiche et clique sur « Renvoyer par email » (ou « Envoyer par email ») dans la carte Kick-start. Il se connectera à son espace avec cette nouvelle adresse.",
-          ]
-        : []),
+      `<b>Message à lui envoyer sur WhatsApp :</b><br>Salut ${esc(s.name.split(" ")[0])}, mon mail de bienvenue n'arrive pas à ton adresse ${esc(email)}. Tu peux m'en donner une autre ? En attendant, voici ton questionnaire de démarrage : ${esc(questionnaireUrl(s.questionnaire_token))} et le lien pour réserver notre premier appel : ${esc(kickoffUrl(s.name, email))}`,
+      "Ensuite, change l'adresse sur sa fiche et clique sur « Renvoyer par email » (ou « Envoyer par email ») dans la carte Kick-start. Il se connectera à son espace avec cette nouvelle adresse.",
     ],
     undefined,
-    s ? { label: "Ouvrir la fiche élève", href: `${SITE}/admin/eleves/${s.id}` } : undefined,
+    { label: "Ouvrir la fiche élève", href: `${SITE}/admin/eleves/${s.id}` },
   );
-  await markAlert(sale, "access_mail");
+  await db.from("students").update({ access_mail_alert_at: new Date().toISOString() }).eq("id", s.id);
+  return true;
 }
 
 // Vérifie que les mails d'accès partis depuis moins de deux jours sont arrivés.
 // On attend une heure : un refus passager est souvent suivi d'une livraison.
-async function checkAccessMails(sales: Sale[], now: Date): Promise<string[]> {
+export async function checkAccessMails(now: Date): Promise<string[]> {
   const ago = (hours: number) => new Date(now.getTime() - hours * 3_600_000).toISOString();
   const { data } = await getAdminClient()
     .from("students")
-    .select("sale_id, email, questionnaire_sent_at")
-    .not("sale_id", "is", null)
+    .select("id, email, questionnaire_sent_at")
+    .eq("archived", false)
+    .not("email", "is", null)
     .gte("questionnaire_sent_at", ago(48))
     .lte("questionnaire_sent_at", ago(1));
   const failed: string[] = [];
-  for (const s of (data ?? []) as { sale_id: string; email: string | null; questionnaire_sent_at: string }[]) {
-    const sale = sales.find((x) => x.id === s.sale_id);
-    if (!sale || !s.email) continue;
+  for (const s of (data ?? []) as { id: string; email: string; questionnaire_sent_at: string }[]) {
     if ((await brevoDelivery(s.email, QUESTIONNAIRE_TAG, new Date(s.questionnaire_sent_at))) !== "failed") continue;
     failed.push(s.email);
-    await alertAccessMail(sale, "sa boîte mail a refusé le message.");
+    await alertAccessMail({ id: s.id }, "sa boîte mail a refusé le message.");
   }
   return failed;
 }
@@ -282,7 +280,14 @@ export async function onConfirmed(sale: Sale): Promise<{ invited: boolean; error
     const q = await sendQuestionnaireForSale(sale.id);
     if (q.status === "failed") {
       console.error(`Questionnaire non envoyé à ${sale.email} : ${q.error}`);
-      await alertAccessMail(sale, q.error ?? "erreur inconnue");
+      const alerted = await alertAccessMail({ sale_id: sale.id }, q.error ?? "erreur inconnue");
+      if (!alerted && !sale.alerts_sent.access_mail) {
+        await alertJeremy(`⚠️ Mail d'accès pas envoyé : ${fullName(sale)}`, [
+          `<b>${fullName(sale)}</b> est client, mais n'a pas de fiche élève : son mail « Avant de démarrer » ne peut pas partir.`,
+          "Crée sa fiche dans /admin/eleves, puis clique sur « Inviter sur Skool » : le mail part avec.",
+        ]);
+        await markAlert(sale, "access_mail");
+      }
     }
   }
 
@@ -600,7 +605,7 @@ export async function runVentes(now = new Date()) {
   });
 
   // Mails d'accès refusés par la boîte de l'élève.
-  const accessFailed = await checkAccessMails(sales, now).catch((err) => {
+  const accessFailed = await checkAccessMails(now).catch((err) => {
     errors.acces = err instanceof Error ? err.message : String(err);
     return [] as string[];
   });
