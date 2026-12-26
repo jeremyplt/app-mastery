@@ -1,5 +1,6 @@
 "use client";
 
+import { enoughPaidForSkool } from "@/lib/skool-seuil";
 import { useEffect, useMemo, useState } from "react";
 import AdminNav from "@/components/admin/AdminNav";
 import { BILLING_FIELDS, type Billing } from "@/lib/docuseal";
@@ -38,6 +39,7 @@ type Sale = {
   contract_sent_at: string | null;
   contract_signed_at: string | null;
   skool_invited_at: string | null;
+  skool_auto: boolean;
   contract_reminders: Record<string, string>;
   contract_schedule: { amount: number; due_date: string }[] | null;
   meta_purchase_sent_at: string | null;
@@ -461,7 +463,7 @@ export default function VentesPage() {
           <div>
             <h1 className="text-[28px] font-bold tracking-tight">Ventes</h1>
             <p className="mt-1 text-[14px] font-medium text-[var(--fg2)]">
-              Déclare une vente, envoie le contrat. L&apos;invitation Skool part toute seule quand le contrat est signé et le 1er paiement reçu. Les rappels de paiement partent tout seuls.
+              Déclare une vente, envoie le contrat. L&apos;invitation Skool part toute seule quand le contrat est signé et 1 000 € encaissés. Les rappels de paiement partent tout seuls.
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -668,7 +670,7 @@ export default function VentesPage() {
               )}
               <label className="flex items-center gap-2 text-sm font-semibold" title="Décoche pour un acompte de réservation : tu inviteras à la main depuis la fiche élève.">
                 <input type="checkbox" checked={form.skoolAuto} onChange={(e) => setForm({ ...form, skoolAuto: e.target.checked })} />
-                Inviter sur Skool au 1er paiement
+                Inviter sur Skool à 1 000 € encaissés
               </label>
               <button type="button" onClick={() => setFormOpen(false)} className="mac-btn mac-btn-def mac-btn-sm">
                 Annuler
@@ -838,7 +840,7 @@ export default function VentesPage() {
                       {sale.skool_invited_at ? (
                         <Chip tone="green">Invité le {shortDate(sale.skool_invited_at)}</Chip>
                       ) : (
-                        <Chip tone="gray">{signed && first?.paid ? "Envoi en cours" : "En attente du contrat et du paiement"}</Chip>
+                        <Chip tone="gray">{!signed ? "En attente du contrat" : sale.skool_auto === false ? "À inviter à la main" : enoughPaidForSkool(sale.sale_payments) ? "Envoi en cours" : "En attente de 1 000 € encaissés"}</Chip>
                       )}
                       <button
                         onClick={() => inviteSkool(sale)}

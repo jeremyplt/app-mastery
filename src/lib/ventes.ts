@@ -12,6 +12,7 @@ import { firstTouch } from "@/lib/utm";
 import { silentDays, type ThreadDates } from "@/lib/student-silence";
 import { reminderDue, studentReminderDue, studentReminderKey, type StudentReminderRow } from "@/lib/payment-reminders";
 import { manualPosition, receivedKey, receivedMap, type AlertedTransaction, type ReceivedMap } from "@/lib/paiements-recus";
+import { enoughPaidForSkool, SKOOL_MIN_PAID } from "@/lib/skool-seuil";
 import { sendQuestionnaire } from "@/lib/questionnaire";
 import { commissionFor, sendMonthlyRecap, sendUnlockAlerts } from "@/lib/commissions";
 import { billedWithoutVat } from "@/lib/residence-rules";
@@ -27,8 +28,10 @@ export { reminderDue };
 // Règles :
 // - Le client est "confirmé" quand le contrat est signé ET que le 1er
 //   paiement est coché comme reçu (par le webhook Revolut dès que le virement
-//   arrive, sinon à la main). À ce moment : invitation
-//   Skool, événement Purchase envoyé à Meta, alerte à Jeremy.
+//   arrive, sinon à la main). À ce moment : événement Purchase envoyé à
+//   Meta, alerte à Jeremy.
+// - L'invitation Skool et le questionnaire attendent 1 000 encaissés
+//   (lib/skool-seuil) : un dépôt de garantie n'ouvre pas l'accès.
 // - Contrat envoyé mais pas signé : relance du client à J+1 puis J+3.
 // - Chaque échéance non payée reçoit un rappel par email aux jours choisis
 //   (par défaut J-3, J-1, le jour J, puis J+3 et J+7 en retard), à partir de
@@ -214,7 +217,7 @@ export function isConfirmed(sale: Sale): boolean {
 }
 
 export function readyForSkool(sale: Sale): boolean {
-  return isConfirmed(sale) && sale.skool_auto !== false && !sale.skool_invited_at;
+  return isConfirmed(sale) && sale.skool_auto !== false && !sale.skool_invited_at && enoughPaidForSkool(sale.sale_payments);
 }
 
 // Client confirmé (contrat signé + 1er paiement reçu) : invitation Skool,
@@ -224,8 +227,8 @@ export async function onConfirmed(sale: Sale): Promise<{ invited: boolean; error
   let result: { invited: boolean; error?: string } = { invited: false };
   // Invitation à la main (skool_auto désactivé) : ni Skool ni questionnaire ici,
   // ils partent avec le bouton « Inviter sur Skool » de la fiche élève.
-  const autoSkool = sale.skool_auto !== false;
-  if (autoSkool && !sale.skool_invited_at) result = await inviteSkoolNow(sale);
+  const autoSkool = sale.skool_auto !== false && enoughPaidForSkool(sale.sale_payments);
+  if (readyForSkool(sale)) result = await inviteSkoolNow(sale);
 
   // Questionnaire de démarrage, envoyé avec l'invitation Skool (une fois).
   const { data: student } = await getAdminClient()
@@ -267,6 +270,10 @@ export async function onConfirmed(sale: Sale): Promise<{ invited: boolean; error
       `<b>${fullName(sale)}</b> a signé son contrat et son 1er paiement est reçu.`,
       sale.skool_invited_at || result.invited
         ? "L'invitation Skool est partie."
+        : !autoSkool
+          ? sale.skool_auto === false
+            ? "Skool : invitation à la main, depuis la fiche élève."
+            : `Skool : l'invitation partira toute seule quand ${formatMoney(SKOOL_MIN_PAID, sale.currency)} seront encaissés.`
         : `⚠️ L'invitation Skool n'a pas pu partir${result.error ? ` (${result.error})` : ""}. Relance-la depuis la page ventes.`,
       `Origine : ${originLabel(sale.origin)}. ${sale.meta_purchase_sent_at ? "Vente envoyée à Meta." : "Vente pas envoyée à Meta (test en local)."}`,
       ...billingLines(sale),
@@ -385,7 +392,7 @@ export async function applyContractStatus(
     await alertJeremy(`✍️ ${fullName(sale)} a signé son contrat`, [
       `<b>${fullName(sale)}</b> vient de signer son contrat (${amountTag(formatMoney(sale.total_amount, sale.currency))} en ${sale.installments} fois).`,
       first
-        ? `Dès que le virement de ${amountTag(formatMoney(first.amount, sale.currency))} arrive sur Revolut, l'échéance se coche et l'invitation Skool part toute seule.`
+        ? `Dès que le virement de ${amountTag(formatMoney(first.amount, sale.currency))} arrive sur Revolut, l'échéance se coche toute seule. L'invitation Skool part à partir de ${formatMoney(SKOOL_MIN_PAID, sale.currency)} encaissés.`
         : "",
       ...billingLines(sale),
     ]);
@@ -479,7 +486,7 @@ export async function runVentes(now = new Date()) {
     }
 
     // 2. Client confirmé : Skool, Meta, alerte.
-    if (isConfirmed(sale) && ((sale.skool_auto !== false && !sale.skool_invited_at) || !sale.meta_purchase_sent_at || !sale.alerts_sent.client)) {
+    if (isConfirmed(sale) && (readyForSkool(sale) || !sale.meta_purchase_sent_at || !sale.alerts_sent.client)) {
       const r = await onConfirmed(sale);
       if (r.invited) skool[sale.email] = "invité";
       else if (r.error) errors[`${sale.email} skool`] = r.error;

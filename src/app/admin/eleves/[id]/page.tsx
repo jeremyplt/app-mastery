@@ -898,9 +898,9 @@ export default function StudentPage() {
                     <label className="mt-4 flex cursor-pointer items-start gap-2.5 rounded-xl bg-[var(--field)] p-3">
                       <input type="checkbox" className="mt-0.5 h-4 w-4 accent-[var(--accent)]" checked={s.sales.skool_auto !== false} onChange={toggleSkoolAuto} />
                       <span className="text-[13px] font-semibold">
-                        Inviter automatiquement quand le contrat est signé et le 1er paiement coché
+                        Inviter automatiquement quand le contrat est signé et 1 000 € encaissés
                         <span className="block font-medium text-[var(--fg2)]">
-                          Décoche pour un acompte de réservation : rien ne part, tu invites avec le bouton ci-dessous quand c&apos;est le moment.
+                          Un dépôt de garantie n&apos;ouvre pas l&apos;accès. Décoche si tu veux inviter toi-même, avec le bouton ci-dessous quand c&apos;est le moment.
                         </span>
                       </span>
                     </label>

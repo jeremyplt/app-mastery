@@ -160,7 +160,7 @@ export async function POST(req: NextRequest) {
 }
 
 // Modifier une vente ou une échéance. Cocher un paiement peut déclencher
-// l'invitation Skool (si le contrat est déjà signé).
+// l'invitation Skool (contrat signé et 1 000 encaissés).
 export async function PATCH(req: NextRequest) {
   try {
     await requireRole();
