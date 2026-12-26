@@ -13,7 +13,7 @@ if ! flock -w 300 9; then
   exit 0
 fi
 
-for name in NEXT_PUBLIC_SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY; do
+for name in NEXT_PUBLIC_SUPABASE_URL NEXT_PUBLIC_SUPABASE_ANON_KEY SUPABASE_SERVICE_ROLE_KEY; do
   value=$(maxxing keys get "$name")
   export "$name=$value"
 done
