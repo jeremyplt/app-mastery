@@ -29,12 +29,16 @@ export async function POST(req: NextRequest) {
     await supabase.from("students").update({ skool_invited_at: now }).eq("id", s.id);
 
     let questionnaire_sent_at: string | null = s.questionnaire_sent_at;
+    let questionnaireError: string | undefined;
     if (!questionnaire_sent_at) {
       const q = await sendQuestionnaire(s.id);
       if (q.ok) questionnaire_sent_at = now;
-      else console.error(`Questionnaire non envoyé à ${s.email} : ${q.error}`);
+      else {
+        questionnaireError = q.error ?? "erreur inconnue";
+        console.error(`Questionnaire non envoyé à ${s.email} : ${q.error}`);
+      }
     }
-    return NextResponse.json({ ok: true, skool_invited_at: now, questionnaire_sent_at });
+    return NextResponse.json({ ok: true, skool_invited_at: now, questionnaire_sent_at, questionnaireError });
   } catch (err) {
     const message = err instanceof Error ? err.message : "Erreur";
     if (message === "Accès non autorisé") return NextResponse.json({ error: "Non autorisé" }, { status: 401 });

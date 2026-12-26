@@ -13,6 +13,8 @@ export { QUESTIONS, type Question } from "@/lib/questionnaire-questions";
 
 const SITE = "https://www.jeremypitault.com";
 
+export const QUESTIONNAIRE_TAG = "eleve-questionnaire";
+
 export function questionnaireUrl(token: string): string {
   return `${SITE}/questionnaire/${token}`;
 }
@@ -44,12 +46,14 @@ ${button("Ouvrir mon espace", ESPACE_URL)}
 <p ${P}>Pour la suite, la première leçon sur Skool t'explique comment me joindre et quand on s'appelle.</p>
 <p ${P}>Si tu as la moindre question, réponds simplement à cet email.</p>
 ${signature("À très vite")}`;
-  return { subject: "Avant de démarrer", html: wrap(body), tag: "eleve-questionnaire" };
+  return { subject: "Avant de démarrer", html: wrap(body), tag: QUESTIONNAIRE_TAG };
 }
 
 type StudentRow = { id: string; name: string; email: string | null; questionnaire_token: string };
 
 // Envoie (ou renvoie) le questionnaire à un élève. Retourne une erreur lisible.
+// Ce mail porte l'accès à l'espace : il part même si l'élève s'est désinscrit
+// des emails avant d'acheter (demande de Jeremy, 26/12/2026).
 export async function sendQuestionnaire(studentId: string): Promise<{ ok: boolean; error?: string }> {
   const supabase = getAdminClient();
   const { data } = await supabase.from("students").select("id, name, email, questionnaire_token").eq("id", studentId).maybeSingle();
@@ -57,7 +61,7 @@ export async function sendQuestionnaire(studentId: string): Promise<{ ok: boolea
   if (!s) return { ok: false, error: "Élève introuvable" };
   if (!s.email) return { ok: false, error: "Ajoute d'abord l'email de l'élève sur sa fiche" };
   const email = questionnaireEmail(s.name.split(" ")[0], questionnaireUrl(s.questionnaire_token), kickoffUrl(s.name, s.email), s.email.trim());
-  const r = await sendBuiltEmail({ email: s.email, name: s.name }, email);
+  const r = await sendBuiltEmail({ email: s.email, name: s.name }, email, { mustArrive: true });
   if (!r.ok) return { ok: false, error: r.error ?? "Envoi impossible" };
   await supabase.from("students").update({ questionnaire_sent_at: new Date().toISOString() }).eq("id", s.id);
   return { ok: true };

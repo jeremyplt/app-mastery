@@ -354,13 +354,17 @@ export default function StudentPage() {
     if (!student) return;
     if (student.questionnaire_sent_at && !confirm(`Renvoyer le questionnaire à ${student.email} ?`)) return;
     setSendingQuestionnaire(true);
+    setError(null);
     const d = await fetch("/api/admin/eleves/questionnaire", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id: student.id }),
     }).then((r) => r.json());
     setSendingQuestionnaire(false);
-    if (d.error) return setError(d.error);
+    if (d.error) {
+      setError(d.error);
+      return flash("Questionnaire pas envoyé : la raison est en haut de la fiche");
+    }
     setStudent({ ...student, questionnaire_sent_at: d.sent_at });
     flash("Questionnaire envoyé");
   }
@@ -391,6 +395,7 @@ export default function StudentPage() {
     const already = student.skool_invited_at ?? student.sales?.skool_invited_at;
     if (already && !confirm(`Renvoyer l'invitation Skool à ${student.email} ?`)) return;
     setInvitingSkool(true);
+    setError(null);
     const d = await fetch("/api/admin/eleves/skool", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -399,6 +404,10 @@ export default function StudentPage() {
     setInvitingSkool(false);
     if (d.error) return setError(`Invitation Skool impossible : ${d.error}`);
     setStudent({ ...student, skool_invited_at: d.skool_invited_at, questionnaire_sent_at: d.questionnaire_sent_at });
+    if (d.questionnaireError) {
+      setError(`Le mail d'accès (questionnaire et espace) n'est pas parti. ${d.questionnaireError}`);
+      return flash("Skool envoyé, mais pas le mail d'accès : la raison est en haut de la fiche");
+    }
     flash(!student.questionnaire_sent_at && d.questionnaire_sent_at ? "Invitation Skool et questionnaire envoyés" : "Invitation Skool envoyée");
   }
 
