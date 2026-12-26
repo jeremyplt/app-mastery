@@ -132,9 +132,8 @@ function field(tag: string, name: string, width: number, attrs = ""): string {
 const SOCIETE = 'condition="Statut:Société"';
 
 const BANK = `<p class="tight">Titulaire : SDG STUDIO SARL-S<br>
-IBAN : LT60 3250 0416 6587 0585<br>
-BIC : REVOLT21<br>
-BIC intermédiaire (virements émis hors Espace Économique Européen) : CHASDEFX</p>`;
+IBAN : LU76 0030 7574 8672 5000<br>
+BIC : BGLLLULL</p>`;
 
 const CSS = `
 @import url('https://fonts.googleapis.com/css2?family=Carlito:ital,wght@0,400;0,700;1,400&display=swap');

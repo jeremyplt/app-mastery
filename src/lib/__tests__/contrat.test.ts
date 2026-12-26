@@ -106,3 +106,11 @@ test("signature manuscrite de Jeremy dans la case du Prestataire", () => {
   const client = html.match(/<td><p><b>Le Client<\/b>[\s\S]*?<\/td>/)?.[0] ?? "";
   assert.doesNotMatch(client, /<img/);
 });
+
+test("coordonnées bancaires : compte BGL, plus rien de Revolut", () => {
+  for (const payments of [[{ amount: 3000, due_date: today }], [{ amount: 1500, due_date: today }, { amount: 1500, due_date: "2027-02-05" }]]) {
+    const t = text(contractHtml({ fullName: "A B", payments, today }).html);
+    assert.match(t, /IBAN : LU76 0030 7574 8672 5000 BIC : BGLLLULL/);
+    assert.doesNotMatch(t, /LT60|REVOLT|CHASDEFX/);
+  }
+});

@@ -52,7 +52,7 @@ export function invoiceSlug(number: string): string {
 }
 
 const RENAME_NOTE =
-  "Tu verras que le nom de ma société a changé sur la facture : PITAULT MEDIA s'appelle maintenant SDG STUDIO. C'est la même société et le même compte bancaire qu'avant.";
+  "Tu verras que le nom de ma société a changé sur la facture : PITAULT MEDIA s'appelle maintenant SDG STUDIO. C'est la même société qu'avant, seul le nom change.";
 // La société s'appelle SDG STUDIO depuis fin octobre 2026 : un élève qui a
 // commencé à payer à partir de cette date n'a jamais connu l'ancien nom.
 const RENAME_CUTOFF = "2026-11-01";
