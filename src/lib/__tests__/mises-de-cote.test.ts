@@ -279,3 +279,12 @@ test("part du closer au prorata des montants : acompte de réservation puis éch
   const odd = [333.33, 666.67, 1000];
   assert.equal(Math.round([1, 2, 3].reduce((s, p) => s + closerShare(512.82, 3, p, odd), 0) * 100) / 100, 512.82);
 });
+
+test("bilan : la part du closer suit le montant des échéances, comme les virements", () => {
+  const b = computeBilan({
+    invoices: [], payouts: [], unlinkedManual: [], pending: [], balances: { tva: 0, closers: 60 }, tvaAlreadyPaid: 0, revolut: {},
+    students: [{ id: "s", name: "Alice Martinez", partnerId: null, count: 4, crmPaid: 1, amounts: [300, 700, 1000, 1000], commission: { total: 600, sources: ["vente"] } }],
+  });
+  assert.equal(b.closers.expected, 60);
+  assert.equal(b.closers.delta, 0);
+});

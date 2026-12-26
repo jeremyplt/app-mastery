@@ -33,6 +33,8 @@ export type BilanStudent = {
   partnerId: number | null;
   count: number;
   crmPaid: number;
+  // Montants des échéances : la part du closer les suit, comme les virements.
+  amounts?: number[];
   commission: { total: number; sources: string[] };
 };
 
@@ -102,7 +104,7 @@ export function computeBilan(input: BilanInput): Bilan {
     const contradicted = Math.min(extraCrm, invoicesUnpaid);
     const rescued = Math.min(contradicted, Math.max(0, payments.length - invoicesPaid));
     const received = Math.min(s.count, invoicesPaid + extraCrm - contradicted + rescued);
-    const share = round2(Array.from({ length: received }, (_, i) => closerShare(s.commission.total, s.count, i + 1)).reduce((a, b) => a + b, 0));
+    const share = round2(Array.from({ length: received }, (_, i) => closerShare(s.commission.total, s.count, i + 1, s.amounts)).reduce((a, b) => a + b, 0));
     let note: string | null = null;
     if (s.crmPaid !== invoicesPaid) {
       const seen = payments.length ? payments.map((p) => `${p.amount} ${p.currency} le ${p.date}`).join(", ") : "aucun virement trouvé";

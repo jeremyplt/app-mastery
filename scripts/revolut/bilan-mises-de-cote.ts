@@ -48,7 +48,7 @@ async function odooInvoices(): Promise<{ rows: OdooInvoiceRow[]; source: string 
   return { rows: raw.map((r) => ({ id: r.id, name: r.name, move_type: r.move_type, partner_id: r.partner_id[0], partner: r.partner_id[1], invoice_date: r.invoice_date, amount_total: r.amount_total, amount_tax: r.amount_tax, amount_tax_signed: r.amount_tax_signed, amount_residual: r.amount_residual, payment_state: r.payment_state, currency: r.currency_id[1] })), source: "API Odoo" };
 }
 
-type SaleJoin = SaleCommissionFacts & { sale_payments: { position: number; paid: boolean }[] };
+type SaleJoin = SaleCommissionFacts & { sale_payments: { position: number; paid: boolean; amount: number | string }[] };
 
 async function main() {
   revolutEnv();
@@ -56,7 +56,7 @@ async function main() {
 
   const [odoo, students, manual, payouts, accounts, txs] = await Promise.all([
     odooInvoices(),
-    db.from("students").select("id, name, odoo_partner_id, payments, sale:sales(closer_email, commission_amount, commission_rate, commission_cancelled_at, total_amount, contract_status, sale_payments(position, paid))").then(check),
+    db.from("students").select("id, name, odoo_partner_id, payments, sale:sales(closer_email, commission_amount, commission_rate, commission_cancelled_at, total_amount, contract_status, commission_sans_tva, sale_payments(position, paid, amount))").then(check),
     db.from("manual_commissions").select("student_id, label, amount, cancelled_at").then(check),
     db.from("closer_payouts").select("amount").then(check),
     revolutGet<{ id: string; name?: string; currency: string; balance: number }[]>("/api/1.0/accounts"),
@@ -86,12 +86,13 @@ async function main() {
   const manualRows = (manual ?? []) as (ManualCommissionFacts & { student_id: string | null; label: string })[];
   const list: BilanStudent[] = ((students ?? []) as unknown as Row[]).map((s) => {
     const sale = Array.isArray(s.sale) ? (s.sale[0] ?? null) : s.sale;
-    const schedule = sale ? sale.sale_payments : (s.payments ?? []).filter((p) => p.date && p.amount);
+    const schedule = sale ? [...sale.sale_payments].sort((a, b) => a.position - b.position) : (s.payments ?? []).filter((p) => p.date && p.amount);
     return {
       id: s.id,
       name: s.name,
       partnerId: s.odoo_partner_id,
       count: schedule.length,
+      amounts: schedule.map((p) => Number(p.amount)),
       crmPaid: schedule.filter((p) => p.paid).length,
       commission: studentCommission(sale, manualRows.filter((m) => m.student_id === s.id)),
     };
