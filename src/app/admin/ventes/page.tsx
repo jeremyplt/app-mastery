@@ -364,7 +364,9 @@ export default function VentesPage() {
 
   async function inviteSkool(sale: Sale) {
     if (!confirm(`Envoyer l'invitation Skool à ${sale.email} maintenant ?`)) return;
-    await call(`skool-${sale.id}`, "/api/admin/ventes/skool", { method: "POST", body: JSON.stringify({ id: sale.id }) }, `Invitation Skool envoyée à ${sale.email}`);
+    const d = await call(`skool-${sale.id}`, "/api/admin/ventes/skool", { method: "POST", body: JSON.stringify({ id: sale.id }) }, `Invitation Skool envoyée à ${sale.email}`);
+    if (d?.mail === "sent") setFlash(`Invitation Skool et mail d'accès à l'espace envoyés à ${sale.email}`);
+    if (d?.mail === "failed") setFlash(`Invitation Skool envoyée, mais pas le mail d'accès à l'espace : ${d.mailError ?? "erreur inconnue"}`);
   }
 
   async function deleteSale(sale: Sale) {

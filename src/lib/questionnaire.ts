@@ -29,8 +29,8 @@ export function kickoffUrl(name: string, email: string): string {
   return u.toString();
 }
 
-// L'espace élève s'ouvre tout seul quand le contrat est signé et le premier
-// paiement reçu, ou quand cet email est envoyé à la main (acces.ts, ../appmastery).
+// L'espace élève s'ouvre en même temps que le Skool : contrat signé et 1 000 €
+// encaissés, ou quand l'invitation ou cet email part à la main (acces.ts, ../appmastery).
 export function questionnaireEmail(firstName: string, link: string, kickoff: string, email: string): BuiltEmail {
   const body = `
 <p ${P}>Salut ${esc(firstName)},</p>
@@ -61,4 +61,14 @@ export async function sendQuestionnaire(studentId: string): Promise<{ ok: boolea
   if (!r.ok) return { ok: false, error: r.error ?? "Envoi impossible" };
   await supabase.from("students").update({ questionnaire_sent_at: new Date().toISOString() }).eq("id", s.id);
   return { ok: true };
+}
+
+// Questionnaire de l'élève d'une vente, une seule fois : il porte le lien vers
+// l'espace élève, donc il accompagne toujours l'invitation Skool.
+export async function sendQuestionnaireForSale(saleId: string): Promise<{ status: "sent" | "already" | "failed"; error?: string }> {
+  const { data } = await getAdminClient().from("students").select("id, questionnaire_sent_at").eq("sale_id", saleId).maybeSingle();
+  if (!data) return { status: "failed", error: "Aucune fiche élève liée à cette vente" };
+  if (data.questionnaire_sent_at) return { status: "already" };
+  const r = await sendQuestionnaire(data.id);
+  return r.ok ? { status: "sent" } : { status: "failed", error: r.error };
 }

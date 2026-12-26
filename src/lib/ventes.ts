@@ -13,7 +13,7 @@ import { silentDays, type ThreadDates } from "@/lib/student-silence";
 import { reminderDue, studentReminderDue, studentReminderKey, type StudentReminderRow } from "@/lib/payment-reminders";
 import { manualPosition, receivedKey, receivedMap, type AlertedTransaction, type ReceivedMap } from "@/lib/paiements-recus";
 import { enoughPaidForSkool, SKOOL_MIN_PAID } from "@/lib/skool-seuil";
-import { sendQuestionnaire } from "@/lib/questionnaire";
+import { sendQuestionnaireForSale } from "@/lib/questionnaire";
 import { commissionFor, sendMonthlyRecap, sendUnlockAlerts } from "@/lib/commissions";
 import { billedWithoutVat } from "@/lib/residence-rules";
 import { loadPipeline, pipelineLines } from "@/lib/pipeline";
@@ -231,14 +231,9 @@ export async function onConfirmed(sale: Sale): Promise<{ invited: boolean; error
   if (readyForSkool(sale)) result = await inviteSkoolNow(sale);
 
   // Questionnaire de démarrage, envoyé avec l'invitation Skool (une fois).
-  const { data: student } = await getAdminClient()
-    .from("students")
-    .select("id, questionnaire_sent_at")
-    .eq("sale_id", sale.id)
-    .maybeSingle();
-  if (autoSkool && student && !student.questionnaire_sent_at) {
-    const q = await sendQuestionnaire(student.id);
-    if (!q.ok) console.error(`Questionnaire non envoyé à ${sale.email} : ${q.error}`);
+  if (autoSkool) {
+    const q = await sendQuestionnaireForSale(sale.id);
+    if (q.status === "failed") console.error(`Questionnaire non envoyé à ${sale.email} : ${q.error}`);
   }
 
   // En local, on n'envoie pas de vraie vente à Meta (sauf avec un code de test
